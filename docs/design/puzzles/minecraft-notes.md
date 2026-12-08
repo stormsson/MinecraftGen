@@ -21,7 +21,9 @@ Technical notes for the reader, Java 1.21.11 (see [target](../../minecraft/targe
 
 Command blocks need `enable-command-block=true` (server) or cheats on (single player). Item checks use `execute if items` (1.20.5+), keys are marked with `custom_data`.
 
-## Open decision: where puzzle logic lives
+## Where puzzle logic lives
+
+> **Decided** by [ADR 0003](../../architecture/decisions/0003-reader-emits-datapack.md): the reader writes a datapack, the MCP only runs `/reload` and `/function`. The analysis below is kept for reference.
 
 The MCP tools seen in this setup (place block, dig, send chat) are bot-style. Placing block states and NBT (lever facing, command block text, chest loot) needs `/setblock` and `/give` **typed in chat**, which has a **256-character limit**. A command block with a long command often exceeds it.
 
@@ -29,9 +31,9 @@ Options:
 
 1. **Command blocks via chat**: works only for short commands. Simple, but breaks on long checks.
 2. **Data pack** written by the reader into the world's `datapacks/` folder (local play, so the reader has file access): functions for logic (`tick` function checks every puzzle), optional structure templates for puzzle rooms (`/place template`). MCP only runs `/reload` and short `/function` calls.
-3. Mixed: blocks through MCP, logic in a data pack. **Recommended**: no length limit, logic is versioned as text next to the map, easy to regenerate.
+3. Mixed: blocks through MCP, logic in a data pack. No length limit, logic is versioned as text next to the map, easy to regenerate.
 
-This should become an ADR under [architecture decisions](../../architecture/decisions/index.md) when the first puzzle is implemented.
+ADR 0003 went further than option 3: the datapack builds the blocks too.
 
 ## 1.21 blocks worth using
 

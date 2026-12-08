@@ -8,12 +8,12 @@ from __future__ import annotations
 from collections import deque
 from dataclasses import dataclass, field
 
+from mccommon.grid import N4, N8, anchor_cell
+
 from .mapread import MapData
 from .palette import foundation_depth, spec_for
 
 Pos = tuple[int, int, int]
-N4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
-N8 = N4 + ((1, 1), (1, -1), (-1, 1), (-1, -1))
 
 
 @dataclass
@@ -60,16 +60,11 @@ class Model:
 
 
 def choose_anchor(m: MapData, mode: str) -> tuple[tuple[int, int], str | None]:
-    if mode == "entrance":
-        pos = m.find("<")
-        if pos:
-            return pos, None
-        return (0, 0), "no '<' in map: anchored at the top-left corner"
-    if mode == "center":
-        return (m.width // 2, m.height // 2), None
-    if mode == "corner":
-        return (0, 0), None
-    raise ValueError(f"unknown anchor {mode!r} (entrance, center, corner)")
+    """The anchor cell (mccommon.grid.anchor_cell) and a warning when the map has no '<' to anchor on."""
+    pos = anchor_cell(m.rows, mode)
+    if mode == "entrance" and m.find("<") is None:
+        return pos, "no '<' in map: anchored at the top-left corner"
+    return pos, None
 
 
 def _resolve_ceilings(m: MapData, pal: dict) -> dict[tuple[int, int], str | None]:

@@ -56,12 +56,14 @@ The map is analysed once by `mapinfo.analyse` ([placement](../placement.md)). De
 
 | Class | Test |
 |---|---|
-| room cell | walkable, `openness >= 5` |
-| corridor cell | walkable, `openness <= 4` |
+| room cell | walkable, `openness >= ROOM_OPENNESS` (5) |
+| corridor cell | walkable, `openness < ROOM_OPENNESS` |
 | wall cell | `wall_sides` not empty |
 | corner cell | 2 or more `wall_sides` |
 | center cell | room cell with no wall side and no reserved neighbour |
-| water cell | `~` or `w` |
+| water cell | `~` only (shallow water). Deep water `w` gets no item |
+
+`ROOM_OPENNESS` is the shared constant in `postprocess/mapinfo.py`, the same one monster placement uses.
 
 ## Safety rules (fixed in code)
 
@@ -69,27 +71,27 @@ A ruleset cannot turn these off.
 
 **Reserved cells, never decorated:**
 
-- `<` and the 4 cells of the staircase line kept free by the [first room](../start-room.md#where).
+- `<` and the 4 cells of the staircase line kept free by the [first room](../start-room.md#where) (reuse `stair_cells()` in `postprocess/start_room.py`).
 - `>`, doors `+`, and the cells right in front of a door on both sides.
 - Marker cells `C M B A F`, trap cells `^`, and every cell that already has a marker (book, chest, monster, lock, key...).
-- Lava `l` and trees `t`. Water only for items with slot `water`.
+- Lava `l`, trees `t` and deep water `w` (`mccommon.grid.NO_ITEMS`). Shallow water `~` only for items with slot `water`.
 - One `decor` marker per cell and slot (a cell can have a floor item and a ceiling item).
 
-**Blocking items** (1 cell = 2×2 blocks, interior height 3, see [exporter](../../architecture/exporter.md)):
+**Blocking items** (with the default export scale 2 and interior height 3, see [exporter](../../architecture/exporter.md)). Post-processing chooses cells only. The `decor` rule maps a cell to blocks with the export scale (`cell_blocks` in `rules/base.py`).
 
 | # | Rule |
 |---|---|
-| P1 | A blocking item goes only on a room wall cell, on the 2 blocks against the wall. The other half of the cell stays free. |
+| P1 | A blocking item goes only on a room wall cell, on the blocks against the wall (2 at scale 2). The other half of the cell stays free. |
 | P2 | No blocking item on the critical path `<` → `>` (`MapInfo.path`). |
 | P3 | No two blocking items on neighbouring cells (8 neighbours). |
-| P4 | After placing, re-run the reachability check of [checks](../checks.md) with blocking items as walls. If a cell became unreachable, drop the last blocking item of that room and check again. |
-| P5 | Ceiling items go on the top air block (y = 2 above the floor), never on a cell with a ceiling light (`palette.light`). |
+| P4 | After placing, re-run a reachability walk (the BFS of `mapinfo` / `mccommon.grid`) with blocking items as walls. The full [checks](../checks.md) are not built yet. If a cell became unreachable, drop the last blocking item of that room and check again. |
+| P5 | Ceiling items go on the top air block (y = 2 above the floor at interior height 3), never under a ceiling light (`palette.light`). The exporter chooses lights after post-processing, so the `decor` rule enforces P5: it skips blocks where `model.roles` is `light`. |
 | P6 | Items that slow the player (cobweb on the floor) only on corner cells off the critical path. |
 | P7 | No item that hurts: no campfire, magma, sweet berry bush, cactus, wither rose, powder snow, standing dripstone. |
 
 ## Adventure description
 
-Optional section, added to the [schema](../adventure-description.md):
+Optional section. It is not in the schema yet: when the code comes, add it to the schema, [adventure description](../adventure-description.md) and [authoring guide](../authoring-guide.md) together.
 
 ```yaml
 decoration:

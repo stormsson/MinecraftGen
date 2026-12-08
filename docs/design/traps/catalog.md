@@ -19,7 +19,7 @@ Vanilla Java 1.21.11. "Cells" = map cells used (1 cell = 1 block column). Kid sc
 
 | Trap | Mechanism | Cells | Wiring | Build | Kid |
 |---|---|---|---|---|---|
-| **Dart plate** | Plate + dispenser in adjacent wall, facing the plate | 1 + wall | none if adjacent | low | 3 (wind charge, snowball) / 2 (arrow) |
+| **Dart plate** | Plate + dispenser in adjacent wall, facing the plate | 1 + wall | none if adjacent | low | 3 (wind charge) / 2 (arrow) |
 | **Tripwire dart** | Tripwire across corridor + dispenser at corridor end or in side wall | 1-wide line | dust from hook to dispenser, or dispenser next to hook | medium | 3 / 2 |
 | **Water push** | Dispenser with water bucket: first pulse places water, second picks it up | 1 + wall | none if adjacent | low | 3 |
 | **Wind blast** | Dispenser firing wind charges (1.21): strong knockback, no damage | 1 + wall | none | low | 3 |

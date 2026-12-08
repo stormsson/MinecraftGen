@@ -26,7 +26,7 @@ Named entries are placed first, then the filler.
 
 1. Free `M` anchors first (the marker keeps `glyph` and `prefab`), then open floor cells (`.` or `,` with at least 5 walkable neighbours: rooms, not corridors).
 2. Never within `safe_radius` (10) walk cells of `<`, never next to `>`.
-3. At least `spacing` (6) cells from any other monster spot.
+3. At least `spacing` (6) cells from any other monster spot. Both options come from the `postprocess` section of `config.json` (see [inputs](inputs.md)).
 4. Filler prefers cells off the main path. Named entries follow `path: main|side`, `in_room: <tag>` and `distance: close|far` (nearest or farthest third).
 5. `near`, `behind`, `before` are ignored with a warning: they need lock placement first.
 6. A `required` entry with no cell fails the run; an optional one is skipped with a warning. Filler that does not fit gives a warning.

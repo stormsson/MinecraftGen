@@ -26,7 +26,7 @@ A marker without `type` is a `dart_plate` with wind charges. Snowballs were drop
 - **Tested in game (1.21.11):** a projectile that starts inside the player's block misses. So a plate never fires the dispenser next to it, and `dart_plate` and `potion` need export scale 2 or more (a warning at scale 1). A tripwire hook powers the dispenser next to it.
 
 - Mechanisms go in `model.objects`. Plates and strings go in `model.fixups`, which are placed last, so nothing fires during the build and hooks see their string.
-- Put `traps` after `underground` in `export.rules`, because underground moves the model.
+- Rule order: see [Rules](index.md#how-rules-work).
 - A checkpoint covers the whole cell: put it where the player can walk around it, or the player loops.
 - No `water` trap: a dispenser cannot place water on a cell that holds a pressure plate. See the [test dungeon plan](../design/traps/test-dungeon-plan.md).
 - Needs command blocks (checkpoint, sculk), like `start_teleport`.

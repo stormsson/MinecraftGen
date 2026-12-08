@@ -5,8 +5,10 @@ This rule is a *tool*: it builds what the markers say and decides nothing about 
     {"kind": "trap", "x": 7, "y": 2, "type": "dart_plate", "ammo": "wind_charge"}
 
 Types (see docs/design/traps/):
-  dart_plate   pressure plates on the whole cell; a dispenser in the wall next to each plate fires
-               `ammo` (wind_charge, arrow) across the cell. No wiring: plate and dispenser touch.
+  dart_plate   pressure plates on the whole cell; each plate fires `ammo` (wind_charge, arrow) from a
+               dispenser at head height in the wall *across* the cell, 2+ blocks away: a command block
+               under the plate puts a redstone block behind that dispenser, then a chain block puts
+               the wall back. Needs export scale 2 or more.
   potion       same, the dispensers throw splash potions of `effect` (slowness, weakness, ...).
   tripwire     string across the cell between two hooks set in the walls; dispensers next to the
                hooks fire `ammo` across the cell. Needs walls on two opposite sides.
@@ -22,9 +24,9 @@ other block, so nothing fires during the build and hooks see their string.
 """
 from __future__ import annotations
 
-from collections import deque
+from mccommon.grid import bfs, can_hold_item, find, glyph, walkable
 
-from .base import Rule, RuleContext
+from .base import Rule, RuleContext, cell_blocks, command_block, floor_blocks
 
 TYPES = ("dart_plate", "potion", "tripwire", "checkpoint", "sculk", "powder_snow")
 DEFAULT = {"type": "dart_plate", "ammo": "wind_charge"}
@@ -44,13 +46,12 @@ TOOL = {
     "constraints": [
         "on a '^' cell",
         f"at least {MIN_DIST_FROM_ENTRANCE} cells walking distance from '<'",
-        "dart_plate, potion, sculk: a wall next to the cell",
+        "dart_plate, potion: a wall at least 2 blocks across the cell (export scale 2 or more)",
+        "sculk: a wall next to the cell",
         "tripwire: walls on two opposite sides (a 1-wide corridor)",
-        "checkpoint: target is a walkable cell",
+        "checkpoint: target is a walkable cell where an item may stand (not '^', not deep water)",
     ],
 }
-
-WALKABLE = set(".,<>^+CMBAF~")
 
 
 def _traps(markers: list[dict] | None) -> list[dict]:
@@ -58,24 +59,17 @@ def _traps(markers: list[dict] | None) -> list[dict]:
 
 
 def check_traps(rows: list[str], markers: list[dict]) -> list[str]:
-    """Problems with the trap markers of a map, empty if all can be built (no Minecraft needed)."""
-    def glyph(x: int, y: int) -> str:
-        return rows[y][x] if 0 <= y < len(rows) and 0 <= x < len(rows[y]) else " "
-
+    """Problems with the trap markers of a map, empty if all can be built (no Minecraft needed).
+    Walking distances use mccommon.grid.walkable."""
     def wall(x: int, y: int) -> bool:
-        return glyph(x, y) == "#"
+        return glyph(rows, x, y) == "#"
 
-    start = next(((r.index("<"), y) for y, r in enumerate(rows) if "<" in r), None)
+    start = find(rows, "<")
     dist: dict[tuple[int, int], int] = {}
     if start:
-        dist[start] = 0
-        todo = deque([start])
-        while todo:
-            x, y = todo.popleft()
-            for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-                if (nx, ny) not in dist and glyph(nx, ny) in WALKABLE:
-                    dist[nx, ny] = dist[x, y] + 1
-                    todo.append((nx, ny))
+        prev = bfs(rows, start, walkable)
+        for c, p in prev.items():          # BFS order: parents come first
+            dist[c] = 0 if p is None else dist[p] + 1
     problems = []
     for m in _traps(markers):
         x, y, t = int(m["x"]), int(m["y"]), m.get("type")
@@ -83,7 +77,7 @@ def check_traps(rows: list[str], markers: list[dict]) -> list[str]:
         if t not in TYPES:
             problems.append(f"{at}: unknown type, use {', '.join(TYPES)}")
             continue
-        if glyph(x, y) != "^":
+        if glyph(rows, x, y) != "^":
             problems.append(f"{at} is not on a '^' cell")
         if (x, y) in dist and dist[x, y] < MIN_DIST_FROM_ENTRANCE:
             problems.append(f"{at} is too close to '<'")
@@ -98,11 +92,12 @@ def check_traps(rows: list[str], markers: list[dict]) -> list[str]:
             problems.append(f"{at}: unknown effect {m.get('effect')!r}")
         if t == "checkpoint":
             tg = m.get("target")
-            if not (isinstance(tg, (list, tuple)) and len(tg) == 2 and glyph(*map(int, tg)) in WALKABLE - {"^"}):
+            g = glyph(rows, *map(int, tg)) if isinstance(tg, (list, tuple)) and len(tg) == 2 else " "
+            if not (walkable(g) and can_hold_item(g) and g != "^"):
                 problems.append(f"{at}: target {tg!r} is not a walkable cell")
     if start is None and markers:
         problems.append("no entrance '<'")
-    exit_ = next(((r.index(">"), y) for y, r in enumerate(rows) if ">" in r), None)
+    exit_ = find(rows, ">")
     if start and exit_ and exit_ not in dist:
         problems.append("exit '>' cannot be reached")
     return problems
@@ -115,11 +110,6 @@ def _items(item: str, count: int, components: str = "", slots: int = 9) -> str:
 
 def _dispenser(facing: str, items: str) -> str:
     return f"minecraft:dispenser[facing={facing}]{{Items:[{items}]}}"
-
-
-def _command(block: str, facing: str, cmd: str, auto: bool = False) -> str:
-    return (f"minecraft:{block}[facing={facing}]"
-            f"{{Command:'{cmd}',{'auto:1b,' if auto else ''}TrackOutput:0b}}")
 
 
 class Traps(Rule):
@@ -137,7 +127,7 @@ class Traps(Rule):
             if build is None:
                 model.warnings.append(f"traps: unknown type {t!r} at ({m.get('x')}, {m.get('y')})")
                 continue
-            cells = self._region(int(m["x"]), int(m["y"]))
+            cells = cell_blocks(model, m, self.s)
             y0 = self._floor(cells)
             if y0 is None:
                 model.warnings.append(f"traps: {t} at ({m['x']}, {m['y']}) has no floor")
@@ -148,13 +138,8 @@ class Traps(Rule):
 
     # --- geometry -------------------------------------------------------------------------------
 
-    def _region(self, cx: int, cy: int) -> list[tuple[int, int]]:
-        ax, az = self.model.anchor
-        x0, z0 = cx * self.s - ax, cy * self.s - az
-        return [(x0 + dx, z0 + dz) for dz in range(self.s) for dx in range(self.s)]
-
     def _floor(self, cells) -> int | None:
-        ys = [p[1] for p, r in self.model.roles.items() if (p[0], p[2]) in cells and r in ("floor", "ground", "mark")]
+        ys = [p[1] for p in floor_blocks(self.model, cells)]
         return max(ys) if ys else None
 
     def _is_wall(self, x: int, y: int, z: int) -> bool:
@@ -207,8 +192,8 @@ class Traps(Rule):
         for (x, z), (_, _, (bx, by, bz)) in far.items():
             on = f"setblock ~{bx - x} ~{by - y0} ~{bz - z} minecraft:redstone_block"
             off = f"setblock ~{bx - x} ~{by - y0 + 1} ~{bz - z} {behind_blocks[bx, by, bz]}"
-            self._set((x, y0, z), _command("command_block", "down", on))
-            self._set((x, y0 - 1, z), _command("chain_command_block", "down", off, auto=True))
+            self._set((x, y0, z), command_block("command_block", "down", on))
+            self._set((x, y0 - 1, z), command_block("chain_command_block", "down", off, auto=True))
             self._set((x, y0 + 1, z), PLATE, "fixups")
         return None
 
@@ -258,7 +243,7 @@ class Traps(Rule):
         tg = m.get("target")
         if not (isinstance(tg, (list, tuple)) and len(tg) == 2):
             return f"target {tg!r} must be [x, y]"
-        tcells = self._region(int(tg[0]), int(tg[1]))
+        tcells = cell_blocks(self.model, {"x": tg[0], "y": tg[1]}, self.s)
         ty = self._floor(tcells)
         if ty is None:
             return f"target {tg!r} has no floor"
@@ -268,10 +253,10 @@ class Traps(Rule):
             # impulse block under the plate (title), chain block under it (teleport). Command blocks run
             # at their block centre (x+.5, y+.5, z+.5), so offsets are from the chain block's centre.
             dx, dy, dz = tx - (x + 0.5), (ty + 1) - (y0 - 0.5), tz - (z + 0.5)
-            self._set((x, y0, z), _command("command_block", "down",
-                                           f'title @a[distance=..2] title {{text:"Try again!",color:"gold"}}'))
-            self._set((x, y0 - 1, z), _command("chain_command_block", "down",
-                                               f"tp @a[distance=..3] ~{dx:g} ~{dy:g} ~{dz:g}", auto=True))
+            self._set((x, y0, z), command_block("command_block", "down",
+                                                'title @a[distance=..2] title {text:"Try again!",color:"gold"}'))
+            self._set((x, y0 - 1, z), command_block("chain_command_block", "down",
+                                                    f"tp @a[distance=..3] ~{dx:g} ~{dy:g} ~{dz:g}", auto=True))
         self._plates(cells, y0)
         return None
 
@@ -285,7 +270,7 @@ class Traps(Rule):
         behind = (x - dx, y, z - dz)                    # the outer wall block
         self._set((x, y, z), "minecraft:sculk_sensor")
         cmd = f"effect give @a[distance=..4] minecraft:{effect} 6 0"
-        self._set(behind, _command("command_block", facing, cmd))
+        self._set(behind, command_block("command_block", facing, cmd))
         return None
 
     def _powder_snow(self, m: dict, cells, y0: int) -> str | None:

@@ -63,7 +63,7 @@ A small fixed vocabulary, computed from `MapInfo` and the sidecar. A new conditi
 | `markers: [B, C]` | has at least one of these markers (anchor glyph or marker `kind`) |
 | `min_markers: {C: 2}` | has at least that many of each |
 | `tags: [boss]` | overlaps a prefab with one of these tags |
-| `themes: [cave, nature]` | the dungeon theme ([materials](../../rules/materials.md)) is one of these |
+| `themes: [cave, nature]` | the dungeon theme is one of these: `rules.materials.theme_name(generator, export.theme)` ([materials](../../rules/materials.md)) |
 | `outdoor: true` | most cells are `,` |
 | `dead_end: true` | has exactly one door |
 | `min_cells: 20` / `max_cells: 30` | room cell count in range |
@@ -90,14 +90,14 @@ So "moods" are just rulesets with the same priority and a weight: `plain`, `stor
 | `count.of` | `cells` \| `wall_cells` \| `water_cells` | `cells` | what `per` counts |
 | `max` | integer | none | cap after scaling by `decoration.amount` |
 | `where` | see below | from the item's slot | which cells may get it |
-| `near` | `<` `>` `A` `F` `B` `C` | none | only cells within 3 walk cells of that glyph, nearest first |
+| `near_glyph` | `<` `>` `A` `F` `B` `C` | none | only cells within 3 walk cells of that glyph, nearest first. Not the placement constraint `near: <id>` |
 | `color` | dye color or list | item default | banners, carpets, candles, beds; a list is picked per item |
 | `size` | `[w, h]` | `[1, 1]` | carpets only: a rug of w×h cells on center cells |
 | `chance` | 0.0-1.0 | `1.0` | the whole rule is skipped unless a draw is below this |
 
 `where` values: `wall`, `corner`, `center`, `ceiling`, `water`, `any`. They must fit the item's slot (a torch cannot go to `center`); the schema check reports a mismatch.
 
-Placement of one item rule: list the allowed free cells (sorted by `(y, x)`, or by distance for `near`), filter by the [safety rules](index.md#safety-rules-fixed-in-code), take `count` of them with `rng.sample`. If fewer cells are free, place what fits. Decoration never fails the run and never warns; `--verbose` prints what was skipped.
+Placement of one item rule: list the allowed free cells (sorted by `(y, x)`, or by distance for `near_glyph`), filter by the [safety rules](index.md#safety-rules-fixed-in-code), take `count` of them with `rng.sample`. If fewer cells are free, place what fits. Decoration never fails the run and never warns; `--verbose` (a new `postprocess` CLI flag, added with the decoration code) prints what was skipped.
 
 ## Scopes
 
@@ -111,4 +111,4 @@ Corridor and water rulesets use the same `match` conditions on the zone they are
 
 ## Overrides
 
-A project or a test can add a folder of rulesets: `config.json` → `"postprocess": {"decor_rooms": ["my_rooms/"]}`. A file with the same `name` as a default replaces it. Folders are read in list order after the defaults.
+A project or a test can add a folder of rulesets: `config.json` → `"postprocess": {"decor_rooms": ["my_rooms/"]}`, the same section as `safe_radius` and `spacing`. A file with the same `name` as a default replaces it. Folders are read in list order after the defaults.

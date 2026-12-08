@@ -13,6 +13,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from rules.locks import TOOL as LOCKS
+
 SCHEMA_PATH = Path(__file__).parent / "schema" / "adventure.schema.json"
 
 # mobs allowed with audience: kids. Weak or slow, nothing that destroys blocks or one-shots.
@@ -20,8 +22,8 @@ KID_MOBS = frozenset({
     "zombie", "husk", "drowned", "skeleton", "stray", "spider", "cave_spider",
     "slime", "silverfish", "zombie_villager", "pillager", "vindicator",
 })
-MAX_LOCKS = 4  # one per color, as rules.locks.TOOL["max_per_level"]
-LOCK_TOOL = "colored_lock"
+MAX_LOCKS = LOCKS["max_per_level"]  # one per color
+LOCK_TOOL = LOCKS["name"]           # "colored_lock"
 REF_FIELDS = ("near", "behind", "before")
 
 

@@ -131,10 +131,16 @@ class UndergroundTest(unittest.TestCase):
 
     def test_stairs_do_not_go_through_doors(self):
         # east of '<' is a door, then a long corridor; south is a short open room
+        from rules.underground import Underground
         text = "#########\n#<+.....#\n#.#######\n#.#\n###\n"
-        m = self.model(text)
+        m = build_model(mapdata(text), merge_palette(None))
+        walls = {p for p, r in m.roles.items() if r == "wall"}   # door lintels are walls already
+        Underground().transform(m, RuleContext("room", "mcgen", (0, 0, 0)))
         self.assertNotEqual(m.notes["underground"]["stairs"], "east")
-        supports = [p for p, b in m.shell.items() if b == "minecraft:stone_bricks" and m.roles[p] == "wall"]
+        shift = m.notes["underground"]["shift"]
+        walls = {(x, y - shift, z) for x, y, z in walls}
+        supports = [p for p, b in m.shell.items()
+                    if b == "minecraft:stone_bricks" and m.roles[p] == "wall" and p not in walls]
         door_cols = {(x, z) for x, _, z in m.doors}
         self.assertFalse(any((x, z) in door_cols and y > min(yy for _, yy, _ in m.doors) - 1
                              for x, y, z in supports))

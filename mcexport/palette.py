@@ -38,7 +38,7 @@ DEFAULT_PALETTE: dict = {
         ",": {"kind": "floor", "floor": "minecraft:cobblestone", "ceiling": None},
         "<": {"kind": "floor", "floor": "minecraft:emerald_block", "ceiling": "auto"},
         ">": {"kind": "floor", "floor": "minecraft:gold_block", "ceiling": "auto"},
-        "^": {"kind": "floor", "floor": _FLOOR, "ceiling": "auto"},  # trap: plain floor until task 3
+        "^": {"kind": "floor", "floor": _FLOOR, "ceiling": "auto"},  # trap cell: plain floor; the traps rule builds the trap
         "+": {"kind": "door", "floor": _FLOOR, "door": "minecraft:oak_door", "lintel": _WALL},
         "~": {"kind": "liquid", "liquid": "minecraft:water", "depth": 1, "bed": "minecraft:clay", "ceiling": "auto"},
         "w": {"kind": "liquid", "liquid": "minecraft:water", "depth": 3, "bed": "minecraft:clay", "ceiling": "auto"},

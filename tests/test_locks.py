@@ -5,7 +5,7 @@ from mcexport.palette import merge_palette
 from mcexport.voxels import build_model
 from rules import RuleContext
 from rules.locks import COLORS, TOOL, Locks, check_access
-from tests.test_export import ROOM, mapdata
+from tests.test_export import mapdata
 
 # '+' at (6, 2) leads to '>' through a corridor; key cells inside and outside
 LEVEL = """\
@@ -50,6 +50,13 @@ class AccessTest(unittest.TestCase):
         self.assertEqual(check_access(rows, markers), [])
         markers[2], markers[3] = ({**markers[2], "x": 5}, {**markers[3], "x": 2})  # red key behind red door
         self.assertIn("red key at (5, 1) cannot be reached", check_access(rows, markers))
+
+    def test_deep_water(self):
+        rows = self.rows("##########\n#<..www.>#\n##########\n")
+        key = {"kind": "key", "x": 7, "y": 1, "color": "red"}
+        self.assertEqual(check_access(rows, [key]), [])     # swim across to the key and the exit
+        probs = check_access(rows, [{**key, "x": 5}])
+        self.assertIn("red key at (5, 1) is not on a floor cell", probs)   # no key on deep water
 
     def test_bad_markers(self):
         probs = check_access(self.rows(LEVEL), [{**RED_LOCK, "x": 2, "color": "pink"}, {**RED_KEY, "x": 0}])

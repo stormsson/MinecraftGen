@@ -10,6 +10,8 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from mccommon.grid import find, glyph
+
 
 @dataclass
 class MapData:
@@ -27,19 +29,13 @@ class MapData:
         return len(self.rows)
 
     def glyph(self, x: int, z: int) -> str:
-        if 0 <= z < len(self.rows) and 0 <= x < len(self.rows[z]):
-            return self.rows[z][x]
-        return " "
+        return glyph(self.rows, x, z)
 
     def offset(self, x: int, z: int) -> int:
         return self.heights[z][x] if self.heights else 0
 
-    def find(self, glyph: str) -> tuple[int, int] | None:
-        for z, row in enumerate(self.rows):
-            x = row.find(glyph)
-            if x >= 0:
-                return x, z
-        return None
+    def find(self, g: str) -> tuple[int, int] | None:
+        return find(self.rows, g)
 
 
 def _lines(text: str) -> list[str]:

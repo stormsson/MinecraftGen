@@ -24,7 +24,7 @@ Initial legend:
 | ` ` (space) | void / solid rock |
 | `,` | outdoor floor (open sky, no ceiling): streets, courtyards. Added with `chaotic_city` / `stronghold` |
 | `~` | shallow water (1 block deep), walkable |
-| `w` | deep water: swimmable, but never the only path between two areas |
+| `w` | deep water: swimmable, so reachability checks treat it as walkable. No item, marker or decoration is ever placed on it (`mccommon.grid.NO_ITEMS`) |
 | `l` | lava: never part of a path |
 | `t` | tree (or mangrove): blocks movement. Outdoor maps (`forest`, `swamp`) use a ring of trees as their edge |
 | `C` | marker: treasure chest, on walkable floor. Placed by prefabs |

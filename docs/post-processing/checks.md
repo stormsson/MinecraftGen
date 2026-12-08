@@ -4,11 +4,13 @@
 
 Pure checks on grid + markers, no Minecraft. They run after placement. If any check fails, the step retries.
 
+**Status: planned, not implemented yet.** Today post-processing places content but runs none of these checks and never retries.
+
 ## Reachability (simulated walk)
 
 Generalises `rules.locks.check_access`:
 
-1. Start a flood fill from `<`. Walls, void, deep water `w`, lava `l`, trees `t` and **locked doors** block movement.
+1. Start a flood fill from `<`. Walls, void, lava `l`, trees `t` and **locked doors** block movement (`mccommon.grid.BLOCKED`). Deep water `w` is walkable (the player swims), but nothing is placed on it.
 2. Collect every key, special item and puzzle reward in the reached area.
 3. Open each lock (or gate) whose key (or puzzle) is collected. Continue the flood fill.
 4. Repeat until nothing changes.

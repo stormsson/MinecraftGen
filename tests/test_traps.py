@@ -41,6 +41,12 @@ class CheckTest(unittest.TestCase):
         probs = check_traps(room, [{"kind": "trap", "x": 3, "y": 3, "type": "tripwire"}])
         self.assertTrue(any("opposite" in p for p in probs))
 
+    def test_deep_water(self):
+        rows = mapdata("############\n#<.ww.^...>#\n############\n").rows
+        self.assertEqual(check_traps(rows, [{**trap("sculk"), "x": 6}]), [])   # '>' reached by swimming
+        probs = check_traps(rows, [{**trap("checkpoint", target=[3, 1]), "x": 6}])
+        self.assertEqual(probs, ["checkpoint trap at (6, 1): target [3, 1] is not a walkable cell"])  # not deep water
+
     def test_tool(self):
         self.assertEqual(TOOL["params"]["type"], list(TYPES))
 

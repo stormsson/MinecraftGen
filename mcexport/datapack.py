@@ -34,14 +34,14 @@ DEFAULT_EXPORT = {
                                      # "fixed": anchor at export.origin [x, z] (world coords), player teleported there
     "origin": None,                  # with "fixed": world x, z of the anchor cell's north-west block; the level is
                                      # the ground there, found at build time ([x, y, z] accepted, y ignored)
-    "player": "@s",
+    "player": "@s",                  # who the build is placed around: "@s" (whoever runs it) or a player name
     "rules": ["underground", "materials", "start_teleport"],  # orchestration rules (package rules/)
     "underground": "auto",           # underground rule: auto (maps without open sky), true, false
     "cover": 2,                      # underground rule: ground blocks between dungeon top and surface
     "world_min_y": -64,              # underground rule: lowest buildable y
     "theme": "auto",                 # materials rule: auto (from generator), dungeon, cave, fortress, nature
     # terrain put back by reset, from the block under the player's feet downwards (default superflat)
-    "ground": ["minecraft:grass_block", "minecraft:dirt", "minecraft:dirt", "minecraft:bedrock"],                  # who the build is placed around: "@s" (whoever runs it) or a player name
+    "ground": ["minecraft:grass_block", "minecraft:dirt", "minecraft:dirt", "minecraft:bedrock"],
     "fill_limit": 32768,             # gamerule commandModificationBlockLimit (default 32768)
     "max_commands_per_part": 2000,   # one part per tick; must stay far below maxCommandChainLength
     "max_blocks_per_part": 131072,   # spreads big builds over more ticks
@@ -219,7 +219,7 @@ def export_model(model: Model, ident: str, source: str = "", options: dict | Non
             "forceload add ~ ~",
             f"tag @s add {builder}",
             f"tp @s {origin[0]} 320 {origin[1]}",
-            f"effect give @s minecraft:slow_falling 3 0 true",
+            "effect give @s minecraft:slow_falling 3 0 true",
             f'tellraw @a "{ns}: going to the build spot of {ident}..."',
             f"schedule function {fn}/arrive 10t",
         ]))

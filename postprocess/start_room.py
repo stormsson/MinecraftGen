@@ -10,8 +10,12 @@ from __future__ import annotations
 
 import random
 
+from mccommon.text import mc_id
+
 from .mapinfo import Cell, MapInfo
 
+STAIR_STOP = set("# wlt+")   # stops the staircase run: walls, void, deep water, lava, trees, doors
+                             # (not the walk set: a player swims across 'w', the staircase does not)
 STAIR_RUN = 3      # cells the underground staircase may use, from '<' outwards
 FAR = 15           # give up beyond this walk distance from '<'
 DIRS = ((0, -1), (1, 0), (0, 1), (-1, 0))   # north, east, south, west: rules/underground.py order
@@ -22,17 +26,13 @@ def stair_cells(info: MapInfo) -> set[Cell]:
     runs = {}
     for dx, dy in DIRS:
         n = 0
-        while n < STAIR_RUN and info.glyph((sx + dx * (n + 1), sy + dy * (n + 1))) not in "#  wlt+":
+        while n < STAIR_RUN and info.glyph((sx + dx * (n + 1), sy + dy * (n + 1))) not in STAIR_STOP:
             n += 1
         runs[dx, dy] = n
     best = max(runs.values())
     first = next(d for d in DIRS if runs[d] == best)          # max() in underground keeps the first
     dirs = [first] if best == STAIR_RUN else [d for d in DIRS if runs[d] == best]  # short runs: unsure
     return {(sx + dx * k, sy + dy * k) for dx, dy in dirs for k in range(1, STAIR_RUN + 2)}
-
-
-def mc_id(item: str) -> str:
-    return item if ":" in item else f"minecraft:{item}"
 
 
 def _book(desc: dict) -> dict | None:

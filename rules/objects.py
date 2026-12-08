@@ -20,7 +20,9 @@ A chest with `"refill": "death"` (the start kit) is refilled when a player dies:
 """
 from __future__ import annotations
 
-from .base import Rule, RuleContext
+from mccommon.text import mc_id, snbt_str
+
+from .base import Rule, RuleContext, cell_blocks, command_block, floor_blocks
 
 AWAY = {"n": "south", "s": "north", "e": "west", "w": "east"}
 PAGE_CHARS = 200   # a book page shows about 14 lines of 19 characters
@@ -36,10 +38,6 @@ TOOL = {
     },
     "constraints": ["one block per cell", "chest: max 27 stacks"],
 }
-
-
-def snbt_str(text: str) -> str:
-    return '"' + str(text).replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'
 
 
 def split_page(text: str, size: int = PAGE_CHARS) -> list[str]:
@@ -77,15 +75,10 @@ def chest_items(items: list[dict]) -> str:
     """Stacks: {item, count, components?}. components: {"minecraft:map_id": 5, ...}."""
     out = []
     for i, s in enumerate(items[:MAX_SLOTS]):
-        item = s["item"] if ":" in s["item"] else f"minecraft:{s['item']}"
+        item = mc_id(s["item"])
         comps = f",components:{_snbt(s['components'])}" if s.get("components") else ""
         out.append(f'{{Slot:{i}b,id:"{item}",count:{max(1, min(int(s.get("count", 1)), 64))}{comps}}}')
     return ",".join(out)
-
-
-def _cmd(text: str) -> str:
-    """A command as a single-quoted SNBT string."""
-    return "'" + text.replace("\\", "\\\\").replace("'", "\\'") + "'"
 
 
 def _refills(ctx: RuleContext) -> bool:
@@ -132,10 +125,7 @@ class Objects(Rule):
 
     @staticmethod
     def _put(model, m: dict, s: int, block: str) -> tuple | None:
-        ax, az = model.anchor
-        x0, z0 = int(m["x"]) * s - ax, int(m["y"]) * s - az
-        cells = {(x0 + dx, z0 + dz) for dx in range(s) for dz in range(s)}
-        floors = [p for p, r in model.roles.items() if (p[0], p[2]) in cells and r in ("floor", "ground", "mark")]
+        floors = floor_blocks(model, cell_blocks(model, m, s))
         if not floors:
             model.warnings.append(f"objects: no floor at ({m['x']}, {m['y']})")
             return None
@@ -159,14 +149,14 @@ class Objects(Rule):
         dest = f"@e[type=minecraft:marker,tag={ctx.tag('dest')},limit=1]"
         dead = f"@a[scores={{{obj}=1..}}]"
         chain = [
-            ("repeating_command_block", "", f"execute if entity {dead} run data merge block ~ ~2 ~ {{Items:[{items}]}}"),
-            ("chain_command_block", ",conditional=true", f"scoreboard players reset {dead} {obj}"),
-            ("repeating_command_block", "",
+            ("repeating_command_block", False, f"execute if entity {dead} run data merge block ~ ~2 ~ {{Items:[{items}]}}"),
+            ("chain_command_block", True, f"scoreboard players reset {dead} {obj}"),
+            ("repeating_command_block", False,
              f"execute as @a[distance=..6,tag=!{tag}] at {dest} run spawnpoint @s ~ ~ ~"),
-            ("chain_command_block", ",conditional=true", f"tag @a[distance=..6,tag=!{tag}] add {tag}"),
+            ("chain_command_block", True, f"tag @a[distance=..6,tag=!{tag}] add {tag}"),
         ]
-        for i, (block, cond, cmd) in enumerate(chain):
+        for i, (kind, cond, cmd) in enumerate(chain):
             p = (x, cy - 2 - i, z)        # floor is cy - 1; the first block is just under it
             model.shell.pop(p, None)
             model.roles.pop(p, None)
-            model.objects[p] = f"minecraft:{block}[facing=down{cond}]{{Command:{_cmd(cmd)},auto:1b,TrackOutput:0b}}"
+            model.objects[p] = command_block(kind, "down", cmd, auto=True, conditional=cond)

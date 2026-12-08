@@ -2,7 +2,7 @@
 
 [↑ Design](../index.md)
 
-Can a dungeon have doors and chests that only a specific key opens, in **vanilla Java 1.21.11** with our data pack? **Yes.** Chests are native (the `lock` component). Doors need a little logic (a tick check or a click detector), because vanilla has no lockable door. Research only: no code yet.
+Can a dungeon have doors and chests that only a specific key opens, in **vanilla Java 1.21.11** with our data pack? **Yes.** Chests are native (the `lock` component). Doors need a little logic (a tick check or a click detector), because vanilla has no lockable door. This page is the research. The door lock is built: see [Status](#status).
 
 ## Documents
 
@@ -26,12 +26,8 @@ Can a dungeon have doors and chests that only a specific key opens, in **vanilla
 
 ## Status
 
-The proximity door is implemented as the tool `colored_lock`, rule [locks](../../rules/locks.md). It uses command blocks under the door instead of a tick hook, so no exporter change was needed. The generator side (choosing doors and key cells) is not done yet; see [tools](../../rules/tools.md).
+The proximity door is implemented as the tool `colored_lock`, rule [locks](../../rules/locks.md). It uses command blocks under the door instead of a tick hook, so no exporter change was needed. Choosing doors and key cells is the job of [post-processing](../../post-processing/index.md) and is not done yet; see [tools](../../rules/tools.md).
 
-## Suggested order
-
-1. Locked chests + keys in chests (rule only, no exporter change).
-2. Proximity door (adds an `on_tick` hook to the rule base).
-3. Click-to-unlock door and vault rewards (adds a hook for extra data pack files).
+Later options: locked chests, a click-to-unlock door, vault rewards.
 
 The placement algorithm (keys before locks, solvability check) is already in [Puzzles: generation](../puzzles/generation.md#placement-algorithm-lock-and-key).

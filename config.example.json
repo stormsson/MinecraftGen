@@ -6,12 +6,16 @@
     "scale": 2,
     "placement": "front",
     "player": "@s",
-    "rules": ["materials", "start_teleport", "traps"],
+    "rules": ["underground", "materials", "start_teleport", "locks", "monsters", "objects", "traps"],
     "theme": "auto",
     "anchor": "entrance",
     "fill_limit": 32768,
     "max_commands_per_part": 2000,
     "max_blocks_per_part": 131072
+  },
+  "postprocess": {
+    "safe_radius": 10,
+    "spacing": 6
   },
   "palette": {
     "interior_height": 3,

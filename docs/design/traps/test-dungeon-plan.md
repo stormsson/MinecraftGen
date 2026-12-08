@@ -2,7 +2,7 @@
 
 [↑ Traps](index.md)
 
-**Status:** executed on 2026-12-08 (results at the end). Goal: one small hand-written dungeon that holds one station per trap type. It proves that each trap builds and fires in Minecraft 1.21.11, through the real pipeline (map → `rules/` → datapack → `/function`).
+**Status:** historical plan, executed on 2026-12-08 (results at the end). The snowball and water stations were dropped. Goal: one small hand-written dungeon that holds one station per trap type. It proves that each trap builds and fires in Minecraft 1.21.11, through the real pipeline (map → `rules/` → datapack → `/function`).
 
 ## Scope
 
@@ -10,7 +10,7 @@
 - Out: automatic trap placement in post-processing (task 5), multi-cell traps (pit, collapsing floor, crusher), puzzles.
 - No changes to `mcexport/datapack.py` or `postprocess/`. The adventure thread is editing those right now. The rule hooks and `transform` (like `locks`) are enough.
 
-## Test map: `maps/trap_test.txt` (+ `.json`)
+## Test map: `tests/fixtures/trap_test.txt` (+ `.json`)
 
 Hand-written, not generated, so it does not depend on post-processing. Start room, then one straight 1-cell corridor (walls on both sides). Each trap sits in its own station, `..^..`, and a door `+` closes each station, so water and mobs stay inside. Sketch, 9 stations:
 
@@ -63,18 +63,18 @@ The rule handles corridors running north-south too: it reads the wall sides from
 ### A. Offline (no world)
 
 1. **`rules/traps.py`**: rule `traps` with `TOOL` (types, params, limits) and `check_traps(rows, markers)`. The check confirms the cell is `^`, has the walls its type needs, is at least 3 cells from `<`, and leaves `>` reachable. Then `transform` builds each type. Register it in `rules/__init__.py`.
-2. **`maps/trap_test.txt` + `trap_test.json`**: the map above, with 9 `trap` markers.
+2. **`tests/fixtures/trap_test.txt` + `trap_test.json`**: the map above, with 9 `trap` markers.
 3. **`tests/test_traps.py`**:
    - the expected blocks and states appear at scale 1 and 2;
    - the check rejects a trap without walls and a trap next to `<`;
    - an unknown type gives a warning, not a crash.
 4. **Config**: add `"traps"` to `export.rules` in `config.json` and `config.example.json`.
-5. **Dry run**: `python -m mcexport maps/trap_test.txt --dry-run`, then read the trap lines in the written `.mcfunction`.
+5. **Dry run**: `python -m mcexport tests/fixtures/trap_test.txt --dry-run`, then read the trap lines in the written `.mcfunction`.
 6. **Docs**: `docs/rules/traps.md`, rows in `docs/rules/index.md`, `docs/rules/tools.md` and `docs/post-processing/tools.md` (status "rule done"), and the `^` note in `docs/architecture/exporter.md`.
 
 ### B. In world (only after your go)
 
-1. `python -m mcexport maps/trap_test.txt`, `/reload`, then `/function mcgen:trap_test` at the fixed build spot.
+1. `python -m mcexport tests/fixtures/trap_test.txt`, `/reload`, then `/function mcgen:trap_test` at the fixed build spot.
 2. The MCP bot walks the stations one by one with `move-to-position`. It is op, so it reads state through chat commands (`/data get entity <bot> Health`, `active_effects`, `Pos`) and `read-chat`.
 
 | Station | Pass if |

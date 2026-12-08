@@ -5,17 +5,11 @@ See docs/post-processing/placement.md.
 """
 from __future__ import annotations
 
-from collections import deque
 from dataclasses import dataclass, field
 
-Cell = tuple[int, int]
+from mccommon.grid import DOOR, N8, Cell, bfs, can_hold_item, find, glyph, walkable
 
-BLOCKED = set("# wlt")      # walls, void, deep water, lava, trees
-DOOR = "+"
-FLOORS = set(".,~^")        # plain walkable floor; markers and < > are walkable too
-MARKERS = set("CMBAF")
-N4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
-N8 = N4 + ((1, 1), (1, -1), (-1, 1), (-1, -1))
+ROOM_OPENNESS = 5   # walkable neighbours (of 8) of a cell in a room; corridors have fewer
 
 
 @dataclass
@@ -38,11 +32,15 @@ class MapInfo:
         return len(self.rows)
 
     def glyph(self, c: Cell) -> str:
-        x, y = c
-        return self.rows[y][x] if 0 <= y < self.height and 0 <= x < len(self.rows[y]) else " "
+        return glyph(self.rows, *c)
 
     def walkable(self, c: Cell) -> bool:
-        return self.glyph(c) not in BLOCKED
+        """The player can get there (deep water included: they swim)."""
+        return walkable(self.glyph(c))
+
+    def can_hold_item(self, c: Cell) -> bool:
+        """A marker may stand there: walkable, not deep water."""
+        return can_hold_item(self.glyph(c))
 
     def openness(self, c: Cell) -> int:
         """Walkable cells among the 8 neighbours: 8 = middle of a room, 2 = corridor."""
@@ -64,38 +62,13 @@ class MapInfo:
         return [s for s, n in sides.items() if self.glyph(n) == "#"]
 
 
-def find(rows: list[str], glyph: str) -> Cell | None:
-    for y, row in enumerate(rows):
-        x = row.find(glyph)
-        if x >= 0:
-            return x, y
-    return None
-
-
-def _bfs(rows: list[str], start: Cell, passable) -> dict[Cell, Cell | None]:
-    prev: dict[Cell, Cell | None] = {start: None}
-    todo = deque([start])
-    h = len(rows)
-    while todo:
-        x, y = todo.popleft()
-        for dx, dy in N4:
-            n = (x + dx, y + dy)
-            if n in prev or not (0 <= n[1] < h and 0 <= n[0] < len(rows[n[1]])):
-                continue
-            if passable(rows[n[1]][n[0]]):
-                prev[n] = (x, y)
-                todo.append(n)
-    return prev
-
-
 def analyse(rows: list[str], meta: dict | None = None) -> MapInfo:
     meta = meta or {}
     start = find(rows, "<")
     if start is None:
         raise ValueError("map has no entrance '<'")
     exit_ = find(rows, ">")
-    walk = lambda g: g not in BLOCKED  # noqa: E731
-    prev = _bfs(rows, start, walk)
+    prev = bfs(rows, start, walkable)
     dist: dict[Cell, int] = {}
     for c in prev:                      # BFS order: parents come first
         p = prev[c]
@@ -113,7 +86,7 @@ def analyse(rows: list[str], meta: dict | None = None) -> MapInfo:
         if c in zone or rows[c[1]][c[0]] == DOOR:
             continue
         zid = len(zone_cells)
-        cells = list(_bfs(rows, c, lambda g: g not in BLOCKED and g != DOOR))
+        cells = list(bfs(rows, c, lambda g: walkable(g) and g != DOOR))
         for cc in cells:
             zone[cc] = zid
         zone_cells[zid] = cells

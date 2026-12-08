@@ -18,7 +18,7 @@ generator --> .txt + .json --> post-processing (+ adventure description) --> .tx
 
 - It uses **tools** ([tool contract](../../rules/tools.md)): it chooses cells and parameters, and rules build them.
 - Output is the sidecar JSON `markers` list only. The `.txt` grid is not changed.
-- Every result passes reachability and solvability checks, or the step retries and then fails.
+- Every result passes reachability and solvability checks, or the step retries and then fails. (Planned: not implemented yet.)
 - The adventure description has no coordinates.
 
 Details: [Post-processing](../../post-processing/index.md).

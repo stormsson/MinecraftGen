@@ -10,21 +10,11 @@ How traps go from generator to world. Follows [ADR 0002](../../architecture/deci
 |---|---|
 | `^` | trap cell: floor with a hidden trigger. Same glyph as DCSS traps. |
 
-The grid only says **where**. The sidecar JSON says **what**, keyed by cell coordinates (x = column, y = row):
+The grid only says **where**. The sidecar JSON says **what**, keyed by cell coordinates (x = column, y = row).
 
-```json
-{
-  "traps": [
-    {"at": [12, 7], "type": "dart_plate", "ammo": "wind_charge"},
-    {"at": [30, 4], "type": "tripwire",   "ammo": "arrow", "dir": "ew"},
-    {"at": [5, 18], "type": "checkpoint", "target": [3, 18]}
-  ],
-  "trap_defaults": {"type": "dart_plate", "ammo": "snowball"}
-}
-```
+> **Superseded.** The first proposal here (a `traps: [{at}]` list and `trap_defaults`) was not built. The real shape is a `markers` entry with `kind: trap`, and a marker without `type` is a `dart_plate` with wind charges. See [rules: traps](../../rules/traps.md).
 
-- A `^` without an entry gets `trap_defaults`, so a generator can emit traps with no JSON at all.
-- `dir` and the dispenser position are optional: the reader derives them from the walls around the cell (see rules below). Generators stay ignorant of Minecraft.
+- The rule derives the dispenser position from the walls around the cell. Generators stay ignorant of Minecraft.
 - Multi-cell traps (pit, cage, collapsing floor) are prefabs with `@` attach points or NBT structures, placed with the content markers planned for [roadmap step 8](../../dcss-generator/roadmap.md).
 
 ## Placement rules
@@ -35,7 +25,7 @@ A post-processing pass (same family as [07 - Post-processing](../../dcss-generat
 |---|---|
 | Only on floor `.` cells, never on `< > +` | keep entrances, exits and doors clean |
 | Distance from `<` at least N cells (e.g. 6) | no trap on the first step |
-| `dart_plate` / `water` / `wind`: cell must have a wall `#` neighbour (4-neighbourhood) | dispenser goes there, facing the cell |
+| `dart_plate` / `potion` / `sculk`: cell must have a wall `#` neighbour (4-neighbourhood) | dispenser goes there, facing the cell |
 | `tripwire`: cell with walls on both sides (N+S or E+W): a 1-wide corridor | hooks need walls facing each other |
 | Prefer chokepoints: corridor cells, cells just after a door | the player must cross them |
 | Not all on the critical path (BFS from `<` to `>`) unless non-lethal | no forced death |
@@ -43,6 +33,8 @@ A post-processing pass (same family as [07 - Post-processing](../../dcss-generat
 | Seeded RNG, like all generators | same seed, same traps |
 
 ## Building through the MCP
+
+> **Decided** by [ADR 0003](../../architecture/decisions/0003-reader-emits-datapack.md): option B, a generated datapack. The MCP only runs `/reload` and `/function`. The text below is the original analysis.
 
 The MCP in use (mineflayer-based, tools `place-block`, `dig-block`, `send-chat`, ...) places blocks like a player: from the bot inventory, orientation set by where the bot looks, no container contents. That is fine for walls and floors, **not for traps**: dispensers, hooks, observers and pistons need a `facing`, and dispensers need items.
 
@@ -67,6 +59,8 @@ Recommendation: **B for the whole dungeon** (it also solves build speed, an open
 Command blocks: set the command with NBT, e.g. `/setblock x y z minecraft:command_block{Command:"tp @p 10 64 20"}`. On a dedicated server `enable-command-block=true` is required; single player with cheats works out of the box.
 
 ## Example: dart plate at cell (12, 7), wall to the west
+
+> **Historical.** This first idea used 1 cell = 1 block and a dispenser next to the plate. In game, a dart from the dispenser next to the plate misses the player. The built rule puts the dispenser in the wall across the cell and needs export scale 2. See [rules: traps](../../rules/traps.md).
 
 Floor at height `y`, world origin `(X0, Z0)`, 1 cell = 1 block:
 

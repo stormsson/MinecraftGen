@@ -2,7 +2,7 @@
 
 [↑ Architecture](index.md)
 
-Package `mcexport/`. Reads a map `.txt` ([ADR 0002](decisions/0002-map-format-ascii.md)) and writes a vanilla datapack ([ADR 0003](decisions/0003-reader-emits-datapack.md)). Pure stdlib, no dependency on `mcgen/`. How to use it: [Export a map to Minecraft](../guides/export-to-minecraft.md).
+Package `mcexport/`. Reads a map `.txt` ([ADR 0002](decisions/0002-map-format-ascii.md)) and writes a vanilla datapack ([ADR 0003](decisions/0003-reader-emits-datapack.md)). Pure stdlib, no dependency on `mcgen/`. It uses the [rules](../rules/index.md) in `rules/` and the shared helpers in `mccommon/`. How to use it: [Export a map to Minecraft](../guides/export-to-minecraft.md).
 
 ## Flow
 
@@ -14,7 +14,7 @@ map .txt (+ .json, .height.txt) -> mapread -> voxels (palette) -> mesh (boxes) -
 |---|---|
 | `mapread.py` | Grid + optional sidecars. Pads short rows, rejects tabs. |
 | `palette.py` | Glyph → block mapping, by `kind`. Default palette + override from `config.json`. |
-| `voxels.py` | Map → 3D voxels in 4 build phases. Picks the anchor. |
+| `voxels.py` | Map → 3D voxels in 7 build phases (see [Build order](#build-order)). Picks the anchor. |
 | `mesh.py` | Greedy merge of equal voxels into boxes, volume ≤ `fill_limit`. |
 | `datapack.py` | Boxes → `fill`/`setblock`, split into parts, function chain, `pack.mcmeta`. |
 | `config.py` | `config.json` lookup, world folder → datapack folder. |
@@ -63,7 +63,8 @@ Markers (ADR 0002, step 8 prefabs), defaults:
 3. Objects (chests, altars).
 4. Doors.
 5. Features (trees).
-6. Summons (boss).
+6. Fixups: trap plates and tripwire strings, stilt blocks put back under trees.
+7. Summons (boss).
 
 ## Functions
 
@@ -75,11 +76,11 @@ For dungeon `<id>` (map file name, lower case, `[a-z0-9_]`), in `data/mcgen/func
 | `<id>/go`, `<id>/arrive` | Placement `fixed` only: home marker, teleport above `export.origin`; 10 ticks later onto the ground there, then `start`. |
 | `<id>/start` | Summons the origin marker (block-aligned; with `front`, one line per facing picks the spot), `forceload add` over the bounding box, schedules `wait`. |
 | `<id>/wait` | Every 5 ticks, checks `execute if loaded` on a 16-block grid over the box. Gives up after ~30 s (`fail`). When loaded, runs `rules/check`; a non-zero `#<id>.fail mcgen` score calls `abort` instead of building. |
-| `<id>/rules/start`, `check`, `built`, `reset` | Lines from the enabled [rules](../rules/index.md): `start` from `<id>/start` (as the player), `check` from `wait` (at the origin, before any block), `built` from `done` (at the origin), `reset` from `clear`. |
+| `<id>/rules/start`, `check`, `built`, `reset` | Lines from the enabled [rules](../rules/index.md): `start` from `<id>/start` (as the player), `check` from `wait` (at the origin, before any block), `built` from `done` only (at the origin; `fail` does not run it), `reset` from `clear`. |
 | `<id>/abort` | A check failed: runs `rules/reset` (removes the plate), `forceload remove`, kills the markers, nothing is built. |
 | `<id>/build_N` | Runs `part_N` at the marker, schedules `build_N+1` one tick later. |
 | `<id>/part_N` | The `fill`/`setblock`/`place` lines, relative (`~`) to the marker. |
-| `<id>/done`, `<id>/fail` | Run `rules/built`, `forceload remove`, message in chat. The origin marker stays (reset needs it). |
+| `<id>/done`, `<id>/fail` | `done` runs `rules/built`. Both run `forceload remove` and write a message in chat. The origin marker stays (reset needs it). |
 | `<id>/reset` | Teleports the player back to where they stood (home marker, same facing), forceloads, schedules `clear`. |
 | `<id>/clear`, `clear_blocks` | Fills the build box: air from feet level up, `export.ground` layers below (default superflat). Runs `rules/reset`, removes markers. |
 | `reset` (no id) | Resets every dungeon of the pack whose origin marker still exists. |
@@ -103,8 +104,5 @@ Pinned to Minecraft Java 1.21.11: `min_format` and `max_format` are both `[94, 1
 
 ## Not yet
 
-- Traps `^` and puzzles from the sidecar JSON (task 3).
-- Marker data from the sidecar JSON (all markers use fixed blocks today).
 - Rotating the map so the entrance faces the player.
-- An undo function (clear the box).
 - Lights on outdoor cells: mobs can spawn there at night.

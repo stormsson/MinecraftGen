@@ -20,6 +20,9 @@ import io
 import struct
 import zlib
 
+from mccommon.grid import glyph
+from rules.locks import COLORS as LOCK_COLORS
+
 SIZE = 128
 DATA_VERSION = 3953   # 1.21: the game upgrades older map files on load
 FIRST_ID = 100_000    # far above the ids players get from empty maps
@@ -34,12 +37,22 @@ GLYPH_COLOR = {
     "+": ("wood", 2), "~": ("water", 2), "w": ("water", 1), "l": ("fire", 2), "t": ("plant", 2),
     "<": ("emerald", 2), ">": ("gold", 2),
 }
-LOCK_COLORS = {"red", "blue", "yellow", "green"}
 
 
 def _color(name: str, shade: int) -> int:
     c = BASE[name] * 4 + shade
     return c - 256 if c > 127 else c        # stored as signed bytes
+
+
+def _locks(markers: list[dict] | None) -> dict[tuple[int, int], str]:
+    """Lock cell -> color: locked doors are drawn in their color."""
+    return {(m["x"], m["y"]): m["color"] for m in markers or []
+            if m.get("kind") == "lock" and m.get("color") in LOCK_COLORS}
+
+
+def _cell_color(rows: list[str], locks: dict, x: int, y: int) -> int:
+    name, shade = (locks[x, y], 2) if (x, y) in locks else GLYPH_COLOR.get(glyph(rows, x, y), ("snow", 2))
+    return _color(name, shade) & 0xFF
 
 
 def render(rows: list[str], markers: list[dict] | None = None) -> bytes:
@@ -53,13 +66,10 @@ def render(rows: list[str], markers: list[dict] | None = None) -> bytes:
     w, h = x1 - x0 + 1, y1 - y0 + 1
     px = max(1, min(SIZE // w, SIZE // h))
     ox, oy = (SIZE - w * px) // 2, (SIZE - h * px) // 2
-    locks = {(m["x"], m["y"]): m["color"] for m in markers or []
-             if m.get("kind") == "lock" and m.get("color") in LOCK_COLORS}
+    locks = _locks(markers)
     for y in range(y0, y1 + 1):
         for x in range(x0, x1 + 1):
-            g = rows[y][x] if x < len(rows[y]) else " "
-            name, shade = (locks[x, y], 2) if (x, y) in locks else GLYPH_COLOR.get(g, ("snow", 2))
-            col = _color(name, shade) & 0xFF
+            col = _cell_color(rows, locks, x, y)
             for dy in range(px):
                 py = oy + (y - y0) * px + dy
                 if not 0 <= py < SIZE:
@@ -69,12 +79,6 @@ def render(rows: list[str], markers: list[dict] | None = None) -> bytes:
                     if 0 <= pxx < SIZE:
                         pixels[pxx + py * SIZE] = col
     return bytes(pixels)
-
-
-def _cell_color(rows: list[str], locks: dict, x: int, y: int) -> int:
-    g = rows[y][x] if 0 <= y < len(rows) and 0 <= x < len(rows[y]) else " "
-    name, shade = (locks[x, y], 2) if (x, y) in locks else GLYPH_COLOR.get(g, ("snow", 2))
-    return _color(name, shade) & 0xFF
 
 
 def render_world(rows: list[str], markers: list[dict] | None, cell_blocks: int,
@@ -95,8 +99,7 @@ def render_world(rows: list[str], markers: list[dict] | None, cell_blocks: int,
     step = 1 << scale
     cx = round((wx0 + wx1 + 1) / 2 / step) * step     # a multiple of the pixel size, as the game uses
     cz = round((wz0 + wz1 + 1) / 2 / step) * step
-    locks = {(m["x"], m["y"]): m["color"] for m in markers or []
-             if m.get("kind") == "lock" and m.get("color") in LOCK_COLORS}
+    locks = _locks(markers)
     pixels = bytearray(SIZE * SIZE)
     for pz in range(SIZE):
         wz = (cz // step + pz - SIZE // 2) * step

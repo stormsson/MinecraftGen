@@ -22,6 +22,6 @@ Mobs at fixed spots, in fixed numbers. Built from `monster` markers that [post-p
 
 ## Notes
 
-- Enable with `"rules": [..., "monsters"]`. Put it after `underground` so the mobs stand on the moved floor.
+- Enable with `"rules": [..., "monsters"]`. See [rule order](index.md#how-rules-work).
 - Nothing respawns: a killed mob stays dead until the dungeon is rebuilt.
 - Dropped items and XP stay after reset.

@@ -4,8 +4,9 @@
   ("auto", true, false).
 - The whole build moves down so `cover` blocks of ground (default 2, the surface block under the
   player's feet included) stay above its top.
-- A straight staircase, as wide as the '<' cell (export scale), climbs from the '<' floor, one block per cell, up to the surface. Direction:
-  the side of '<' with the most open floor (the first steps stand inside the room).
+- A straight staircase, as wide as the '<' cell (export scale), climbs from the '<' floor up to the
+  surface, one block up per block forward. Direction: the side of '<' with the most open floor (the
+  first steps stand inside the room).
 - Before any block is placed, a check (wait -> rules/check) verifies the dungeon fits:
   the bottom is above the world floor (export.world_min_y, default -64), and sample columns over
   the whole footprint are solid between the dungeon top and the surface (no air, water or lava:

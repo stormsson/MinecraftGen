@@ -2,6 +2,8 @@
 
 [↑ Locks and keys](index.md)
 
+> Historical design. The built markers and rule are in [rules: locks](../../rules/locks.md).
+
 How a lock and its key go from the generator to blocks. Proposal only; no code in `mcgen/`, `mcexport/` or `rules/` is changed.
 
 ## Map markers

@@ -17,7 +17,7 @@ Research on dungeon puzzles that can be built in **vanilla Minecraft Java 1.21.1
 - Puzzles fit the existing plan as **prefabs** ([06 - Vaults and prefabs](../../dcss-generator/generators/06-vaults-prefabs.md)): the generator chooses *where* and *with which parameters/solution*; the reader owns one build recipe per puzzle type.
 - **Lock-and-key** (key in one area, door on the critical path) is the backbone: cheap, kid-friendly, and it gives every other puzzle a reason to exist (a solved puzzle opens a door or drops a key).
 - Play puzzle levels in **Adventure mode**, otherwise the player digs around any puzzle.
-- Long commands do not fit in chat (256 chars). If the MCP builds through chat commands, logic must live in a **data pack**. This is an architecture decision to take (see [build notes](minecraft-notes.md#open-decision-where-puzzle-logic-lives)).
+- Long commands do not fit in chat (256 chars). So logic lives in a **data pack**, decided by [ADR 0003](../../architecture/decisions/0003-reader-emits-datapack.md) (see [build notes](minecraft-notes.md#where-puzzle-logic-lives)).
 
 ## Suggested first set
 

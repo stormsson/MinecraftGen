@@ -4,14 +4,18 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from mccommon.text import snbt_cmd
+
+FLOOR_ROLES = ("floor", "ground", "mark")   # model roles a player stands on
 
 @dataclass(frozen=True)
 class RuleContext:
     ident: str                      # dungeon id: functions are <namespace>:<ident>
     namespace: str                  # datapack namespace, "mcgen"
-    anchor: tuple[int, int, int]    # entrance '<' (feet level) relative to the origin marker
+    anchor: tuple[int, int, int]    # anchor cell (export.anchor, default the entrance '<'), feet level, relative to the origin marker
     markers: list[dict] = field(default_factory=list)  # sidecar JSON markers, map cell coords
-    ground: list[str] = field(default_factory=lambda: ["minecraft:grass_block"])  # terrain from feet-1 down
+    ground: list[str] = field(default_factory=lambda: [  # terrain from feet-1 down (as export.ground)
+        "minecraft:grass_block", "minecraft:dirt", "minecraft:dirt", "minecraft:bedrock"])
     seed: int = 0                   # map seed (sidecar JSON, else from the file name)
     generator: str = ""             # generator name, e.g. "basic", "chaotic_city"
     options: dict = field(default_factory=dict)  # the export section of config.json
@@ -62,3 +66,24 @@ def entrance_size(model, anchor: tuple[int, int, int]) -> int:
     while model.roles.get((x + n, y - 1, z)) == "mark":
         n += 1
     return n
+
+
+def cell_blocks(model, marker: dict, scale: int) -> list[tuple[int, int]]:
+    """Block columns (x, z) of the map cell of `marker` ({x, y} in map cells), row by row
+    (north to south, west to east): the first one is the cell's north-west corner."""
+    ax, az = model.anchor
+    x0, z0 = int(marker["x"]) * scale - ax, int(marker["y"]) * scale - az
+    return [(x0 + dx, z0 + dz) for dz in range(scale) for dx in range(scale)]
+
+
+def floor_blocks(model, cells) -> list[tuple[int, int, int]]:
+    """Floor blocks (roles FLOOR_ROLES) in the block columns `cells`, sorted."""
+    cells = set(cells)
+    return sorted(p for p, r in model.roles.items() if (p[0], p[2]) in cells and r in FLOOR_ROLES)
+
+
+def command_block(kind: str, facing: str, cmd: str, auto: bool = False, conditional: bool = False) -> str:
+    """A command block state + NBT. kind: command_block, chain_command_block, repeating_command_block."""
+    cond = ",conditional=true" if conditional else ""
+    return (f"minecraft:{kind}[facing={facing}{cond}]"
+            f"{{Command:{snbt_cmd(cmd)},{'auto:1b,' if auto else ''}TrackOutput:0b}}")

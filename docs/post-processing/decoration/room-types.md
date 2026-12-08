@@ -2,7 +2,7 @@
 
 [↑ Decoration](index.md)
 
-The default [rulesets](rulesets.md) shipped in `postprocess/decor/rooms/`. Each row is one file. Counts use the [item rule](rulesets.md#item-rules) syntax: `n` fixed, `a-b` range, `1/N` = one per N cells (`1/N wall` = per N wall cells).
+The default [rulesets](rulesets.md) shipped in `postprocess/decor/rooms/`. Each row is one file. Counts use the [item rule](rulesets.md#item-rules) syntax: `n` fixed, `a-b` range, `1/N` = one per N cells (`1/N wall` = per N wall cells). "near `<`" is the item rule field `near_glyph`.
 
 ## Special rooms
 
@@ -12,14 +12,14 @@ The default [rulesets](rulesets.md) shipped in `postprocess/decor/rooms/`. Each 
 | `exit` | 90 | `exit: true` | lantern 2 near `>`; banner (yellow) 1-2 near `>` |
 | `boss` | 80 | `markers: [B]` or `tags: [boss]` | soul lantern 1/12 (max 3); chain 1/16; cobweb 4 in corners; banner (black) 1-2; skull 1-3; wither skull 0-1; bone block 0-2 in corners |
 | `treasure` | 70 | `tags: [treasure]` or `min_markers: {C: 2}` | candle (yellow) 1/8; decorated pot up to 3; carpet (yellow) rug 2×2; lantern 1 |
-| `shrine` | 60 | `markers: [A, F]` or `tags: [altar]` | candle (white) 2-4 near `A`/`F`; flower pot 1-2; soul torch 2 |
+| `shrine` | 60 | `markers: [A, F]` or `tags: [altar, fountain]` | candle (white) 2-4 near `A`/`F`; flower pot 1-2; soul torch 2 |
 | `outdoor` | 50 | `outdoor: true` | lantern 1/20; barrel 1/30; flower pot 1/30 |
 | `storage_small` | 40 | `dead_end: true, max_cells: 30` | barrel 1/6; hay bale 0-2; crafting table 1; cobweb 1-2 in corners |
 | `cave` | 10 | `themes: [cave, nature]` | glow lichen 1/8 wall; moss carpet 1/10; dripstone 1/20 ceiling; skull 0-1 |
 
 ## Generic moods
 
-Priority 0, empty `match`, picked by weight. In `cave` and `nature` dungeons the `cave` ruleset wins (priority 10), so these are not used.
+Priority 0, empty `match`, picked by weight. In `cave` and `nature` dungeons the `cave` ruleset wins (priority 10), so these are not used. A prefab tagged `monsters` has no ruleset of its own: it uses these moods.
 
 | Ruleset | Weight | Match | Items |
 |---|---|---|---|

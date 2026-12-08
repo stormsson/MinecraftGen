@@ -12,6 +12,10 @@ import shutil
 import sys
 from pathlib import Path
 
+from mccommon.grid import anchor_cell
+from mcexport.config import datapack_dir, load_config
+from mcexport.mapread import read_map
+
 from . import dungeon_map
 from .description import DescriptionError, load_description
 from .mapinfo import analyse
@@ -24,25 +28,14 @@ def wants_map(desc: dict) -> bool:
     return bool(start) and start.get("map", True)
 
 
-def anchor_cell(rows: list[str], mode: str) -> tuple[int, int]:
-    """The map cell the exporter puts at the origin (export.anchor), as mcexport.voxels does."""
-    if mode == "center":
-        return len(rows[0]) // 2, len(rows) // 2
-    if mode == "corner":
-        return 0, 0
-    return next(((r.index("<"), y) for y, r in enumerate(rows) if "<" in r), (0, 0))
-
-
 def run(map_path: Path, desc_path: Path, seed: int, options: dict | None = None,
         ident: str = "dungeon", export: dict | None = None) -> tuple[dict, list[str], dict | None]:
     """Returns (sidecar dict, warnings, dungeon map or None: {colors, scale, center, tracking}).
+    `options`: the postprocess section of config.json (safe_radius, spacing).
     `export`: the export section of config.json. With placement "fixed" the map sits on the real
     blocks and shows the player."""
-    rows = map_path.read_text(encoding="utf-8").rstrip("\n").split("\n")
-    width = max(len(r) for r in rows)
-    rows = [r.rstrip("\r").ljust(width) for r in rows]
-    meta_path = map_path.with_suffix(".json")
-    meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
+    m = read_map(map_path)
+    rows, meta = m.rows, m.meta
     desc = load_description(desc_path)
     info = analyse(rows, meta)
     rng = random.Random(seed)
@@ -72,7 +65,6 @@ def run(map_path: Path, desc_path: Path, seed: int, options: dict | None = None,
 
 
 def load_cfg(config: str | None) -> dict:
-    from mcexport.config import load_config
     try:
         return load_config(config)
     except (ValueError, FileNotFoundError):
@@ -81,7 +73,6 @@ def load_cfg(config: str | None) -> dict:
 
 def world_dir(cfg: dict, world: str | None) -> Path | None:
     """The Minecraft world folder from config.json (same lookup as mcexport), or None."""
-    from mcexport.config import datapack_dir
     try:
         return datapack_dir(cfg, world).parent.parent
     except (ValueError, FileNotFoundError, KeyError):
@@ -94,7 +85,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("description", help="adventure description .yaml")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--out", help="output map .txt (default maps/<map>_<adventure>.txt); the .json goes next to it")
-    ap.add_argument("--config", help="config file for the world folder (default: ./config.json)")
+    ap.add_argument("--config", help="config file: world folder, postprocess options (default: ./config.json)")
     ap.add_argument("--world", help="world folder name in <minecraft_dir>/saves, for the dungeon map file")
     args = ap.parse_args(argv)
 
@@ -103,7 +94,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         ident = out_path.stem.lower()
         cfg = load_cfg(args.config)
-        sidecar, warnings, dmap = run(map_path, desc_path, args.seed, ident=ident, export=cfg.get("export"))
+        sidecar, warnings, dmap = run(map_path, desc_path, args.seed, options=cfg.get("postprocess"), ident=ident,
+                                      export=cfg.get("export"))
     except DescriptionError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1

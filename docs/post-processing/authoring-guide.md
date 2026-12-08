@@ -30,6 +30,14 @@ story:
   intro: ["line", "line"]    # shown at the start
   ending: ["line"]           # shown at the exit
 
+start:                       # the first room (optional)
+  book:                      # intro book on a lectern; without it, story.intro is used
+    title: How to begin      # max 32 chars
+    pages: ["page", "page"]
+  kit:                       # starting items in a chest, max 26 stacks
+    - {item: torch, count: 8}
+  map: true                  # a dungeon map in the kit chest (default true)
+
 monsters:                    # filler mobs for empty spots
   amount: few                # none | few | some | many
   mobs: [slime, spider]
@@ -44,9 +52,7 @@ content:                     # the named things of the story, in a list
     tool: ...
 ```
 
-Only these top-level keys exist. Unknown keys are errors.
-
-> **Coming soon: `start:`** (intro book and starting kit in a chest at the entrance). It is not in schema version 1 yet. Do not use it until the schema has it. Until then, put the intro text in `story.intro`, and put starting items in `content` as `item` entries with `distance: close`.
+Only these top-level keys exist: `schema_version`, `title`, `language`, `audience`, `story`, `start`, `monsters`, `loot`, `content`. Unknown keys are errors.
 
 ## 3. Content entries (tools)
 
@@ -57,7 +63,7 @@ Every entry has `id` (snake_case, unique, `^[a-z][a-z0-9_]*$`, max 40), `tool`, 
 | `colored_lock` | a locked door **and** its key | `color`: red, blue, yellow, green | `key: {name, lore, spare, <constraints>}` says where the key goes; `door_sign`: sign lines next to the door |
 | `monster` | a named group of mobs | `mob` | `count` 1-5 (default 1), `name` |
 | `boss` | the big enemy | `mob`, `name` | `health` 1-200, `drops`: list of `{item, count}` stacks or ids of `special_item` entries |
-| `item` | an ordinary item | `item` | `count` 1-64, `in`: chest (default), barrel, floor |
+| `item` | an ordinary item | `item` | `count` 1-64 (default 1), `in`: chest (default), barrel, floor |
 | `special_item` | a unique, named quest item | `item`, `name` | `lore` (lines), `glint` true/false, `in`: chest (default), barrel, floor, `drop` |
 | `book` | longer text: diary, letter, clue | `title` (max 32), `pages` (list of strings) | `author`, `in`: lectern (default), chest |
 | `sign` | short text on a wall | `lines`: 1 to 4 lines, **max 15 chars each** | |
@@ -73,11 +79,11 @@ Any entry (and any `key:`) can use these:
 | Constraint | Meaning |
 |---|---|
 | `near: <id>` | within a few cells of another entry |
-| `behind: <lock id>` | only reachable after opening that lock |
-| `before: <lock id>` | reachable without opening that lock |
+| `behind: <lock id>` | only reachable after that lock |
+| `before: <lock id>` | reachable without that lock |
 | `in_room: <tag>` | inside a prefab room with that tag: `boss`, `treasure`, `altar`, `fountain`, `monsters` |
-| `path: main` / `path: side` | on / off the main route from entrance to exit. Never write `on`/`off`: YAML reads them as booleans |
-| `distance: close` / `distance: far` | close to / far from the entrance |
+| `path: main` / `path: side` | on or off the critical path from the entrance `<` to the exit `>`. Never write `on`/`off`: YAML reads them as booleans |
+| `distance: close` / `distance: far` | relative distance from the entrance `<` |
 
 Use as few constraints as the story needs. Every constraint makes placement harder on small maps.
 
@@ -219,7 +225,7 @@ content:
 
 ## 8. Validate
 
-Save the YAML (for example as `examples/adventures/lost_lantern.yaml`). Then, from the repo root (`E:\GameDev\MinecraftGen`) with `.venv` active:
+Save the YAML (for example as `examples/adventures/lost_lantern.yaml`). Then, from the repo root, with `.venv` active:
 
 ```
 pip install -e .[postprocess]

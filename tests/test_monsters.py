@@ -50,6 +50,13 @@ class MapInfoTest(unittest.TestCase):
         self.assertEqual(info.openness((5, 2)), 8)
         self.assertEqual(info.wall_sides((1, 1)), ["n", "w"])
 
+    def test_deep_water_is_walkable(self):
+        info = analyse(parse_rows("#########\n#<.www.>#\n#########\n"))
+        self.assertEqual(info.dist[7, 1], 6)                  # swims across
+        self.assertTrue(info.walkable((4, 1)))
+        self.assertFalse(info.can_hold_item((4, 1)))
+        self.assertTrue(info.can_hold_item((2, 1)))
+
     def test_no_entrance(self):
         with self.assertRaises(ValueError):
             analyse(["###", "#.#", "###"])

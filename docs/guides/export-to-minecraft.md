@@ -30,7 +30,20 @@ Writes `<minecraft_dir>/saves/<world>/datapacks/mcgen/`. Several maps at once: `
 | `--config PATH` | other config file |
 | `--dry-run` | print size and command count, write nothing |
 
+`export.scale` (default 2) and `export.origin` (for `fixed`) have no CLI option: set them in `config.json`.
+
 Re-exporting the same map replaces its functions only. Other dungeons in the pack stay.
+
+## With an adventure
+
+Post-processing places the story content (first room, monsters, dungeon map) on a copy of the map. Then export that copy:
+
+```
+python -m postprocess maps/stronghold_42.txt examples/adventures/golden_carrot.yaml
+python -m mcexport maps/stronghold_42_golden_carrot.txt
+```
+
+The output is `maps/<map>_<adventure>.txt` and its `.json`. See [first room](../post-processing/start-room.md) and [monsters](../post-processing/monsters.md).
 
 ## Build in game
 
@@ -43,24 +56,11 @@ Re-exporting the same map replaces its functions only. Other dungeons in the pac
 
 `/function mcgen:reset` puts the player back where they stood before the build, removes the dungeon and the plate, and lays the ground back (`export.ground`, default superflat: grass, dirt, dirt, bedrock). Then build another map. One dungeon only: `/function mcgen:<id>/reset`. Anything else built inside the box is also removed.
 
-The dungeon starts 10 blocks in front of you, centred on where you look, with its floor level with the block under your feet. The map keeps its orientation (top = north), so the entrance `<` can be on any side. With `--placement feet` you stand on the `<` cell instead. Build underground (dig a pit, or `/tp` down) for a dungeon inside rock, or on flat ground for a ruin with walls in the open.
+The dungeon starts 10 blocks in front of you, centred on where you look, with its floor level with the block under your feet. The map keeps its orientation (top = north), so the entrance `<` can be on any side. With `--placement feet` you stand on the `<` cell instead. A map with no open-sky cells is built below the surface, with a staircase down to `<`: the [underground](../rules/underground.md) rule does it by default.
 
 ## config.json
 
-```json
-{
-  "minecraft_dir": "%APPDATA%/.minecraft",
-  "world": "My Adventure World",
-  "port": 25565,
-  "export": {"placement": "front", "player": "@s", "rules": ["start_teleport"], "anchor": "entrance", "fill_limit": 32768, "max_commands_per_part": 2000, "max_blocks_per_part": 131072},
-  "palette": {
-    "interior_height": 3,
-    "foundation": "minecraft:stone",
-    "light": {"block": "minecraft:glowstone", "spacing": 6},
-    "glyphs": {"#": {"kind": "wall", "block": "minecraft:deepslate_bricks"}}
-  }
-}
-```
+See `config.example.json` in the repo root for every section: `export` (with `rules`), `palette` and `postprocess`.
 
 - `palette` keys override the defaults in `mcexport/palette.py`. A glyph entry replaces the default entry for that glyph completely.
 - `"light": null` disables ceiling lights. `"unknown": null` makes unknown glyphs an error.

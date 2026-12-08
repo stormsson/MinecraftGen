@@ -11,22 +11,19 @@ from __future__ import annotations
 
 import random
 
-from .mapinfo import Cell, MapInfo
+from mccommon.text import mc_id
+
+from .mapinfo import ROOM_OPENNESS, Cell, MapInfo
 
 GROUPS = {"none": 0, "few": 3, "some": 6, "many": 10}
 SAFE_RADIUS = 10   # walk cells from '<' with no monsters
 SPACING = 6        # min distance (Chebyshev, cells) between two monster spots
-MIN_OPEN = 5       # walkable neighbours (of 8) for a free cell: rooms, not corridors
 MAX_COUNT = {"kids": 2, "normal": 3}   # filler mobs per spot
 UNSUPPORTED = ("near", "behind", "before")  # need locks placement: later step
 
 
 class PlacementError(ValueError):
     pass
-
-
-def mob_id(mob: str) -> str:
-    return mob if ":" in mob else f"minecraft:{mob}"
 
 
 def _cheb(a: Cell, b: Cell) -> int:
@@ -60,7 +57,7 @@ def place_monsters(info: MapInfo, desc: dict, markers: list[dict], rng: random.R
 
     def free_cells() -> list[Cell]:
         return [c for c in info.dist
-                if info.glyph(c) in ".," and c not in taken and info.openness(c) >= MIN_OPEN and safe_cell(c)]
+                if info.glyph(c) in ".," and c not in taken and info.openness(c) >= ROOM_OPENNESS and safe_cell(c)]
 
     def put(c: Cell, marker: dict) -> None:
         anchor = next((m for m in anchors if (m["x"], m["y"]) == c), None)
@@ -85,7 +82,7 @@ def place_monsters(info: MapInfo, desc: dict, markers: list[dict], rng: random.R
                 raise PlacementError(msg)
             warnings.append(msg + ", skipped")
             continue
-        marker = {"id": e["id"], "source": e["id"], "mob": mob_id(e["mob"]), "count": e.get("count", 1)}
+        marker = {"id": e["id"], "source": e["id"], "mob": mc_id(e["mob"]), "count": e.get("count", 1)}
         if "name" in e:
             marker["name"] = e["name"]
         put(rng.choice(cands), marker)
@@ -93,7 +90,7 @@ def place_monsters(info: MapInfo, desc: dict, markers: list[dict], rng: random.R
     # 2. filler
     filler = desc.get("monsters") or {}
     groups = GROUPS[filler.get("amount", "none")] if filler else 0
-    mobs = [mob_id(m) for m in filler.get("mobs", ["zombie"])]
+    mobs = [mc_id(m) for m in filler.get("mobs", ["zombie"])]
     max_count = MAX_COUNT.get(audience, 2)
     for i in range(groups):
         cands = free_anchor_cells()

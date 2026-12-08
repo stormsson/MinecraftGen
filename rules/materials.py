@@ -14,7 +14,9 @@ from __future__ import annotations
 
 import zlib
 
-from .base import Rule, RuleContext
+from mccommon.grid import N4
+
+from .base import FLOOR_ROLES, Rule, RuleContext
 
 Mix = list[tuple[str, int]]
 
@@ -57,19 +59,23 @@ GENERATOR_THEME = {
 }
 
 ROLES = ("wall", "floor", "ceiling", "ground")
-N4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 
-def theme_for(ctx: RuleContext) -> str:
-    theme = (ctx.options or {}).get("theme") or "auto"
+def theme_name(generator: str, override: str | None = "auto") -> str:
+    """Theme of a map: `override` (export.theme) unless "auto" or empty, else from the generator name."""
+    theme = override or "auto"
     if theme != "auto":
         if theme not in THEMES:
             raise ValueError(f"unknown theme {theme!r} (known: {', '.join(sorted(THEMES))})")
         return theme
     for gen in sorted(GENERATOR_THEME, key=len, reverse=True):
-        if ctx.generator.startswith(gen):
+        if generator.startswith(gen):
             return GENERATOR_THEME[gen]
     return "dungeon"
+
+
+def theme_for(ctx: RuleContext) -> str:
+    return theme_name(ctx.generator, (ctx.options or {}).get("theme"))
 
 
 def pick(mix: Mix, seed: int, pos: tuple[int, int, int], salt: str = "") -> str:
@@ -96,7 +102,6 @@ class Materials(Rule):
     def transform(self, model, ctx: RuleContext) -> None:
         theme = THEMES[theme_for(ctx)]
         roles = model.roles
-        floor_roles = {"floor", "ground", "mark"}
         corners = _corners(roles) if "corner" in theme else set()
         for pos, role in roles.items():
             if role not in ROLES or role not in theme:
@@ -105,7 +110,7 @@ class Materials(Rule):
             block = None
             if role == "wall":
                 exposed = [(x + dx, y, z + dz) for dx, dz in N4 if roles.get((x + dx, y, z + dz)) == "air"]
-                on_floor = any(roles.get((ex, y - 1, ez)) in floor_roles for ex, _, ez in exposed)
+                on_floor = any(roles.get((ex, y - 1, ez)) in FLOOR_ROLES for ex, _, ez in exposed)
                 if on_floor and "base" in theme:
                     block = theme["base"][0][0]
                 elif pos in corners:

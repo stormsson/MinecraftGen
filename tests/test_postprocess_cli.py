@@ -1,0 +1,36 @@
+import contextlib
+import io
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from postprocess.__main__ import main
+from tests.test_monsters import LEVEL
+
+DESC = {"schema_version": 1, "title": "T", "monsters": {"amount": "few", "mobs": ["zombie"]}}
+
+
+class CliTest(unittest.TestCase):
+    def run_cli(self, cfg: dict) -> list[dict]:
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / "level.txt").write_text(LEVEL, encoding="utf-8")
+            (d / "adv.yaml").write_text(json.dumps(DESC), encoding="utf-8")   # JSON is YAML
+            (d / "config.json").write_text(json.dumps(cfg), encoding="utf-8")
+            out = d / "out" / "level_adv.txt"
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                rc = main([str(d / "level.txt"), str(d / "adv.yaml"), "--out", str(out),
+                           "--config", str(d / "config.json")])
+            self.assertEqual(rc, 0)
+            return json.loads(out.with_suffix(".json").read_text(encoding="utf-8"))["markers"]
+
+    def test_config_postprocess_options(self):
+        mobs = lambda ms: [m for m in ms if m.get("kind") == "monster"]  # noqa: E731
+        self.assertTrue(mobs(self.run_cli({})))
+        # safe_radius from config.json: the whole map is too close to '<'
+        self.assertEqual(mobs(self.run_cli({"postprocess": {"safe_radius": 100}})), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

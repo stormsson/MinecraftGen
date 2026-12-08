@@ -12,7 +12,9 @@ Reset (and rebuild) kills the tagged mobs.
 """
 from __future__ import annotations
 
-from .base import Rule, RuleContext
+from mccommon.text import mc_id, snbt_str
+
+from .base import Rule, RuleContext, cell_blocks, floor_blocks
 
 MAX_COUNT = 5
 FALLBACK_FLOOR = "minecraft:stone_bricks"
@@ -34,16 +36,6 @@ EXTRA = {
 }
 
 
-def _snbt_str(text: str) -> str:
-    return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
-
-
-def _cells(model, m: dict, s: int) -> set[tuple[int, int]]:
-    ax, az = model.anchor
-    x0, z0 = int(m["x"]) * s - ax, int(m["y"]) * s - az
-    return {(x0 + dx, z0 + dz) for dx in range(s) for dz in range(s)}
-
-
 class Monsters(Rule):
     name = "monsters"
 
@@ -54,22 +46,20 @@ class Monsters(Rule):
         if not opt.get("monsters_keep_spawners"):
             for m in markers:
                 if m.get("glyph") == "M":
-                    self._unspawner(model, _cells(model, m, s))
+                    self._unspawner(model, set(cell_blocks(model, m, s)))
         tag = ctx.tag("mob")
         for m in markers:
             if m.get("kind") != "monster" or not m.get("mob"):
                 continue
             count = max(0, min(int(m.get("count", 1)), MAX_COUNT))
-            cells = _cells(model, m, s)
-            floors = sorted(p for p, r in model.roles.items()
-                            if (p[0], p[2]) in cells and r in ("floor", "ground", "mark"))
+            floors = floor_blocks(model, cell_blocks(model, m, s))
             if not floors:
                 model.warnings.append(f"monsters: no floor at ({m['x']}, {m['y']})")
                 continue
-            mob = m["mob"] if ":" in m["mob"] else f"minecraft:{m['mob']}"
+            mob = mc_id(m["mob"])
             nbt = [f'PersistenceRequired:1b,Tags:["{ctx.namespace}","{tag}"]']
             if m.get("name"):
-                nbt.append(f"CustomName:{_snbt_str(m['name'])},CustomNameVisible:1b")
+                nbt.append(f"CustomName:{snbt_str(m['name'])},CustomNameVisible:1b")
             if mob in EXTRA:
                 nbt.append(EXTRA[mob])
             for i in range(count):

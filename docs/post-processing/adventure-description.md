@@ -25,7 +25,7 @@ Rules:
 | `language` | 2 letters (`en`, `it`) | no | `en` | |
 | `audience` | `kids` \| `normal` | no | `kids` | `kids` turns on the mob whitelist and the [kid-friendly checks](checks.md#kid-friendly-checks-option-on-by-default) |
 | `story.intro`, `story.ending` | list of text lines | no | | shown at the start and at the exit (stored now; the rule that shows them comes later) |
-| `start` | `{book: {title, author, pages}, kit: [stack]}` | no | | the [first room](start-room.md): lectern with the intro book, chest with the kit (max 27 stacks). Without `book`, `story.intro` is used |
+| `start` | `{book: {title, author, pages}, kit: [stack], map}` | no | | the [first room](start-room.md): lectern with the intro book, chest with the kit (max 26 stacks: one slot is for the map). Without `book`, `story.intro` is used. `map` (default `true`): a dungeon map in the kit chest |
 | `monsters` | `{amount, mobs}` | no | | filler mobs for free `M` anchors and side rooms. `amount`: `none`, `few`, `some`, `many` |
 | `loot` | `{amount, items: [stack]}` | no | | filler for free `C` anchors. A stack is `{item, count}` |
 | `content` | list of entries | no | `[]` | the named things, see below |
@@ -48,9 +48,9 @@ and may use the [placement constraints](placement.md#constraint-vocabulary):
 | `near: <id>` | within a few cells of another entry |
 | `behind: <lock id>` | only reachable after that lock |
 | `before: <lock id>` | reachable without that lock |
-| `in_room: <tag>` | inside a prefab with that tag (`boss`, `treasure`, `altar`...) |
-| `path: main` \| `side` | on or off the critical path from `<` to `>` (not `on`/`off`: YAML reads those as booleans) |
-| `distance: close` \| `far` | relative distance from `<` |
+| `in_room: <tag>` | inside a prefab room with that tag: `boss`, `treasure`, `altar`, `fountain`, `monsters` (tags in `mcgen/prefabs/rooms.des`) |
+| `path: main` \| `side` | on or off the critical path from the entrance `<` to the exit `>` (not `on`/`off`: YAML reads those as booleans) |
+| `distance: close` \| `far` | relative distance from the entrance `<` |
 
 ### Fields per tool
 
@@ -66,7 +66,7 @@ Unknown fields are errors, so typos are caught.
 | `book` | `title` (max 32), `pages` | `author`, `in`: lectern (default), chest |
 | `sign` | `lines`: 1 to 4, max 15 chars each | |
 
-`mob` and `item` are Minecraft ids, with or without `minecraft:`. `trap` and `puzzle` are added when their rules exist.
+`mob` and `item` are Minecraft ids, with or without `minecraft:`. The [traps rule](../rules/traps.md) exists, but the description cannot place traps yet: the schema has no `trap` tool. `puzzle` comes later too.
 
 ## Checks the schema cannot do
 

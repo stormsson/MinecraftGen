@@ -22,9 +22,9 @@ the syntax of the key name; "locks_reach": distance in blocks (default 4).
 """
 from __future__ import annotations
 
-from collections import deque
+from mccommon.grid import DOOR as DOOR_GLYPH, bfs, can_hold_item, find, glyph, walkable
 
-from .base import Rule, RuleContext
+from .base import Rule, RuleContext, cell_blocks, command_block, floor_blocks
 
 COLORS = ("red", "blue", "yellow", "green")
 MAX_COLORS = len(COLORS)
@@ -40,7 +40,7 @@ TOOL = {
     "max_per_level": MAX_COLORS,  # one lock per color
     "markers": {
         "lock": "door cell ('+'): {kind: lock, x, y, color}",
-        "key": "walkable floor cell, not a door: {kind: key, x, y, color}",
+        "key": "walkable floor cell, not a door nor deep water: {kind: key, x, y, color}",
     },
     "constraints": [
         "every lock color has at least one key",
@@ -49,9 +49,6 @@ TOOL = {
     ],
 }
 
-# map glyphs a player cannot walk through (doors '+' are open unless locked)
-BLOCKED = set("# lt")
-
 
 def _markers(ctx_markers: list[dict], kind: str) -> list[dict]:
     return [m for m in ctx_markers or [] if m.get("kind") == kind]
@@ -59,7 +56,8 @@ def _markers(ctx_markers: list[dict], kind: str) -> list[dict]:
 
 def check_access(rows: list[str], markers: list[dict]) -> list[str]:
     """Problems with the locks of a map, empty if it is solvable. Simulates the player: walk from
-    '<', pick up every reachable key, open the doors of those colors, repeat until stuck."""
+    '<', pick up every reachable key, open the doors of those colors, repeat until stuck.
+    Walkable: mccommon.grid.walkable (doors open unless locked, deep water swum)."""
     problems = []
     locks = {(m["x"], m["y"]): m.get("color") for m in _markers(markers, "lock")}
     keys = [((m["x"], m["y"]), m.get("color")) for m in _markers(markers, "key")]
@@ -72,32 +70,21 @@ def check_access(rows: list[str], markers: list[dict]) -> list[str]:
         if c not in COLORS:
             problems.append(f"unknown color {c!r} at ({x}, {y}), use {', '.join(COLORS)}")
 
-    def glyph(x: int, y: int) -> str:
-        return rows[y][x] if 0 <= y < len(rows) and 0 <= x < len(rows[y]) else " "
-
     for (x, y), c in locks.items():
-        if glyph(x, y) != "+":
+        if glyph(rows, x, y) != DOOR_GLYPH:
             problems.append(f"{c} lock at ({x}, {y}) is not on a door cell")
     for (x, y), c in keys:
-        if glyph(x, y) in BLOCKED or glyph(x, y) == "+":
+        g = glyph(rows, x, y)
+        if not can_hold_item(g) or g == DOOR_GLYPH:
             problems.append(f"{c} key at ({x}, {y}) is not on a floor cell")
 
-    start = next(((r.index("<"), y) for y, r in enumerate(rows) if "<" in r), None)
+    start = find(rows, "<")
     if start is None:
         return problems + ["no entrance '<'"]
     have: set[str] = set()
     while True:
-        seen = {start}
-        todo = deque([start])
-        while todo:
-            x, y = todo.popleft()
-            for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-                if (nx, ny) in seen or glyph(nx, ny) in BLOCKED:
-                    continue
-                if (nx, ny) in locks and locks[nx, ny] not in have:
-                    continue
-                seen.add((nx, ny))
-                todo.append((nx, ny))
+        closed = {p for p, c in locks.items() if c not in have}   # doors still locked
+        seen = set(bfs(rows, start, walkable, closed))
         new = {c for p, c in keys if p in seen} - have
         if not new:
             break
@@ -105,7 +92,7 @@ def check_access(rows: list[str], markers: list[dict]) -> list[str]:
     for p, c in keys:
         if p not in seen:
             problems.append(f"{c} key at {p} cannot be reached")
-    exit_ = next(((r.index(">"), y) for y, r in enumerate(rows) if ">" in r), None)
+    exit_ = find(rows, ">")
     if exit_ and exit_ not in seen:
         problems.append("exit '>' cannot be reached")
     return problems
@@ -142,12 +129,6 @@ class Locks(Rule):
         if not locks and not keys:
             return
         s = int((ctx.options or {}).get("scale", 1))
-        ax, az = model.anchor
-
-        def region(m: dict) -> set[tuple[int, int]]:
-            x0, z0 = int(m["x"]) * s - ax, int(m["y"]) * s - az
-            return {(x0 + dx, z0 + dz) for dx in range(s) for dz in range(s)}
-
         colors = sorted({m.get("color") for m in locks}, key=str)
         bad = [c for c in colors if c not in COLORS]
         if bad or len(colors) > MAX_COLORS:
@@ -156,7 +137,7 @@ class Locks(Rule):
             color = m.get("color")
             if color not in COLORS:
                 continue
-            cells = region(m)
+            cells = set(cell_blocks(model, m, s))
             lowers = sorted(p for p, b in model.doors.items() if (p[0], p[2]) in cells and "half=lower" in b)
             if not lowers:
                 model.warnings.append(f"locks: {color} lock at ({m['x']}, {m['y']}) is not on a door")
@@ -169,7 +150,7 @@ class Locks(Rule):
                 continue
             if color not in colors:
                 model.warnings.append(f"locks: {color} key has no lock")
-            self._key(model, ctx, color, region(m))
+            self._key(model, ctx, color, cell_blocks(model, m, s))
 
     def _lock(self, model, ctx: RuleContext, color: str, lowers: list) -> None:
         concrete = f"minecraft:{color}_concrete"
@@ -203,22 +184,21 @@ class Locks(Rule):
         open_cmd = (f"execute as @a[distance=..{reach}] if items entity @s container.* {has_key} "
                     f"run fill {box} minecraft:air replace {DOOR}")
         chain = [
-            ("repeating_command_block", "", open_cmd),
-            ("chain_command_block", ",conditional=true",
-             "playsound minecraft:block.iron_door.open block @a[distance=..16] ~ ~2 ~ 1 1"),
-            ("chain_command_block", ",conditional=true",
-             "particle minecraft:happy_villager ~ ~3 ~ 0.6 0.8 0.6 0 30"),
+            command_block("repeating_command_block", "down", open_cmd, auto=True),
+            command_block("chain_command_block", "down",
+                          "playsound minecraft:block.iron_door.open block @a[distance=..16] ~ ~2 ~ 1 1",
+                          auto=True, conditional=True),
+            command_block("chain_command_block", "down",
+                          "particle minecraft:happy_villager ~ ~3 ~ 0.6 0.8 0.6 0 30", auto=True, conditional=True),
         ]
-        for i, (block, cond, cmd) in enumerate(chain):
+        for i, block in enumerate(chain):
             p = (cx, cy - i, cz)
             model.shell.pop(p, None)
             model.roles.pop(p, None)
-            model.objects[p] = (f"minecraft:{block}[facing=down{cond}]"
-                                f"{{Command:'{cmd}',auto:1b,TrackOutput:0b}}")
+            model.objects[p] = block
 
-    def _key(self, model, ctx: RuleContext, color: str, cells: set) -> None:
-        floors = sorted(p for p, r in model.roles.items()
-                        if (p[0], p[2]) in cells and r in ("floor", "ground", "mark"))
+    def _key(self, model, ctx: RuleContext, color: str, cells) -> None:
+        floors = floor_blocks(model, cells)
         if not floors:
             model.warnings.append(f"locks: {color} key cell has no floor")
             return

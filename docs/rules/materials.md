@@ -24,7 +24,7 @@ Walls, floors and ceilings with some variety, but one consistent style per dunge
 | fortress | chaotic_city, stronghold, fortress | deepslate bricks 60, cracked 20, deepslate tiles 20 | polished deepslate / chiseled deepslate | spruce planks 80, dark oak 20 | dark oak planks | cobblestone 50, stone bricks 30, mossy cobblestone 20 |
 | nature | forest, swamp | mossy cobblestone 60, cobblestone 25, mossy stone bricks 15 | none | as dungeon | mossy stone bricks | grass 75, moss 10, podzol 10, coarse dirt 5 |
 
-Unknown generators use `dungeon`. Themes live in `rules/materials.py` (`THEMES`, `GENERATOR_THEME`).
+Unknown generators use `dungeon`. Themes live in `rules/materials.py` (`THEMES`, `GENERATOR_THEME`). `theme_name(generator, override)` gives the theme name without a model, so post-processing can use it too.
 
 ## How
 

@@ -10,7 +10,7 @@ The tools post-processing can place. Each one follows the [tool contract](../rul
 | `monster` | one or more mobs at a spot | `monster` | `mob`, `count`, `name` | `M` markers, rooms off the critical path | [monsters](../rules/monsters.md) | done: [placement](monsters.md) and rule |
 | `boss` | a named, stronger mob | `boss` | `mob`, `name`, `health`, `drops` | `B` marker, prefab tagged `boss`, far from `<` | to write | todo |
 | `item` | an item in a chest or on the floor | `item` | `item`, `count`, `in` (`chest`, `barrel`, `floor`) | `C` markers, dead ends | to write | todo |
-| `special_item` | a unique named item (artifact, quest item) | `special_item` | `id`, `item`, `name`, `lore`, `enchantments`, `in` | `A` altar, treasure prefabs, behind a lock | to write | todo |
+| `special_item` | a unique named item (artifact, quest item) | `special_item` | `id`, `item`, `name`, `lore`, `glint`, `in` | `A` altar, treasure prefabs, behind a lock | to write | todo |
 | `book` | a written book with text | `book` | `title`, `author`, `pages`, `in` (`lectern`, `chest`), `wall` | `A` altar, room near a lock it explains; start room | [objects](../rules/objects.md) | rule done; placed for the [first room](start-room.md) only |
 | `chest` | a chest with given items | `chest` | `items` (list of `{item, count}`), `wall` | start room | [objects](../rules/objects.md) | rule done; placed for the [first room](start-room.md) kit |
 | `sign` | a sign with short text | `sign` | `lines` (max 4), `wall` side | floor cell next to a wall; near doors and entrances | to write | todo |

@@ -18,7 +18,7 @@ banner:
 | Field | Meaning |
 |---|---|
 | `block` | block state. Placeholders: `{away}` = facing away from the wall, `{side}` = the wall side, `{color}`, `{n}` (candle count 1-4, from the room generator) |
-| `slot` | where in the cell, see below |
+| `slot` | where in the cell, see below. A list (`slot: [floor_wall, ceiling]`) lets the item use either slot |
 | `blocks` | `true` = blocks movement ([safety rules](index.md#safety-rules-fixed-in-code) P1-P4 apply) |
 | `slows` | `true` = slows the player (P6 applies) |
 | `height` | blocks stacked (bookshelf 2) |
@@ -26,16 +26,16 @@ banner:
 
 ## Slots
 
-The `decor` rule knows these slots. A new slot needs code in the rule.
+The `decor` rule knows these slots. A new slot needs code in the rule. Post-processing chooses the cell; the rule maps it to blocks with the export scale (`cell_blocks` in `rules/base.py`).
 
-| Slot | Block position in the cell (2×2 blocks, interior 3 high) | `where` allowed |
+| Slot | Block position in the cell (default export scale 2 and interior height 3) | `where` allowed |
 |---|---|---|
-| `floor_wall` | floor level, one of the 2 blocks against the wall (crc32 pick) | `wall`, `corner` |
+| `floor_wall` | floor level, one of the blocks against the wall (crc32 pick) | `wall`, `corner` |
 | `floor` | floor level, any block of the cell | `wall`, `corner`, `center`, `any` |
 | `wall_mid` | on the wall face, 2nd block up | `wall`, `corner` |
 | `wall_high` | on the wall face, top block | `wall`, `corner` |
 | `ceiling` | top air block, hanging from the ceiling | `ceiling`, `corner`, `center`, `any` |
-| `water` | on the water surface | `water` |
+| `water` | on the water surface, shallow water `~` only | `water` |
 
 ## Catalog
 
@@ -43,7 +43,7 @@ The `decor` rule knows these slots. A new slot needs code in the rule.
 |---|---|---|---|
 | `torch` | `wall_torch[facing={away}]` | wall_mid | |
 | `soul_torch` | `soul_wall_torch[facing={away}]` | wall_mid | |
-| `lantern` | `lantern` on the floor, `lantern[hanging=true]` at the ceiling | floor_wall / ceiling | |
+| `lantern` | `lantern` on the floor, `lantern[hanging=true]` at the ceiling | `[floor_wall, ceiling]` | |
 | `soul_lantern` | `soul_lantern[hanging=true]` | ceiling | |
 | `chain` | `iron_chain[axis=y]` (named `chain` before 1.21.9) | ceiling | |
 | `banner` | `{color}_wall_banner[facing={away}]` | wall_high | |
@@ -55,7 +55,7 @@ The `decor` rule knows these slots. A new slot needs code in the rule.
 | `skull` | `skeleton_skull[rotation=...]` | floor_wall | |
 | `wither_skull` | `wither_skeleton_skull[rotation=...]` | floor_wall | |
 | `bone_block` | `bone_block` | floor_wall | blocks |
-| `cobweb` | `cobweb` | ceiling (corner), or floor (corner) | slows (floor only) |
+| `cobweb` | `cobweb` | `[ceiling, floor]`, corners only | slows (floor only) |
 | `glow_lichen` | `glow_lichen[{side}=true]` | wall_mid | |
 | `dripstone` | `pointed_dripstone[vertical_direction=down]` (hanging only) | ceiling | |
 | `lily_pad` | `lily_pad` | water | |
@@ -81,7 +81,7 @@ What post-processing writes for each placed item, and the `decor` rule reads:
 | Field | Meaning |
 |---|---|
 | `item` | catalog name |
-| `slot` | only when the item has more than one slot |
+| `slot` | the slot used, only when the item has more than one slot |
 | `wall` | side touching a wall (`n`, `e`, `s`, `w`), for wall slots |
 | `color`, `n` | resolved values: the rule does not pick them |
 | `room` | ruleset name, for debugging and tests |
