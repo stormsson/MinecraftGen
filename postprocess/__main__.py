@@ -126,6 +126,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", help="output map .txt (default maps/<map>_<adventure>.txt); the .json goes next to it")
     ap.add_argument("--config", help="config file: world folder, postprocess options (default: ./config.json)")
     ap.add_argument("--world", help="world folder name in <minecraft_dir>/saves, for the dungeon map file")
+    ap.add_argument("--no-world", action="store_true",
+                    help="write no dungeon map file into a world, only the copy next to --out")
     args = ap.parse_args(argv)
 
     map_path, desc_path = Path(args.map), Path(args.description)
@@ -157,10 +159,11 @@ def main(argv: list[str] | None = None) -> int:
         mid = sidecar["postprocess"]["map_id"]
         dat = dungeon_map.map_nbt(dmap["colors"], dmap["scale"], dmap["center"], dmap["tracking"])
         out_path.with_suffix(".map.dat").write_bytes(dat)        # a copy, for inspection
-        wdir = world_dir(cfg, args.world)
+        wdir = None if args.no_world else world_dir(cfg, args.world)
         if wdir is None:
-            print(f"warning: no world in config.json: copy {out_path.with_suffix('.map.dat')} "
-                  f"to <world>/data/map_{mid}.dat, or the dungeon map stays blank", file=sys.stderr)
+            print(f"warning: {'--no-world' if args.no_world else 'no world in config.json'}: copy "
+                  f"{out_path.with_suffix('.map.dat')} to <world>/data/map_{mid}.dat, or the dungeon map stays blank",
+                  file=sys.stderr)
         else:
             target = wdir / "data" / f"map_{mid}.dat"
             target.parent.mkdir(parents=True, exist_ok=True)
