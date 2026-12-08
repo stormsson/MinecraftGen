@@ -13,9 +13,8 @@ post-processing seed: adding a forge never moves a monster or the start kit.
 """
 from __future__ import annotations
 
-import random
-
 from .mapinfo import ROOM_OPENNESS, Cell, MapInfo
+from .rng import tool_rng
 from .start_room import stair_cells
 from .treasures import treasure_marker
 
@@ -47,7 +46,7 @@ def place_forge(info: MapInfo, desc: dict, markers: list[dict], seed: int) -> tu
     out = [dict(m) for m in markers]
     if "forge" not in (desc.get("rooms") or []):
         return out, []
-    rng = random.Random(f"{seed}:forge")
+    rng = tool_rng(seed, "forge")
     taken = {(m["x"], m["y"]) for m in out}
     blocked = set(taken) | stair_cells(info) | {info.start}
     if info.exit:

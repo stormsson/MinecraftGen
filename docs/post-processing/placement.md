@@ -15,7 +15,7 @@ How the step turns "what" (description) into "where" (cells). Proposal.
    3. monsters, items, traps
    4. books and signs (often placed *near* something already placed)
    5. [decoration](decoration/index.md), last, so it avoids every cell used above
-5. **Place each request**: list candidate cells (anchors first, then free floor), filter by the tool's grid check and constraints, pick with the seeded RNG.
+5. **Place each request**: list candidate cells (anchors first, then free floor), filter by the tool's grid check and constraints, pick with the tool's own seeded stream (`postprocess.rng.tool_rng(seed, tool)`).
 6. **Check** the whole result ([Checks](checks.md)). On failure: retry from step 5 with a derived seed, up to N times. Then fail with the list of problems.
 7. **Write** the markers into the sidecar JSON ([Output](output.md)).
 

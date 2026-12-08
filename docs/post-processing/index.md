@@ -20,7 +20,7 @@ Not to be confused with geometry clean-up (zonify, connectivity, stairs) in [DCS
 - **The grid is not changed.** Post-processing writes only to the sidecar JSON. The `.txt` stays the generator's output, so the same map can be dressed with different adventures.
 - **The description says what, the map says where.** The adventure description names things (a red key, a goblin boss, a diary page). Post-processing finds cells for them on this map.
 - **Always solvable** (planned). Every result passes the [checks](checks.md). Otherwise the step retries with another seed or fails with a clear message. The checks and retries are not implemented yet.
-- **Seeded.** Same map + same description + same seed = same result.
+- **Seeded.** Same map + same description + same seed = same result. Each tool draws from its own stream, `random.Random(f"{seed}:{tool}")` (`postprocess/rng.py`: `start_room`, `monsters`, `forge`; decoration one per zone), so adding or changing one tool never moves what another placed. Since December 2026 the first room and the monsters no longer share one generator: for the same seed they land on other cells than before.
 
 ## Documents
 

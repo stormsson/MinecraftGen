@@ -34,5 +34,22 @@ class CliTest(unittest.TestCase):
         self.assertEqual(mobs(self.run_cli({"postprocess": {"safe_radius": 100}}, bom=True)), [])
 
 
+class StreamsTest(unittest.TestCase):
+    """Each tool has its own random stream (postprocess.rng): one tool never moves another."""
+
+    def test_start_room_does_not_move_monsters(self):
+        from postprocess.__main__ import run
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / "level.txt").write_text(LEVEL, encoding="utf-8")
+            mobs = []
+            for extra in ({}, {"start": {"kit": [{"item": "bread"}], "map": False}}):
+                (d / "adv.yaml").write_text(json.dumps({**DESC, **extra}), encoding="utf-8")
+                out, _, _ = run(d / "level.txt", d / "adv.yaml", seed=7)
+                mobs.append([m for m in out["markers"] if m.get("kind") == "monster"])
+            self.assertTrue(mobs[0])
+            self.assertEqual(mobs[0], mobs[1])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import random
 import shutil
 import sys
 from pathlib import Path
@@ -22,6 +21,7 @@ from .decoration import place_decoration
 from .description import DescriptionError, load_description
 from .mapinfo import analyse
 from .monsters import PlacementError, place_monsters
+from .rng import tool_rng
 from .special_rooms import exit_marker, place_forge
 from .start_room import place_start_room
 
@@ -41,7 +41,6 @@ def run(map_path: Path, desc_path: Path, seed: int, options: dict | None = None,
     rows, meta = m.rows, m.meta
     desc = load_description(desc_path)
     info = analyse(rows, meta)
-    rng = random.Random(seed)
     dmap = None
     if wants_map(desc):
         ex = export or {}
@@ -54,10 +53,10 @@ def run(map_path: Path, desc_path: Path, seed: int, options: dict | None = None,
             dmap = {"colors": dungeon_map.render(rows, meta.get("markers")), "scale": 0, "center": (0, 0),
                     "tracking": False}
     mid = dungeon_map.map_id(ident, dmap["colors"], dmap["center"]) if dmap else None
-    markers, warnings = place_start_room(info, desc, meta.get("markers", []), rng, mid)
-    markers, more = place_monsters(info, desc, markers, rng, options)
+    markers, warnings = place_start_room(info, desc, meta.get("markers", []), tool_rng(seed, "start_room"), mid)
+    markers, more = place_monsters(info, desc, markers, tool_rng(seed, "monsters"), options)
     warnings += more
-    markers, more = place_forge(info, desc, markers, seed)   # own generator: the shared one is not used
+    markers, more = place_forge(info, desc, markers, seed)   # tool_rng(seed, "forge") inside
     warnings += more
     victory = exit_marker(info, desc)
     if victory is not None:
