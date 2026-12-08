@@ -3,10 +3,14 @@
 Markers (sidecar JSON, map cell coords):
   {"kind": "book", "x": 3, "y": 1, "in": "lectern", "wall": "n", "title": "...", "author": "...", "pages": ["..."]}
   {"kind": "chest", "x": 4, "y": 1, "wall": "n", "items": [{"item": "minecraft:bread", "count": 5}]}
+  {"kind": "chest", ..., "container": "barrel", "name": "Materials box"}   (a named treasure)
+  {"kind": "furnace", "x": 6, "y": 1, "wall": "n", "fuel": {"item": "minecraft:coal", "count": 8}}
+  {"kind": "crafting_table", "x": 7, "y": 1, "wall": "n"}
 
 `wall` is the side of the cell with a wall: the block goes against it and faces away from it.
 A book `in: chest` is a chest holding the book. Chest markers without `items` (plain `C` anchors)
-are left to the exporter's default loot chest.
+are left to the exporter's default loot chest. A chest marker may set `container` (chest, barrel)
+and `name` (shown when opened).
 All blocks go into the model, so the normal build places them and reset clears them.
 
 A chest with `"refill": "death"` (the start kit) is refilled when a player dies:
@@ -25,6 +29,7 @@ from mccommon.text import mc_id, snbt_str
 from .base import Rule, RuleContext, cell_blocks, command_block, floor_blocks
 
 AWAY = {"n": "south", "s": "north", "e": "west", "w": "east"}
+CONTAINERS = ("chest", "barrel")
 PAGE_CHARS = 200   # a book page shows about 14 lines of 19 characters
 MAX_SLOTS = 27
 
@@ -32,6 +37,7 @@ TOOL = {
     "name": "book",
     "rule": "objects",
     "params": {"in": ["lectern", "chest"], "title": "max 32 chars", "pages": "list of text"},
+    # also builds: chest/barrel with a name (treasures), furnace with fuel, crafting table
     "markers": {
         "book": "floor cell next to a wall: {kind: book, x, y, in, wall, title, author, pages}",
         "chest": "floor cell next to a wall: {kind: chest, x, y, wall, items: [{item, count}]}",
@@ -116,7 +122,20 @@ class Objects(Rule):
                 if len(m["items"]) > MAX_SLOTS:
                     model.warnings.append(f"objects: chest at ({m['x']}, {m['y']}) has more than {MAX_SLOTS} stacks")
                 facing = AWAY.get(m.get("wall"), "south")
-                block = f"minecraft:chest[facing={facing}]{{Items:[{chest_items(m['items'])}]}}"
+                container = m.get("container", "chest")
+                if container not in CONTAINERS:
+                    model.warnings.append(f"objects: unknown container {container!r} at ({m['x']}, {m['y']}), chest used")
+                    container = "chest"
+                name = f"CustomName:{snbt_str(m['name'])}," if m.get("name") else ""
+                block = f"minecraft:{container}[facing={facing}]{{{name}Items:[{chest_items(m['items'])}]}}"
+            elif kind == "furnace":
+                facing = AWAY.get(m.get("wall"), "south")
+                fuel = m.get("fuel")
+                items = (f'{{Slot:1b,id:"{mc_id(fuel["item"])}",count:{max(1, min(int(fuel.get("count", 1)), 64))}}}'
+                         if fuel else "")
+                block = f"minecraft:furnace[facing={facing}]{{Items:[{items}]}}"
+            elif kind == "crafting_table":
+                block = "minecraft:crafting_table"
             else:
                 continue
             p = self._put(model, m, s, block)

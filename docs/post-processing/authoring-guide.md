@@ -48,12 +48,14 @@ loot:                        # filler items for empty chests
   items:
     - {item: bread, count: 3}
 
+rooms: [forge]               # optional special rooms: forge (furnace with coal, crafting table, materials box)
+
 content:                     # the named things of the story, in a list
   - id: ...
     tool: ...
 ```
 
-Only these top-level keys exist: `schema_version`, `title`, `language`, `audience`, `story`, `start`, `monsters`, `loot`, `content`. Unknown keys are errors.
+Only these top-level keys exist: `schema_version`, `title`, `language`, `audience`, `story`, `start`, `monsters`, `loot`, `rooms`, `content`. Unknown keys are errors.
 
 ## 3. Content entries (tools)
 

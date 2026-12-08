@@ -54,6 +54,12 @@
         "items": {"type": "array", "items": {"$ref": "#/$defs/stack"}, "minItems": 1}
       }
     },
+    "rooms": {
+      "description": "Special rooms to add, one of each. forge: a furnace with coal, a crafting table and a materials box (docs/post-processing/special-rooms.md)",
+      "type": "array",
+      "items": {"enum": ["forge"]},
+      "uniqueItems": true
+    },
     "content": {
       "type": "array",
       "items": {"$ref": "#/$defs/entry"}

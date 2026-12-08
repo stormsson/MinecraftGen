@@ -25,10 +25,11 @@ Rules:
 | `title` | text, max 60 | yes | | |
 | `language` | 2 letters (`en`, `it`) | no | `en` | |
 | `audience` | `kids` \| `normal` | no | `kids` | `kids` turns on the mob whitelist and the [kid-friendly checks](checks.md#kid-friendly-checks-option-on-by-default) |
-| `story.intro`, `story.ending` | list of text lines | no | | shown at the start and at the exit (stored now; the rule that shows them comes later) |
+| `story.intro`, `story.ending` | list of text lines | no | | `intro`: the start book when `start.book` is missing. `ending`: shown in chat at the exit, under the victory title ([special rooms](special-rooms.md#exit-victory)) |
 | `start` | `{book: {title, author, pages}, kit: [stack], map}` | no | | the [first room](start-room.md): lectern with the intro book, chest with the kit (max 26 stacks: one slot is for the map). Without `book`, `story.intro` is used. `map` (default `true`): a dungeon map in the kit chest |
 | `monsters` | `{amount, mobs}` | no | | filler mobs for free `M` anchors and side rooms. `amount`: `none`, `few`, `some`, `many` |
 | `loot` | `{amount, items: [stack]}` | no | | filler for free `C` anchors. A stack is `{item, count, potion}`. `potion` (optional) sets the potion type of a `potion`, `splash_potion`, `lingering_potion` or `tipped_arrow`, e.g. `healing`. Potions don't stack: a kit stack of 5 potions takes 5 slots |
+| `rooms` | list: `forge` | no | `[]` | special rooms, one of each ([special rooms](special-rooms.md)). `forge`: a furnace with coal, a crafting table and a materials box |
 | `content` | list of entries | no | `[]` | the named things, see below |
 
 ## Content entries

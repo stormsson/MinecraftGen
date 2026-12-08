@@ -1,6 +1,6 @@
 # Test fighting adventure in three phases, in Italian.
 # Map: basic_124_guerriero.txt (python -m mcgen --gen basic --seed 124 --width 80 --height 70).
-# Post-processing places only the start room and the filler monsters. The doors, keys, phase
+# Post-processing places the start room, the filler monsters, the forge room and the exit. The doors, keys, phase
 # lecterns, treasure chest and named monsters are hand-placed markers in basic_124_guerriero.json:
 #   phase 1: start + north hall, red key there, red door on the hall's west side
 #   phase 2: behind the red door; lectern 2, blue key, treasure chest (diamond) next to the blue door
@@ -38,6 +38,8 @@ start:
     - {item: bread, count: 8}
     - {item: torch, count: 16}
   map: true
+
+rooms: [forge]     # a forge room: furnace with coal, crafting table, materials box
 
 monsters:
   amount: few

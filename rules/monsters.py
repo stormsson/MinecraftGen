@@ -8,6 +8,7 @@ Build:
   floor of a neighbouring cell. Export option "monsters_keep_spawners": true keeps them;
 - each marker with a `mob` summons `count` mobs on its cell (spread over the cell's blocks):
   persistent, tagged mcgen.mob.<dungeon>, optional visible name. Fixed count: nothing respawns.
+  Archers and fighters get their weapon (WEAPON): /summon with NBT gives them none.
 Reset (and rebuild) kills the tagged mobs.
 """
 from __future__ import annotations
@@ -34,6 +35,23 @@ EXTRA = {
     "minecraft:husk": "IsBaby:0b",
     "minecraft:drowned": "IsBaby:0b",
 }
+
+# /summon with NBT skips the spawn setup that gives a mob its weapon: a skeleton gets no bow and
+# cannot shoot. So the weapon is set here (1.21.5+ `equipment`), and it never drops.
+WEAPON = {
+    "minecraft:skeleton": "minecraft:bow",
+    "minecraft:stray": "minecraft:bow",
+    "minecraft:bogged": "minecraft:bow",
+    "minecraft:pillager": "minecraft:crossbow",
+    "minecraft:vindicator": "minecraft:iron_axe",
+}
+
+
+def weapon_nbt(mob: str) -> str | None:
+    item = WEAPON.get(mob)
+    if not item:
+        return None
+    return f'equipment:{{mainhand:{{id:"{item}",count:1}}}},drop_chances:{{mainhand:0.0f}}'
 
 
 class Monsters(Rule):
@@ -62,6 +80,8 @@ class Monsters(Rule):
                 nbt.append(f"CustomName:{snbt_str(m['name'])},CustomNameVisible:1b")
             if mob in EXTRA:
                 nbt.append(EXTRA[mob])
+            if weapon_nbt(mob):
+                nbt.append(weapon_nbt(mob))
             for i in range(count):
                 x, fy, z = floors[i % len(floors)]
                 model.summons.append(((x, fy + 1, z), f"{mob}{{{','.join(nbt)}}}"))

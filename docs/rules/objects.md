@@ -1,4 +1,4 @@
-# Rule: objects (tools `book`, `chest`)
+# Rule: objects (tools `book`, `chest`; forge furniture)
 
 [↑ Rules](index.md)
 
@@ -14,6 +14,14 @@ Furniture with content, from post-processing markers. This rule is a [tool](tool
 - `wall`: the side of the cell (`n`, `s`, `e`, `w`) that touches a wall. The block stands against that wall and faces away from it.
 - `book` with `in: chest` is a chest that holds the book.
 - `chest` without `items` (a plain `C` anchor) is left alone: the exporter builds its default loot chest.
+- `chest` may set `container` (`chest` default, or `barrel`) and `name` (shown when opened). Custom treasures use this, e.g. the materials box.
+
+```json
+{"kind": "furnace", "x": 6, "y": 1, "wall": "n", "fuel": {"item": "minecraft:coal", "count": 8}}
+{"kind": "crafting_table", "x": 7, "y": 1, "wall": "n"}
+```
+
+- `furnace`: facing away from the wall, `fuel` in the fuel slot. `crafting_table`: the plain block.
 
 ## What it builds
 

@@ -19,7 +19,7 @@ Orchestration: game logic around a dungeon that is not part of the map (teleport
 - The exporter writes the lines to `mcgen:<id>/rules/start`, `rules/check`, `rules/built` and `rules/reset` and calls them. It knows no rule by name.
 - Rules return text only: no file access, no map changes.
 - Enable in `config.json`: `"export": {"rules": ["start_teleport"]}`. Default: `["underground", "materials", "start_teleport"]`. Order matters: transforms run in list order. `[]` disables all. `config.example.json` enables all seven rules.
-- Rule order: `underground` moves the model, so rules that place things in the dungeon (`locks`, `monsters`, `objects`, `traps`) go after it.
+- Rule order: `underground` moves the model, so rules that place things in the dungeon (`start_teleport` for the exit, `locks`, `monsters`, `objects`, `traps`) go after it.
 
 ## Adding a rule
 
@@ -30,7 +30,7 @@ Orchestration: game logic around a dungeon that is not part of the map (teleport
 
 ## Documents
 
-- [start_teleport](start-teleport.md): pressure plate outside the dungeon teleports to the entrance
+- [start_teleport](start-teleport.md): pressure plate outside the dungeon empties the inventory and teleports to the entrance; victory at the exit, back to the start
 - [underground](underground.md): dungeon below the surface, staircase to the entrance, fit check
 - [materials](materials.md): varied but consistent wall, floor and ceiling blocks per theme
 - [tools](tools.md): concepts the generator places through markers; a rule builds them

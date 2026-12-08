@@ -20,6 +20,7 @@ from . import dungeon_map
 from .description import DescriptionError, load_description
 from .mapinfo import analyse
 from .monsters import PlacementError, place_monsters
+from .special_rooms import exit_marker, place_forge
 from .start_room import place_start_room
 
 
@@ -54,6 +55,11 @@ def run(map_path: Path, desc_path: Path, seed: int, options: dict | None = None,
     markers, warnings = place_start_room(info, desc, meta.get("markers", []), rng, mid)
     markers, more = place_monsters(info, desc, markers, rng, options)
     warnings += more
+    markers, more = place_forge(info, desc, markers, seed)   # own generator: the shared one is not used
+    warnings += more
+    victory = exit_marker(info, desc)
+    if victory is not None:
+        markers.append(victory)
     out = {**meta, "markers": markers,
            "postprocess": {"seed": seed, "description": desc_path.as_posix(), "title": desc["title"]}}
     if mid is not None:
@@ -124,8 +130,10 @@ def main(argv: list[str] | None = None) -> int:
                                                    " (plan only: placement is not 'fixed')"))
     mobs = [m for m in sidecar["markers"] if m.get("kind") == "monster" and m.get("mob")]
     start = [m["kind"] for m in sidecar["markers"] if m.get("source", "").startswith("start.")]
+    forge = any(m.get("source") == "rooms.forge" for m in sidecar["markers"])
     print(f"{out_path}: start room {', '.join(start) or 'empty'}; "
-          f"{len(mobs)} monster spots, {sum(m['count'] for m in mobs)} mobs")
+          f"{len(mobs)} monster spots, {sum(m['count'] for m in mobs)} mobs"
+          + ("; forge room" if forge else ""))
     print(f"next: python -m mcexport {out_path.as_posix()}")
     return 0
 

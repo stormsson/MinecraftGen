@@ -18,13 +18,40 @@ class RulesTest(unittest.TestCase):
         start = StartTeleport().on_start(ctx)
         self.assertIn("kill @e[type=minecraft:marker,tag=mcgen.dest.room]", start)
         self.assertIn("kill @e[type=minecraft:marker,tag=mcgen.pad.room]", start)
-        self.assertTrue(any('command_block{Command:"tp @p @e[type=minecraft:marker,tag=mcgen.dest.room,limit=1]"}' in ln
-                            for ln in start))
-        self.assertTrue(all("positioned ^ ^ ^5" in ln for ln in start[4:]))
+        self.assertTrue(any('command_block[facing=down]{Command:"clear @p"}' in ln for ln in start))
+        self.assertTrue(any('chain_command_block[facing=down]{Command:"tp @p @e[type=minecraft:marker,'
+                            'tag=mcgen.dest.room,limit=1]",auto:1b}' in ln for ln in start))
+        self.assertTrue(all("positioned ^ ^ ^5" in ln for ln in start[6:10]))
+        self.assertIn('summon minecraft:marker ~ ~ ~ {Tags:["mcgen","mcgen.lobby.room"]}', start)
+        keep = StartTeleport().on_start(RuleContext("room", "mcgen", (0, 0, 0), options={"start_clear_inventory": False}))
+        self.assertFalse(any("clear @p" in ln for ln in keep))
+        self.assertTrue(any('command_block{Command:"tp @p' in ln for ln in keep))
         reset = StartTeleport().on_reset(ctx)
+        self.assertIn("kill @e[type=minecraft:marker,tag=mcgen.lobby.room]", reset)
+        self.assertIn("execute at @e[type=minecraft:marker,tag=mcgen.pad.room] run setblock ~ ~-2 ~ minecraft:dirt", reset)
         self.assertIn("execute at @e[type=minecraft:marker,tag=mcgen.pad.room] run setblock ~ ~-1 ~ minecraft:grass_block", reset)
         built = StartTeleport().on_built(ctx)
         self.assertEqual(built, ['summon minecraft:marker ~-2.5 ~ ~4.5 {Tags:["mcgen","mcgen.dest.room"]}'])
+
+    def test_victory_at_exit(self):
+        model = build_model(mapdata(ROOM), merge_palette(None))
+        exit_ = next((x, y) for y, row in enumerate(ROOM.splitlines()) for x, g in enumerate(row) if g == ">")
+        marker = {"kind": "exit", "x": exit_[0], "y": exit_[1], "title": "Victory!", "lines": ["Well done!"]}
+        ctx = RuleContext("room", "mcgen", (0, 0, 0), markers=[marker], options={"scale": 1})
+        StartTeleport().transform(model, ctx)
+        blocks = sorted(((p, b) for p, b in model.objects.items() if "command_block" in b), key=lambda pb: -pb[0][1])
+        self.assertEqual(len(blocks), 5)   # subtitle, title, ending text, sound, teleport
+        self.assertIn("repeating_command_block", blocks[0][1])
+        self.assertTrue(all("conditional=true" in b for _, b in blocks[1:]))
+        self.assertIn("positioned ~ ~2 ~", blocks[0][1])
+        self.assertIn("positioned ~ ~6 ~", blocks[4][1])
+        self.assertIn("tp @s @e[type=minecraft:marker,tag=mcgen.lobby.room,limit=1]", blocks[4][1])
+        self.assertIn("Well done!", blocks[2][1])
+        self.assertEqual(len({(p[0], p[2]) for p, _ in blocks}), 1)   # one column under the exit
+        # no exit marker: nothing
+        model2 = build_model(mapdata(ROOM), merge_palette(None))
+        StartTeleport().transform(model2, RuleContext("room", "mcgen", (0, 0, 0)))
+        self.assertFalse(any("command_block" in b for b in model2.objects.values()))
 
     def test_exporter_calls_hooks(self):
         model = build_model(mapdata(ROOM), merge_palette(None))

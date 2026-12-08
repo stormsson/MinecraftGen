@@ -18,6 +18,7 @@ Mobs at fixed spots, in fixed numbers. Built from `monster` markers that [post-p
 - **No spawners**: every `M` anchor (marker with `glyph: "M"`) loses the zombie spawner the exporter puts in its floor. The floor block is copied from a neighbour. `"monsters_keep_spawners": true` in the `export` section keeps them.
 - `count` mobs on the marker's cell, spread over the cell's blocks (scale 2: 4 spots), in the last build phase. Each mob is persistent (no despawn) and tagged `mcgen.mob.<dungeon>`.
 - Kid tweaks: slimes are size 1; zombies, husks and drowned are adults.
+- Weapons: `/summon` with NBT skips the spawn setup that hands out weapons, so a summoned skeleton has no bow and cannot shoot. The rule sets them (`equipment`, 1.21.5+ NBT; never dropped): skeleton, stray, bogged: bow; pillager: crossbow; vindicator: iron axe.
 - `on_reset` and `on_start` (rebuild) run `kill @e[tag=mcgen.mob.<dungeon>]`.
 
 ## Notes
