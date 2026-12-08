@@ -32,6 +32,7 @@ Rules:
 | `rooms` | list: `forge` | no | `[]` | special rooms, one of each ([special rooms](special-rooms.md)). `forge`: a furnace with coal, a crafting table and a materials box |
 | `decoration` | `{amount, rooms}` | no | `{amount: some}` | decorative blocks by room type, see [decoration](decoration/index.md). `amount: none` turns it off; `rooms` limits the generic room moods (`plain`, `storage`, `library`, `abandoned`, `crypt`) |
 | `content` | list of entries | no | `[]` | the named things, see below |
+| `map` | `{gen, seed, width, height, prefabs, prefab, prefab_tags, trim, params}` | no | | the map to build the adventure on, read only by the [one-command build](#map-block-the-one-command-build); post-processing ignores it |
 
 ## Content entries
 
@@ -70,6 +71,36 @@ Unknown fields are errors, so typos are caught.
 | `sign` | `lines`: 1 to 4, max 15 chars each | |
 
 `mob` and `item` are Minecraft ids, with or without `minecraft:`. The [traps rule](../rules/traps.md) exists, but the description cannot place traps yet: the schema has no `trap` tool. `puzzle` comes later too.
+
+## Map block: the one-command build
+
+`map:` names the map the adventure is meant for, so one command generates, post-processes, checks and exports it:
+
+```
+python -m mcgen.build examples/adventures/golden_carrot.yaml [--out DIR] [--dry-run]
+```
+
+Post-processing ignores the block, so the same description still works on any other map with `python -m postprocess`. The fields are the `python -m mcgen` options:
+
+| Field | Default | `python -m mcgen` | Notes |
+|---|---|---|---|
+| `gen` | required | `--gen` | generator name (`mcgen/generators` `GENERATORS`). A test keeps the schema enum in step |
+| `seed` | `1` | `--seed` | generator seed. Also the default post-processing seed |
+| `width`, `height` | `80`, `70` | `--width`, `--height` | 10 to 500. Some generators need more (`basic`: 72x64, `roguey`: 74x61) |
+| `prefabs` | `0` | `--prefabs` | number of random prefab rooms, 0 to 20 |
+| `prefab` | | `--prefab` | list of prefab names always placed |
+| `prefab_tags` | | `--prefab-tags` | list of tags: random prefabs only with one of them |
+| `trim` | `true` | `--no-trim` | `false` keeps the solid wall far from the floor |
+| `params` | `{}` | `--param key=value` | generator params: strings, numbers, booleans. Not `prefabs`, `prefab`, `prefab_tags` (fields above). A param the generator does not take fails the build |
+
+```yaml
+map:
+  gen: basic
+  seed: 124
+  prefabs: 4
+```
+
+The **post-processing seed** is not in the file: it is the build's `--seed` option, default the map seed. So a description pins its map, and `--seed` tries other placements on that same map. Options and output files: [export guide](../guides/export-to-minecraft.md#one-command-build).
 
 ## Checks the schema cannot do
 
