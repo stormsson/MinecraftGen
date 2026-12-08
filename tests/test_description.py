@@ -47,6 +47,25 @@ class DescriptionTest(unittest.TestCase):
         self.assertEqual((door["required"], door["key"]), (False, {"spare": False}))
         self.assertEqual((food["count"], food["in"]), (1, "chest"))
 
+    def test_puzzle_key(self):
+        desc = validate_description(self.with_content(lock("red_door", "red", key={"puzzle": "simon"})))
+        self.assertEqual(desc["content"][0]["key"], {"spare": False, "puzzle": "simon", "difficulty": 1})
+        desc = validate_description(self.with_content(
+            lock("red_door", "red", key={"puzzle": "switchboard", "difficulty": 3, "distance": "close"})))
+        self.assertEqual(desc["content"][0]["key"]["difficulty"], 3)
+
+    def test_puzzle_key_errors(self):
+        self.assertIn("maze", self.problems(self.with_content(lock("d", "red", key={"puzzle": "maze"}))))
+        self.assertIn("4", self.problems(self.with_content(lock("d", "red", key={"puzzle": "simon", "difficulty": 4}))))
+        self.assertIn("spare and puzzle", self.problems(self.with_content(
+            lock("d", "red", key={"puzzle": "simon", "spare": True}))))
+        self.assertIn("difficulty needs a puzzle", self.problems(self.with_content(lock("d", "red", key={"difficulty": 2}))))
+
+    def test_puzzle_enum_matches_rule(self):
+        from rules.puzzles import TYPES
+        enum = schema()["$defs"]["colored_lock"]["properties"]["key"]["properties"]["puzzle"]["enum"]
+        self.assertEqual(sorted(enum), sorted(TYPES))
+
     # schema errors
 
     def test_missing_title(self):

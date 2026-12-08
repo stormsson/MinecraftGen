@@ -97,6 +97,11 @@ def cross_check(data: dict) -> list[str]:
         _check_refs(e["id"], e, by_id, problems)
         if e["tool"] == LOCK_TOOL and "key" in e:
             _check_refs(f"{e['id']}.key", e["key"], by_id, problems, own_lock=e["id"])
+            key = e["key"]
+            if key.get("puzzle") and key.get("spare"):
+                problems.append(f"{e['id']}.key: spare and puzzle together (the puzzle is the only key source)")
+            if "difficulty" in key and not key.get("puzzle"):
+                problems.append(f"{e['id']}.key: difficulty needs a puzzle")
         if e.get("behind") and e.get("behind") == e.get("before"):
             problems.append(f"{e['id']}: behind and before the same lock '{e['behind']}'")
         for drop in e.get("drops", []):
@@ -180,6 +185,8 @@ def _with_defaults(data: dict) -> dict:
             e.setdefault("in", "lectern")
         if tool == LOCK_TOOL:
             e["key"] = {"spare": False, **e.get("key", {})}
+            if e["key"].get("puzzle"):
+                e["key"].setdefault("difficulty", 1)
         entries.append(e)
     out["content"] = entries
     return out

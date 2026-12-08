@@ -27,4 +27,4 @@ Each tool rule module exposes:
 | `puzzle` | [puzzles](puzzles.md) | `puzzle` with `type`, `color`, `wall`, `chest`, `params` | counts as a key in `check_access` |
 | `decor` | [decor](decor.md) | `decor` with `item`, `block`, `slot`, `wall` | reachability kept by post-processing |
 
-Next candidates (see [design](../design/index.md)): puzzle types (lights-out, Simon, switchboard), reward vaults.
+Puzzle types: `lights_out`, `simon`, `switchboard` (`rules.puzzles.TYPES`). Next candidates (see [design](../design/index.md)): reward vaults.

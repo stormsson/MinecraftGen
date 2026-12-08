@@ -41,4 +41,4 @@ Orchestration: game logic around a dungeon that is not part of the map (teleport
 - [monsters](monsters.md): tool `monster`, mobs at fixed spots in fixed numbers; removes `M` spawners
 - [decor](decor.md): tool `decor`, decorative blocks (torches, banners, cobwebs, barrels...) chosen by room type in post-processing
 - [traps](traps.md): tool `trap`, one-cell traps on `^` cells (darts, tripwire, potion, checkpoint, sculk, powder snow)
-- [puzzles](puzzles.md): tool `puzzle`, a locked key chest next to a puzzle; solving it gives the key of a colored door (shared parts done, puzzle types todo)
+- [puzzles](puzzles.md): tool `puzzle`, a locked key chest next to a puzzle; solving it gives the key of a colored door (lights_out, simon, switchboard)

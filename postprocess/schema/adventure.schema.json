@@ -151,7 +151,11 @@
           "properties": {
             "name": {"$ref": "#/$defs/text"},
             "lore": {"$ref": "#/$defs/lines"},
-            "spare": {"type": "boolean", "default": false}
+            "spare": {"type": "boolean", "default": false},
+            "puzzle": {"enum": ["lights_out", "simon", "switchboard"],
+                       "description": "the key is in a locked chest next to this puzzle; solving it opens the chest"},
+            "difficulty": {"type": "integer", "minimum": 1, "maximum": 3, "default": 1,
+                           "description": "puzzle difficulty, only with puzzle"}
           }
         },
         "door_sign": {"$ref": "#/$defs/sign_lines"}
