@@ -9,7 +9,7 @@ from pathlib import Path
 from . import prefab
 from .generators import GENERATORS
 from .mapio import write_map
-from .pipeline import GenerationError, generate
+from .pipeline import GenerationError, Result, generate
 from .preview import write_png
 
 
@@ -67,18 +67,28 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     if args.out:
-        write_map(args.out, res.grid)
-        if args.png:
-            write_png(args.out.rsplit(".", 1)[0] + ".png", res.grid)
-        if args.json or res.prefabs:
-            Path(args.out.rsplit(".", 1)[0] + ".json").write_text(
-                json.dumps(res.sidecar(), indent=1) + "\n", encoding="utf-8", newline="\n")
+        write_outputs(args.out, res, png=args.png, sidecar=args.json or bool(res.prefabs))
     if args.print or not args.out:
         print(res.grid)
-    print(f"{res.generator} seed={res.seed} attempt={res.attempt} floor={res.floor_pct:.1f}% "
-          f"entrance={res.entrance} exit={res.exit}"
-          + (f" prefabs={','.join(p.name for p in res.prefabs)}" if res.prefabs else ""), file=sys.stderr)
+    print(summary(res), file=sys.stderr)
     return 0
+
+
+def write_outputs(out: str | Path, res: Result, png: bool = False, sidecar: bool = True) -> None:
+    """The map .txt at `out`; next to it the .png preview and the .json sidecar, if asked."""
+    out = Path(out)
+    write_map(out, res.grid)
+    if png:
+        write_png(out.with_suffix(".png"), res.grid)
+    if sidecar:
+        out.with_suffix(".json").write_text(json.dumps(res.sidecar(), indent=1) + "\n", encoding="utf-8", newline="\n")
+
+
+def summary(res: Result) -> str:
+    """One line about a generated map, as the CLI prints it."""
+    return (f"{res.generator} seed={res.seed} attempt={res.attempt} floor={res.floor_pct:.1f}% "
+            f"entrance={res.entrance} exit={res.exit}"
+            + (f" prefabs={','.join(p.name for p in res.prefabs)}" if res.prefabs else ""))
 
 
 if __name__ == "__main__":

@@ -61,6 +61,32 @@ python -m mcexport maps/stronghold_42_golden_carrot.txt
 
 The output is `maps/<map>_<adventure>.txt` and its `.json`. See [first room](../post-processing/start-room.md) and [monsters](../post-processing/monsters.md).
 
+## One-command build
+
+When the adventure has a [`map:` block](../post-processing/adventure-description.md#map-block-the-one-command-build) (generator, seed, size, prefabs, params), one command does all four steps: generate, post-process, check, export.
+
+```
+python -m mcgen.build examples/adventures/golden_carrot.yaml
+```
+
+| Stage | Output |
+|---|---|
+| 1. generate (`mcgen`) | `<maps-dir>/<gen>_<seed>.txt`, its `.json` sidecar and `.png` preview |
+| 2. post-process (`postprocess`) | `<maps-dir>/<gen>_<seed>_<adventure>.txt` + `.json` (+ `.map.dat`) |
+| 3. checks (`postprocess.checks`) | `checks: ok`, or the problems and a stop |
+| 4. export (`mcexport`) | the data pack, as `python -m mcexport` |
+
+| Option | Use |
+|---|---|
+| `--seed N` | post-processing seed; default the map seed (`map.seed`). The map seed itself is in the file |
+| `--maps-dir DIR` | folder for the maps of stages 1 and 2 (default `maps`) |
+| `--out DIR` | write the pack there instead of the world. The dungeon map file is then not copied into the world either: it stays next to the map (copy it to `<world>/data/map_<id>.dat` by hand) |
+| `--world NAME`, `--config PATH` | as for `mcexport` (and `postprocess`) |
+| `--dry-run` | maps are written, but no pack and nothing in the world |
+| `--no-check` | skip stage 3 and the export's own checks |
+
+A stage that fails prints its error and stops the build with exit code 1. Without a `map:` block the build stops before writing anything. Installed with `pip install -e ".[postprocess]"`, the same commands are also console scripts: `mcgen`, `mcgen-postprocess`, `mcgen-export`, `mcgen-build`.
+
 ## Build in game
 
 1. `/reload`

@@ -72,6 +72,32 @@
     "content": {
       "type": "array",
       "items": {"$ref": "#/$defs/entry"}
+    },
+    "map": {
+      "description": "The map to generate for this adventure, read by python -m mcgen.build only (post-processing ignores it). Same settings as python -m mcgen",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gen"],
+      "properties": {
+        "gen": {"enum": ["basic", "cave_pools", "cellular", "chaotic_city", "delve", "forest", "maze", "noise_cave",
+                         "roguey", "spotty", "stronghold", "swamp"],
+                "description": "generator name (mcgen/generators GENERATORS)"},
+        "seed": {"type": "integer", "default": 1, "description": "generator seed"},
+        "width": {"type": "integer", "minimum": 10, "maximum": 500, "default": 80},
+        "height": {"type": "integer", "minimum": 10, "maximum": 500, "default": 70},
+        "prefabs": {"type": "integer", "minimum": 0, "maximum": 20, "default": 0, "description": "random prefabs (mcgen --prefabs)"},
+        "prefab": {"type": "array", "items": {"$ref": "#/$defs/id"}, "minItems": 1, "uniqueItems": true,
+                   "description": "prefabs always placed, by name (mcgen --prefab)"},
+        "prefab_tags": {"type": "array", "items": {"$ref": "#/$defs/id"}, "minItems": 1, "uniqueItems": true,
+                        "description": "random prefabs only with one of these tags (mcgen --prefab-tags)"},
+        "trim": {"type": "boolean", "default": true, "description": "false: keep solid wall far from floor (mcgen --no-trim)"},
+        "params": {
+          "description": "generator params (mcgen --param key=value)",
+          "type": "object",
+          "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$", "not": {"enum": ["prefabs", "prefab", "prefab_tags"]}},
+          "additionalProperties": {"type": ["string", "number", "boolean"]}
+        }
+      }
     }
   },
   "$defs": {

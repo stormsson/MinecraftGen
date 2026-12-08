@@ -15,6 +15,9 @@ that builds the dungeon in game with `/function`.
 | 2. Place the adventure | `python -m postprocess maps/basic_124.txt examples/adventures/golden_carrot.yaml --seed 1` | `maps/basic_124_golden_carrot.txt` + `.json` sidecar with markers |
 | 3. Export to Minecraft | `python -m mcexport maps/basic_124_golden_carrot.txt` | `<world>/datapacks/mcgen/` |
 
+Or all three in one command, from the adventure's `map:` block (generator, seed, prefabs):
+`python -m mcgen.build examples/adventures/golden_carrot.yaml` (`--out DIR`, `--dry-run`).
+
 In game: `/reload`, then `/function mcgen:<map id>`. See the
 [export guide](docs/guides/export-to-minecraft.md).
 

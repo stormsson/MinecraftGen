@@ -9,12 +9,15 @@ Guidance for Claude sessions working in this repository. All docs are written in
 - Generate: `python -m mcgen --gen basic --seed 124 --out maps/basic_124.txt --png`
 - Post-process: `python -m postprocess MAP.txt ADVENTURE.yaml --seed N [--out maps/NAME.txt]`
 - Export: `python -m mcexport MAP.txt [--out DIR] [--dry-run]`
+- All three from the adventure's `map:` block: `python -m mcgen.build ADVENTURE.yaml [--out DIR] [--dry-run]`
 - Python: 3.11+. The project venv is `.venv`; on the author's PC use `python`, not `python3`.
 
 ## Layout and layering
 
 - `mccommon/`: shared helpers, standard library only. Imports none of the other packages.
-- `mcgen/`: map generators. Imports neither `postprocess`, `mcexport` nor `rules`.
+- `mcgen/`: map generators. Imports neither `postprocess`, `mcexport` nor `rules`. One exception:
+  `mcgen/build.py`, the whole-pipeline orchestrator (`python -m mcgen.build`), runs postprocess and
+  mcexport; it imports them inside functions, and no other mcgen module imports it.
 - `rules/`: exporter rules (voxel model transforms, command hooks) plus pure grid checks
   (`rules.locks.check_access`, `rules.traps.check_traps`). May import `mccommon`.
 - `postprocess/`: places adventure content as sidecar markers. Reads maps with `mccommon.mapread`
