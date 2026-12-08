@@ -29,6 +29,13 @@ DCSS does not use it in pure form (B5678/S45678), but it is the natural sibling 
 
 Order: `spotty` → cellular automaton → `delve` → noise. All output only `#`/`.`, so they share the same post-processing.
 
+## Implemented
+
+- `spotty`: `spotty_map` + `layout_caves`.
+- `delve`: full port of `dgn-delve.cc`, presets from `layout_twisted_cavern` and `layout_spider_delve`.
+- `cellular`: classic automaton.
+- Noise caves come with step 7.
+
 ## Minecraft notes
 
 Caves suit **varying ceiling height** (e.g. height = distance to nearest wall, clamped 3-8) and floor height with light noise. This belongs to the reader stage, not the 2D map.

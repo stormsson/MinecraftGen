@@ -14,6 +14,10 @@ The old *Labyrinth* portal no longer exists in DCSS. Today mazes are:
 2. Cheap variants: remove K walls to create loops ("imperfect" maze), rooms placed before the maze ("rooms and mazes" style).
 3. Later: hypervault-style room maze, after vaults (page 06).
 
+## Implemented
+
+`mcgen/generators/maze.py`: steps 1 and 2 above. The DCSS `layout_grid_maze` itself is built on `omnigrid` (BSP), so it comes with step 5.
+
 ## Minecraft notes
 
 Walls at least 3 blocks high so players cannot see over; ceiling or barrier blocks to prevent shortcuts. Hedge maze (`oak_leaves`, persistent) for an outdoor variant.

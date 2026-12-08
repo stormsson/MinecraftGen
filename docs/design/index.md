@@ -6,4 +6,4 @@ Adventure design: structure, quests, NPCs, settings, generated content.
 
 ## Documents
 
-_No documents yet._
+- [Traps](traps/index.md): feasible traps in vanilla Java 1.21, map encoding, how to build them
