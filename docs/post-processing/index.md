@@ -31,6 +31,7 @@ Not to be confused with geometry clean-up (zonify, connectivity, stairs) in [DCS
 - [Checks](checks.md): reachability and solvability checks
 - [Adventure description](adventure-description.md): YAML + JSON Schema, what it must contain, example
 - [Authoring guide](authoring-guide.md): self-contained guide (pasteable as an LLM prompt) to turn a story into a valid adventure YAML
+- [Locks and keys](locks.md): `colored_lock` entries become locked doors and keys (gates on the critical path, keys on the start side), puzzle key-source hook
 - [Monster placement](monsters.md): first placement tool, CLI
 - [First room](start-room.md): intro book on a lectern and the starting kit in a chest
 - [Special rooms](special-rooms.md): the exit (victory, back to the start), the forge room, custom treasures (materials box)

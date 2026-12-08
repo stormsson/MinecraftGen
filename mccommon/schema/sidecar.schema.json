@@ -63,7 +63,8 @@
         "decor_rules": {"type": "string", "description": "digest of the decoration rule files"},
         "map_id": {"type": "integer", "minimum": 0, "description": "id of the dungeon map item (map_<id>.dat)"},
         "attempt": {"type": "integer", "minimum": 1, "description": "placement retry that passed the checks (derived seed \"<seed>.<attempt>\"); absent for the first try"},
-        "required": {"type": "array", "items": {"type": "string"}, "description": "ids of required description entries; postprocess/checks.py checks they are reached, in mcexport too"}
+        "required": {"type": "array", "items": {"type": "string"}, "description": "ids of required description entries; postprocess/checks.py checks they are reached, in mcexport too"},
+        "doors_added": {"type": "array", "items": {"$ref": "#/$defs/cell"}, "description": "passage cells the lock placement turned into doors: '+' in this map's grid, '.' in the input map"}
       }
     },
     "common": {

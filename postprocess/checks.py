@@ -23,8 +23,6 @@ from dataclasses import dataclass, field
 
 from mccommon.grid import DOOR, bfs, can_hold_item, find, glyph, walkable
 
-from . import registry
-
 Cell = tuple[int, int]
 
 KEY_SOURCES = ("key", "puzzle")           # markers that give the key of their `color`
@@ -93,6 +91,7 @@ def check_cells(rows: list[str], markers: list[dict], options: dict | None = Non
     """Per-tool checks that need no walk. Cell rules from the registry: FLOOR and EXIT here;
     DOOR (locks) and TRAP are left to the tool checkers. `options`: the postprocess section of
     config.json (safe_radius)."""
+    from . import registry  # late: the registry imports the placers, and locks imports walk from here
     opt = options or {}
     cells = registry.cell_rules()
     shares = registry.kinds_sharing_cells()
@@ -134,6 +133,7 @@ def check_level(rows: list[str], markers: list[dict] | None, required: list[str]
     """Every check; problems in a stable order, without duplicates."""
     markers = list(markers or [])
     out: list[str] = []
+    from . import registry
     found = check_cells(rows, markers, options)
     for checker in registry.checkers():
         found += checker(rows, markers)

@@ -42,5 +42,5 @@ Kinds today: glyph anchors `chest`, `mob`, `boss`, `altar`, `fountain` (mcgen); 
 }
 ```
 
-- `postprocess` records the inputs, so the result can be rebuilt: `seed`, `description`, `title`; `attempt` when a retry passed the [checks](checks.md) (derived seed `<seed>.<attempt>`); `required`, the ids the checks must find reached (mcexport checks them again); `decor_rules`, `map_id`.
+- `postprocess` records the inputs, so the result can be rebuilt: `seed`, `description`, `title`; `attempt` when a retry passed the [checks](checks.md) (derived seed `<seed>.<attempt>`); `required`, the ids the checks must find reached (mcexport checks them again); `decor_rules`, `map_id`; `doors_added`, the passage cells the [lock placement](locks.md) turned into doors (`+` in the output grid).
 - Unfilled anchors keep their current shape (`glyph`, `kind`, `x`, `y`). The rule for that kind uses its defaults.

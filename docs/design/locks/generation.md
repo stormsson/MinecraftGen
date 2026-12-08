@@ -33,7 +33,7 @@ Details go in the existing `markers` list of the sidecar JSON. New optional fiel
 ## Who places them
 
 1. **Now**: hand-edited sidecar, or prefabs whose `.des` already contain `K` / `L`.
-2. **Later**: a lock-and-key pass in `mcgen` post-processing, using the algorithm in [Puzzles: generation](../puzzles/generation.md#placement-algorithm-lock-and-key) (cut edge on the critical path, key on the start side, solvability check by simulated walk). It writes the glyphs and the marker entries above.
+2. **Now too**: [post-processing lock placement](../../post-processing/locks.md). Originally planned as a lock-and-key pass in `mcgen` post-processing, using the algorithm in [Puzzles: generation](../puzzles/generation.md#placement-algorithm-lock-and-key) (cut edge on the critical path, key on the start side, solvability check by simulated walk). It writes the glyphs and the marker entries above.
 
 ## The rule
 

@@ -9,7 +9,8 @@ Two lists:
   `Tool.markers` is the reference into it.
 - PLACERS: the placement steps, in the order postprocess.run calls them. Each step draws from
   its own random stream (PlaceContext.rng), so the order decides which cells are still free but
-  never what another step draws.
+  never what another step draws. Locks come right after the start room: keys need the start
+  side of their doors, monsters and decoration fill what is left.
 
 postprocess/checks.py takes cell rules and checkers from TOOLS; the docs status column must
 match Tool.status (tests/test_registry.py).
@@ -24,6 +25,7 @@ from rules.locks import check_access
 from rules.traps import check_traps
 
 from .decoration import place_decoration
+from .locks import place_locks
 from .mapinfo import MapInfo
 from .monsters import place_monsters
 from .rng import tool_rng
@@ -78,7 +80,7 @@ class Placer:
 
 
 TOOLS: dict[str, Tool] = {t.name: t for t in (
-    Tool("colored_lock", {"lock": DOOR, "key": FLOOR}, "locks", "rule done", check_access,
+    Tool("colored_lock", {"lock": DOOR, "key": FLOOR}, "locks", "done: placement and rule", check_access,
          description=("colored_lock",)),
     Tool("monster", {"monster": FLOOR, "mob": FLOOR}, "monsters", "done: placement and rule",
          description=("monster",)),
@@ -98,6 +100,14 @@ TOOLS: dict[str, Tool] = {t.name: t for t in (
 
 def _start_room(ctx: PlaceContext, markers: Markers):
     return place_start_room(ctx.info, ctx.desc, markers, ctx.rng("start_room"), ctx.map_id)
+
+
+def _locks(ctx: PlaceContext, markers: Markers):
+    out, warnings = place_locks(ctx.info, ctx.desc, markers, ctx.rng("colored_lock"))
+    added = sorted([m["x"], m["y"]] for m in out if m.get("kind") == "lock" and ctx.info.glyph((m["x"], m["y"])) != "+")
+    if added:
+        ctx.sidecar["doors_added"] = added   # postprocess writes them as '+' in the output grid
+    return out, warnings
 
 
 def _monsters(ctx: PlaceContext, markers: Markers):
@@ -124,6 +134,7 @@ def _decoration(ctx: PlaceContext, markers: Markers):
 
 PLACERS: list[Placer] = [
     Placer("start_room", ("book", "chest"), _start_room),
+    Placer("locks", ("colored_lock",), _locks, places=("colored_lock",)),
     Placer("monsters", ("monster",), _monsters, places=("monster",)),
     Placer("forge", ("furnace", "chest"), _forge),
     Placer("exit", ("exit",), _exit),

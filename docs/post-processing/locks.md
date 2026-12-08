@@ -1,0 +1,58 @@
+# Locks and keys placement
+
+[↑ Post-processing](index.md)
+
+Code: `postprocess/locks.py` (`place_locks`, `gates`). Registered as the `locks` placer in `postprocess/registry.py`, right after the [first room](start-room.md) and before the [monsters](monsters.md). Random stream: `"<seed>:colored_lock"`. The rule that builds the doors and keys is [locks](../rules/locks.md).
+
+Every `colored_lock` entry of the [description](adventure-description.md) becomes `lock` markers (on doors) and a `key` marker. The result always passes the [checks](checks.md): every key is reachable with the keys found before it, and `>` is reachable.
+
+## How it works ("mission graph")
+
+1. **Gates.** A gate is a set of at most 3 cells (`MAX_GATE_DOORS`) that together cut `<` from `>`. Candidate cells are doors `+` and **passage cells**: floor in a 1-wide corridor, walls `#` on two opposite sides. Runs of adjacent candidate cells (a corridor) count as one edge of the area graph; one cell of the run closes it (an existing door if the run has one, else its middle cell). The search grows a region from the exit's area, one neighbouring area at a time (farthest from `<` first), and records each border of at most 3 corridors. The regions are nested, so gates come from the exit backward. A lock closes every cell of its gate, all of its color: DCSS layouts have loops, so a lock often closes two or three doors.
+2. **Passage cells become doors.** A gate cell that is not `+` is turned into a door in the output map (`postprocess` writes the edited `.txt`; the sidecar lists them in `postprocess.doors_added`). The input map is not changed.
+3. **Order.** `behind: X` puts the entry's gate deeper than X's, `before: X` less deep. A depth-first search with the tool's random stream finds one gate per entry, each deeper than the one before and sharing no cell with it. `distance: close | far` prefers the shallowest or deepest gates, `near: <lock id>` gates close to that lock. A gate must leave at least 12 room-floor cells on its start side (`MIN_SIDE`), so a key fits there, and something behind it.
+4. **Keys**, nearest lock first, on the **start side**: the cells the simulated player reaches with the keys placed so far (`postprocess.checks.walk`), its own gate and every deeper gate still locked. Only room cells (not corridors: a key chest would block them), not next to a door, not on the staircase line of the [first room](start-room.md). The key's own words:
+   - `behind: <lock>`, `before: <lock>`: hard (story order);
+   - `near`, `in_room`, `path`, `distance`: wishes; when one leaves no cell it is dropped with a warning (a map without a `treasure` room still gets its key);
+   - none: cells off the critical path and far from the door first (more exploring).
+5. **Spare key** (`key.spare: true`): a second key of the color, on the start side, nearest to `<`.
+
+A `required: true` entry that finds no gate or no key cell makes the placement retry with a derived seed; after the last attempt `python -m postprocess` fails and names the entry. Open caves and maps with no chokepoint (most cave, forest and city generators) have no gate: use them without required locks. An entry that is not required is skipped with a warning.
+
+## Markers
+
+```json
+{"kind": "lock", "id": "red_door", "source": "red_door", "x": 10, "y": 3, "color": "red"}
+{"kind": "lock", "id": "red_door_2", "source": "red_door", "x": 20, "y": 9, "color": "red"}
+{"kind": "key", "id": "red_door_key", "source": "red_door", "x": 4, "y": 1, "color": "red"}
+```
+
+All markers of an entry carry `source: <entry id>`; `required` entries are found by it in the [checks](checks.md).
+
+## Hand-placed markers win
+
+A color that already has a `lock` marker in the input sidecar is left alone, with a warning: its locks and keys stay as placed. Hand-placed locks also count as walls for the gate search and stay closed in the walk until their key is reached. `examples/adventures/basic_124_guerriero.json` works this way.
+
+## Key sources: the puzzle extension point
+
+`key: {puzzle: ...}` entries (added by the puzzle work) get their key from a puzzle instead of a chest. This module only offers the hook; the puzzle placement registers itself:
+
+```python
+from postprocess.locks import KeyRequest, register_key_source
+
+def place_puzzle(req: KeyRequest) -> dict | None:
+    # req.cells: free floor cells on the start side, best first; req.source: the entry's key dict
+    x, y = req.cells[0]
+    return {"kind": "puzzle", "type": req.source["puzzle"], "color": req.color, "x": x, "y": y,
+            "wall": "n", "chest": [x + 1, y], "params": {}}
+
+register_key_source("puzzle", place_puzzle)
+```
+
+The function is called in place of the plain key with a `KeyRequest` (`info`, `entry`, `color`, `source`, `cells`, `markers`, `rng`: the `colored_lock` stream). It returns the marker to add, `{kind: "puzzle", type, color, x, y, wall, chest: [x, y], params}`, which counts as a key of its color in the walk and in `rules.locks.check_access`; or `None` for a plain key. Without a registered function, a `puzzle` key falls back to a plain key with a warning.
+
+## Not done
+
+- `in_room` and `path` on the lock entry itself (a gate is on the critical path by definition).
+- `door_sign` (needs the `sign` tool), key `name` and `lore` (the locks rule names keys by color).
+- Closing loops by walling a door, for maps with no gate.

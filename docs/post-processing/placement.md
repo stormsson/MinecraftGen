@@ -19,7 +19,7 @@ How the step turns "what" (description) into "where" (cells). Proposal.
 6. **Check** the whole result ([Checks](checks.md)). On failure: retry from step 5 with a derived seed, up to N times. Then fail with the list of problems.
 7. **Write** the markers into the sidecar JSON ([Output](output.md)).
 
-Locks follow the "keys before locks" algorithm in [Puzzles: generation](../design/puzzles/generation.md#placement-algorithm-lock-and-key).
+Locks follow the "keys before locks" algorithm in [Puzzles: generation](../design/puzzles/generation.md#placement-algorithm-lock-and-key), implemented in [Locks and keys](locks.md).
 
 ## Constraint vocabulary
 

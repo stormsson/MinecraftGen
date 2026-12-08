@@ -4,11 +4,11 @@
 
 The tools post-processing can place. Each one follows the [tool contract](../rules/tools.md): post-processing writes markers, a rule builds them. **Status** says whether the rule side exists.
 
-The code side of this table is the registry, `postprocess/registry.py`: one `Tool` per row (marker kinds and the cell each needs, rule, checker, status) and the ordered list of placement steps (`PLACERS`: start_room, monsters, forge, exit, decoration) that `postprocess.run` calls. `tests/test_registry.py` keeps both in step: every tool has a row here, and its **Status** cell (links aside) is `Tool.status`.
+The code side of this table is the registry, `postprocess/registry.py`: one `Tool` per row (marker kinds and the cell each needs, rule, checker, status) and the ordered list of placement steps (`PLACERS`: start_room, locks, monsters, forge, exit, decoration) that `postprocess.run` calls. `tests/test_registry.py` keeps both in step: every tool has a row here, and its **Status** cell (links aside) is `Tool.status`.
 
 | Tool | Places | Markers (`kind`) | Main parameters | Anchors | Rule | Status |
 |---|---|---|---|---|---|---|
-| `colored_lock` | locked door + its key | `lock` (door `+`), `key` (floor) | `color` (red, blue, yellow, green) | cut edge on the critical path; key on the start side | [locks](../rules/locks.md) | rule done |
+| `colored_lock` | locked door + its key | `lock` (door `+`), `key` (floor) | `color` (red, blue, yellow, green) | cut edge on the critical path; key on the start side | [locks](../rules/locks.md) | done: [placement](locks.md) and rule |
 | `monster` | one or more mobs at a spot | `monster` | `mob`, `count`, `name` | `M` markers, rooms off the critical path | [monsters](../rules/monsters.md) | done: [placement](monsters.md) and rule |
 | `boss` | a named, stronger mob | `boss` | `mob`, `name`, `health`, `drops` | `B` marker, prefab tagged `boss`, far from `<` | to write | todo |
 | `item` | an item in a chest or on the floor | `item` | `item`, `count`, `in` (`chest`, `barrel`, `floor`) | `C` markers, dead ends | to write | todo |

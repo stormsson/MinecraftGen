@@ -47,6 +47,17 @@ def required_ids(desc: dict) -> list[str]:
     return [e["id"] for e in desc.get("content", []) if e.get("required") and e["tool"] in placed]
 
 
+def with_doors(rows: list[str], cells) -> list[str]:
+    """The grid with door glyphs on `cells` (postprocess.doors_added: passage cells the locks
+    turned into doors)."""
+    if not cells:
+        return rows
+    out = [list(r) for r in rows]
+    for x, y in cells:
+        out[y][x] = "+"
+    return ["".join(r) for r in out]
+
+
 def run(map_path: Path, desc_path: Path, seed: int, options: dict | None = None,
         ident: str = "dungeon", export: dict | None = None) -> tuple[dict, list[str], dict | None]:
     """Returns (sidecar dict, warnings, dungeon map or None: {colors, scale, center, tracking}).
@@ -63,17 +74,17 @@ def run(map_path: Path, desc_path: Path, seed: int, options: dict | None = None,
                          + "".join(f"\n  {p}" for p in problems))
     desc = load_description(desc_path)
     info = analyse(rows, meta)
-    dmap = None
-    if wants_map(desc):
-        ex = export or {}
+    ex = export or {}
+
+    def render(rows: list[str], markers: list[dict]) -> dict:
         if ex.get("placement") == "fixed" and ex.get("origin"):
             colors, scale, cx, cz = dungeon_map.render_world(
-                rows, meta.get("markers"), int(ex.get("scale", 2)), anchor_cell(rows, ex.get("anchor", "entrance")),
+                rows, markers, int(ex.get("scale", 2)), anchor_cell(rows, ex.get("anchor", "entrance")),
                 (int(ex["origin"][0]), int(ex["origin"][-1])))
-            dmap = {"colors": colors, "scale": scale, "center": (cx, cz), "tracking": True}
-        else:
-            dmap = {"colors": dungeon_map.render(rows, meta.get("markers")), "scale": 0, "center": (0, 0),
-                    "tracking": False}
+            return {"colors": colors, "scale": scale, "center": (cx, cz), "tracking": True}
+        return {"colors": dungeon_map.render(rows, markers), "scale": 0, "center": (0, 0), "tracking": False}
+    dmap = render(rows, meta.get("markers")) if wants_map(desc) else None
+    # a first id for the start kit; the plan is drawn again once the locks are placed (below)
     mid = dungeon_map.map_id(ident, dmap["colors"], dmap["center"]) if dmap else None
     theme = theme_name(map_info(m)["generator"], (export or {}).get("theme"))
     required = required_ids(desc)
@@ -81,8 +92,13 @@ def run(map_path: Path, desc_path: Path, seed: int, options: dict | None = None,
     for attempt in range(MAX_ATTEMPTS):
         pseed = seed if attempt == 0 else f"{seed}.{attempt}"     # derived seed for a retry
         ctx = registry.PlaceContext(info, desc, pseed, dict(options or {}), theme, mid)
-        markers, warnings = registry.place_all(ctx, meta.get("markers", []))
-        problems = check_level(rows, markers, required, options)
+        try:
+            markers, warnings = registry.place_all(ctx, meta.get("markers", []))
+        except PlacementError as e:             # a required entry found no cell: another seed may
+            problems = [str(e)]
+            continue
+        out_rows = with_doors(rows, ctx.sidecar.get("doors_added", ()))
+        problems = check_level(out_rows, markers, required, options)
         if not problems:
             break
     else:
@@ -95,7 +111,15 @@ def run(map_path: Path, desc_path: Path, seed: int, options: dict | None = None,
     if required:
         out["postprocess"]["required"] = required
     out["postprocess"].update(ctx.sidecar)
-    if mid is not None:
+    if dmap is not None:
+        dmap = render(out_rows, markers)
+        new = dungeon_map.map_id(ident, dmap["colors"], dmap["center"])
+        for mk in markers:                  # the kit's map item points at the final plan
+            for it in mk.get("items", []):
+                comps = it.get("components") or {}
+                if comps.get("minecraft:map_id") == mid:
+                    comps["minecraft:map_id"] = new
+        mid = new
         out["postprocess"]["map_id"] = mid
     out.setdefault("entrance", list(info.start))
     if info.exit:
@@ -150,7 +174,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {p}", file=sys.stderr)
         return 1
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    if out_path.resolve() != map_path.resolve():
+    added = sidecar["postprocess"].get("doors_added")
+    if added:       # passage cells that became locked doors: write the edited grid
+        rows = with_doors(read_map(map_path).rows, added)
+        out_path.write_text("\n".join(r.rstrip() for r in rows) + "\n", encoding="utf-8", newline="\n")
+    elif out_path.resolve() != map_path.resolve():
         shutil.copyfile(map_path, out_path)
     out_path.with_suffix(".json").write_text(json.dumps(sidecar, indent=1) + "\n", encoding="utf-8")
     if dmap is not None:
