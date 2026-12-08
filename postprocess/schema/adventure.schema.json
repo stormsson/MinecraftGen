@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mcgen.local/schema/adventure.schema.json",
+  "title": "Adventure description",
+  "description": "What to place in one dungeon. No map coordinates. See docs/post-processing/adventure-description.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "title"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "title": {"type": "string", "minLength": 1, "maxLength": 60},
+    "language": {"type": "string", "pattern": "^[a-z]{2}$", "default": "en"},
+    "audience": {"enum": ["kids", "normal"], "default": "kids"},
+    "story": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "intro": {"$ref": "#/$defs/lines"},
+        "ending": {"$ref": "#/$defs/lines"}
+      }
+    },
+    "monsters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "amount": {"$ref": "#/$defs/amount_or_none"},
+        "mobs": {"type": "array", "items": {"$ref": "#/$defs/mob"}, "minItems": 1, "uniqueItems": true}
+      }
+    },
+    "loot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "amount": {"$ref": "#/$defs/amount_or_none"},
+        "items": {"type": "array", "items": {"$ref": "#/$defs/stack"}, "minItems": 1}
+      }
+    },
+    "content": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/entry"}
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$", "maxLength": 40},
+    "text": {"type": "string", "minLength": 1},
+    "lines": {"type": "array", "items": {"$ref": "#/$defs/text"}, "minItems": 1},
+    "amount_or_none": {"enum": ["none", "few", "some", "many"]},
+    "item_id": {
+      "description": "Minecraft item id, with or without the minecraft: prefix",
+      "type": "string",
+      "pattern": "^(minecraft:)?[a-z0-9_]+$"
+    },
+    "mob": {
+      "description": "Minecraft entity id, with or without the minecraft: prefix",
+      "type": "string",
+      "pattern": "^(minecraft:)?[a-z0-9_]+$"
+    },
+    "color": {"enum": ["red", "blue", "yellow", "green"]},
+    "stack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["item"],
+      "properties": {
+        "item": {"$ref": "#/$defs/item_id"},
+        "count": {"type": "integer", "minimum": 1, "maximum": 64, "default": 1}
+      }
+    },
+    "placement": {
+      "description": "Shared constraint vocabulary (docs/post-processing/placement.md)",
+      "type": "object",
+      "properties": {
+        "near": {"$ref": "#/$defs/id"},
+        "behind": {"$ref": "#/$defs/id"},
+        "before": {"$ref": "#/$defs/id"},
+        "in_room": {"$ref": "#/$defs/id"},
+        "path": {"description": "main = on the critical path from < to >, side = off it. Not on/off: YAML reads those as booleans", "enum": ["main", "side"]},
+        "distance": {"enum": ["close", "far"]}
+      }
+    },
+    "common": {
+      "type": "object",
+      "required": ["id", "tool"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "tool": {"type": "string"},
+        "required": {"type": "boolean", "default": false},
+        "note": {"type": "string", "description": "free comment for the author, ignored"}
+      }
+    },
+    "entry": {
+      "type": "object",
+      "required": ["id", "tool"],
+      "properties": {
+        "tool": {"enum": ["colored_lock", "monster", "boss", "item", "special_item", "book", "sign"]}
+      },
+      "allOf": [
+        {"if": {"properties": {"tool": {"const": "colored_lock"}}}, "then": {"$ref": "#/$defs/colored_lock"}},
+        {"if": {"properties": {"tool": {"const": "monster"}}}, "then": {"$ref": "#/$defs/monster"}},
+        {"if": {"properties": {"tool": {"const": "boss"}}}, "then": {"$ref": "#/$defs/boss"}},
+        {"if": {"properties": {"tool": {"const": "item"}}}, "then": {"$ref": "#/$defs/item"}},
+        {"if": {"properties": {"tool": {"const": "special_item"}}}, "then": {"$ref": "#/$defs/special_item"}},
+        {"if": {"properties": {"tool": {"const": "book"}}}, "then": {"$ref": "#/$defs/book"}},
+        {"if": {"properties": {"tool": {"const": "sign"}}}, "then": {"$ref": "#/$defs/sign"}}
+      ]
+    },
+    "colored_lock": {
+      "allOf": [{"$ref": "#/$defs/common"}, {"$ref": "#/$defs/placement"}],
+      "required": ["color"],
+      "properties": {
+        "color": {"$ref": "#/$defs/color"},
+        "key": {
+          "allOf": [{"$ref": "#/$defs/placement"}],
+          "type": "object",
+          "unevaluatedProperties": false,
+          "properties": {
+            "name": {"$ref": "#/$defs/text"},
+            "lore": {"$ref": "#/$defs/lines"},
+            "spare": {"type": "boolean", "default": false}
+          }
+        },
+        "door_sign": {"$ref": "#/$defs/sign_lines"}
+      },
+      "unevaluatedProperties": false
+    },
+    "monster": {
+      "allOf": [{"$ref": "#/$defs/common"}, {"$ref": "#/$defs/placement"}],
+      "required": ["mob"],
+      "properties": {
+        "mob": {"$ref": "#/$defs/mob"},
+        "count": {"type": "integer", "minimum": 1, "maximum": 5, "default": 1},
+        "name": {"$ref": "#/$defs/text"}
+      },
+      "unevaluatedProperties": false
+    },
+    "boss": {
+      "allOf": [{"$ref": "#/$defs/common"}, {"$ref": "#/$defs/placement"}],
+      "required": ["mob", "name"],
+      "properties": {
+        "mob": {"$ref": "#/$defs/mob"},
+        "name": {"$ref": "#/$defs/text"},
+        "health": {"type": "integer", "minimum": 1, "maximum": 200},
+        "drops": {
+          "description": "item stacks, or ids of special_item entries",
+          "type": "array",
+          "items": {"anyOf": [{"$ref": "#/$defs/id"}, {"$ref": "#/$defs/stack"}]}
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "item": {
+      "allOf": [{"$ref": "#/$defs/common"}, {"$ref": "#/$defs/placement"}],
+      "required": ["item"],
+      "properties": {
+        "item": {"$ref": "#/$defs/item_id"},
+        "count": {"type": "integer", "minimum": 1, "maximum": 64, "default": 1},
+        "in": {"enum": ["chest", "barrel", "floor"], "default": "chest"}
+      },
+      "unevaluatedProperties": false
+    },
+    "special_item": {
+      "allOf": [{"$ref": "#/$defs/common"}, {"$ref": "#/$defs/placement"}],
+      "required": ["item", "name"],
+      "properties": {
+        "item": {"$ref": "#/$defs/item_id"},
+        "name": {"$ref": "#/$defs/text"},
+        "lore": {"$ref": "#/$defs/lines"},
+        "glint": {"type": "boolean", "default": false},
+        "in": {"enum": ["chest", "barrel", "floor", "drop"], "default": "chest"}
+      },
+      "unevaluatedProperties": false
+    },
+    "book": {
+      "allOf": [{"$ref": "#/$defs/common"}, {"$ref": "#/$defs/placement"}],
+      "required": ["title", "pages"],
+      "properties": {
+        "title": {"type": "string", "minLength": 1, "maxLength": 32},
+        "author": {"$ref": "#/$defs/text"},
+        "pages": {"$ref": "#/$defs/lines"},
+        "in": {"enum": ["lectern", "chest"], "default": "lectern"}
+      },
+      "unevaluatedProperties": false
+    },
+    "sign_lines": {
+      "type": "array",
+      "items": {"type": "string", "maxLength": 15},
+      "minItems": 1,
+      "maxItems": 4
+    },
+    "sign": {
+      "allOf": [{"$ref": "#/$defs/common"}, {"$ref": "#/$defs/placement"}],
+      "required": ["lines"],
+      "properties": {
+        "lines": {"$ref": "#/$defs/sign_lines"}
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}

@@ -1,0 +1,101 @@
+# Sample adventure description: a small kid-friendly dungeon.
+# No coordinates: post-processing finds the cells on whatever map it runs on.
+# Reference: docs/post-processing/adventure-description.md
+schema_version: 1
+title: The Golden Carrot
+language: en
+audience: kids
+
+story:
+  intro:
+    - "Grumble the Zombie King stole the Golden Carrot!"
+    - "Find it and bring it back to the village."
+  ending:
+    - "You did it! The rabbits are happy again."
+
+monsters:
+  amount: few
+  mobs: [slime, spider, zombie]
+
+loot:
+  amount: some
+  items:
+    - {item: bread, count: 3}
+    - {item: torch, count: 8}
+    - {item: arrow, count: 10}
+
+content:
+  # Door 1: red. The red key is easy to find, near the start.
+  - id: red_door
+    tool: colored_lock
+    color: red
+    required: true
+    key:
+      name: Rusty red key
+      lore: ["Opens the red door"]
+      spare: true
+      distance: close
+    door_sign: ["Only the", "RED key", "opens me"]
+
+  # Door 2: blue, deeper. Its key is behind the red door.
+  - id: blue_door
+    tool: colored_lock
+    color: blue
+    behind: red_door
+    required: true
+    key:
+      name: Shiny blue key
+      behind: red_door
+      in_room: treasure
+    door_sign: ["Blue key", "needed!"]
+
+  - id: helper_book
+    tool: book
+    title: Rabbit's notes
+    author: Old Rabbit
+    distance: close
+    pages:
+      - "Grumble hides behind two doors. First red, then blue."
+      - "Zombies hate light. Take torches with you!"
+
+  - id: bow
+    tool: special_item
+    item: bow
+    name: Rabbit's bow
+    lore: ["A gift from the village"]
+    glint: true
+    before: red_door
+    required: true
+
+  - id: guard
+    tool: monster
+    mob: skeleton
+    count: 2
+    name: Bone guard
+    behind: red_door
+    path: side
+
+  - id: grumble
+    tool: boss
+    mob: zombie
+    name: Grumble the Zombie King
+    health: 40
+    behind: blue_door
+    in_room: boss
+    drops: [golden_carrot]
+    required: true
+
+  # Not placed on the map: Grumble drops it.
+  - id: golden_carrot
+    tool: special_item
+    item: golden_carrot
+    name: The Golden Carrot
+    lore: ["Bring it home!"]
+    glint: true
+    in: drop
+    required: true
+
+  - id: warning
+    tool: sign
+    near: blue_door
+    lines: ["Grumble is", "near. Be", "brave!"]

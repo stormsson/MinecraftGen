@@ -2,69 +2,122 @@
 
 [↑ Post-processing](index.md)
 
-The adventure description is written somewhere else. **Format: YAML, validated by a JSON Schema** (decided 2026-12-08, option A below). This page lists what post-processing needs from it, the options considered and a minimal example.
+What to put in one dungeon: story, locked doors and keys, monsters, a boss, items, books and signs. It is written somewhere else (by hand or by an LLM) and read by post-processing, which finds cells for it on the map.
 
-## What post-processing needs
+- **Format**: YAML, checked by a JSON Schema (draft 2020-12). Decided 2026-12-08; options considered are at the end.
+- **Schema**: `postprocess/schema/adventure.schema.json`
+- **Loader**: `postprocess.load_description(path)` returns the dict with defaults filled, or raises `DescriptionError` with every problem found.
+- **Sample**: [`examples/adventures/golden_carrot.yaml`](../../examples/adventures/golden_carrot.yaml)
+- **Needs**: `pip install -e .[postprocess]` (PyYAML, jsonschema). The generator and exporter do not need them.
 
-- **Entities**: things to place, each with an `id`, a tool, parameters, and `required` or optional.
-- **Texts**: book pages, sign lines, item names and lore, in the player's language.
-- **Relations**: which key opens which door, what is behind what, what is near what. Use the [constraint vocabulary](placement.md#constraint-vocabulary-proposal).
-- **Difficulty / audience**: e.g. kid-friendly switches, amount of monsters.
+Rules:
 
-It must **not** contain map coordinates. Then one description can be used with many maps.
+- **No map coordinates.** One description works on many maps.
+- **One file per dungeon.** A multi-level adventure will be a later wrapper file that lists levels.
+- **One language per file** (`language`). A translation is another file.
 
-## Options
+## Top level
+
+| Field | Type | Required | Default | Notes |
+|---|---|---|---|---|
+| `schema_version` | `1` | yes | | for later migrations |
+| `title` | text, max 60 | yes | | |
+| `language` | 2 letters (`en`, `it`) | no | `en` | |
+| `audience` | `kids` \| `normal` | no | `kids` | `kids` turns on the mob whitelist and the [kid-friendly checks](checks.md#kid-friendly-checks-option-on-by-default) |
+| `story.intro`, `story.ending` | list of text lines | no | | shown at the start and at the exit (stored now; the rule that shows them comes later) |
+| `monsters` | `{amount, mobs}` | no | | filler mobs for free `M` anchors and side rooms. `amount`: `none`, `few`, `some`, `many` |
+| `loot` | `{amount, items: [stack]}` | no | | filler for free `C` anchors. A stack is `{item, count}` |
+| `content` | list of entries | no | `[]` | the named things, see below |
+
+## Content entries
+
+Every entry has:
+
+| Field | Notes |
+|---|---|
+| `id` | `snake_case`, unique in the file. Other entries refer to it |
+| `tool` | one of the tools below ([tool catalog](tools.md)) |
+| `required` | default `false`. Required and not placeable: post-processing fails. Optional: warning and skip |
+| `note` | free comment, ignored |
+
+and may use the [placement constraints](placement.md#constraint-vocabulary):
+
+| Constraint | Meaning |
+|---|---|
+| `near: <id>` | within a few cells of another entry |
+| `behind: <lock id>` | only reachable after that lock |
+| `before: <lock id>` | reachable without that lock |
+| `in_room: <tag>` | inside a prefab with that tag (`boss`, `treasure`, `altar`...) |
+| `path: main` \| `side` | on or off the critical path from `<` to `>` (not `on`/`off`: YAML reads those as booleans) |
+| `distance: close` \| `far` | relative distance from `<` |
+
+### Fields per tool
+
+Unknown fields are errors, so typos are caught.
+
+| Tool | Required | Optional |
+|---|---|---|
+| `colored_lock` | `color`: red, blue, yellow, green | `key`: `{name, lore, spare, ` + constraints `}` for where the key goes; `door_sign`: sign lines next to the door |
+| `monster` | `mob` | `count` 1-5 (default 1), `name` |
+| `boss` | `mob`, `name` | `health` 1-200, `drops`: list of stacks or `special_item` ids |
+| `item` | `item` | `count` 1-64 (default 1), `in`: chest (default), barrel, floor |
+| `special_item` | `item`, `name` | `lore` lines, `glint`, `in`: chest (default), barrel, floor, `drop` (a boss drops it; not placed on the map) |
+| `book` | `title` (max 32), `pages` | `author`, `in`: lectern (default), chest |
+| `sign` | `lines`: 1 to 4, max 15 chars each | |
+
+`mob` and `item` are Minecraft ids, with or without `minecraft:`. `trap` and `puzzle` are added when their rules exist.
+
+## Checks the schema cannot do
+
+`load_description` also checks:
+
+- ids are unique; every `near`, `behind`, `before` and `drops` reference exists;
+- `behind` and `before` point to a `colored_lock`; a key is never `behind` its own door;
+- one lock per color, max 4 locks (`rules.locks.TOOL`); no loop of locks behind each other;
+- `drops` ids are `special_item` entries with `in: drop`, and every `in: drop` item has a boss that drops it;
+- with `audience: kids`, every mob is in `KID_MOBS`: zombie, husk, drowned, skeleton, stray, spider, cave_spider, slime, silverfish, zombie_villager, pillager, vindicator.
+
+The schema is hand-written. Tests in `tests/test_description.py` check that its enums match the rules' `TOOL` dicts. When there are more tools, generating the schema from the `TOOL` dicts may be worth it.
+
+## Example
+
+Short version; the full one is the [sample](../../examples/adventures/golden_carrot.yaml).
+
+```yaml
+schema_version: 1
+title: The Golden Carrot
+audience: kids
+monsters: {amount: few, mobs: [slime, spider, zombie]}
+content:
+  - id: red_door
+    tool: colored_lock
+    color: red
+    required: true
+    key: {name: Rusty red key, spare: true, distance: close}
+    door_sign: ["Only the", "RED key", "opens me"]
+  - id: grumble
+    tool: boss
+    mob: zombie
+    name: Grumble the Zombie King
+    behind: red_door
+    in_room: boss
+    drops: [golden_carrot]
+    required: true
+  - id: golden_carrot
+    tool: special_item
+    item: golden_carrot
+    name: The Golden Carrot
+    in: drop
+    required: true
+```
+
+## Options considered
 
 | Option | Pros | Cons |
 |---|---|---|
-| A. YAML file, hand-written or produced by an LLM | readable, easy to edit, comments, easy to validate with a schema | one more format to maintain |
-| B. JSON with a JSON Schema | strict, same as the sidecar | harder to write by hand, no comments |
-| C. Markdown with front matter (story as prose, entities in YAML on top) | story and data in one file; good for an LLM to write | two parts to keep in sync |
-| D. Free text, turned into A or B by an LLM before post-processing | no format for the author | not reproducible unless the converted file is saved |
+| **A. YAML + JSON Schema (chosen)** | readable, comments, easy to validate | one more format |
+| B. JSON + JSON Schema | strict, same as the sidecar | hard to write by hand, no comments |
+| C. Markdown with front matter | story and data in one file | two parts to keep in sync |
+| D. Free text, turned into A by an LLM | no format for the author | not reproducible unless the result is saved |
 
-**Decision:** A (YAML), validated by a JSON Schema. D can be added on top later: an LLM writes the YAML, and the YAML is saved and versioned.
-
-## Minimal example
-
-```yaml
-title: The Goblin Cave
-audience: kids          # enables kid-friendly checks
-items:
-  - id: red_key
-    tool: colored_lock
-    color: red
-  - id: goblin_king
-    tool: boss
-    mob: zombie
-    name: Grimtooth
-    in_room: boss
-    behind: red_key
-    required: true
-  - id: crown
-    tool: special_item
-    item: golden_helmet
-    name: Crown of the Goblin King
-    near: goblin_king
-    required: true
-  - id: diary
-    tool: book
-    title: Miner's diary
-    close: true
-    pages:
-      - "Day 1. We found a red door deep in the cave..."
-      - "Day 3. The key is somewhere in the old storeroom."
-  - id: warning
-    tool: sign
-    near: red_key
-    lines: ["Find the", "RED key"]
-monsters:
-  amount: few           # few | some | many
-  mobs: [spider, zombie]
-```
-
-## To decide
-
-1. The JSON Schema itself (fields per tool come from each tool's `TOOL` dict).
-2. Who writes it: Anthony, an LLM, or a separate "adventure writer" step.
-3. Multi-level adventures: one description per dungeon, or one per adventure with levels inside.
-4. Language of texts and whether a description can hold several languages.
+D can still be added on top: an LLM writes the YAML, and the YAML is saved and versioned.

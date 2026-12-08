@@ -10,4 +10,5 @@ Project-level task list. Generator steps are tracked in the [DCSS generator road
 | 2 | Define cell → block mapping (walls, floor, ceiling, doors, stairs) | done (default palette, configurable) | [exporter](architecture/exporter.md#geometry) |
 | 3 | First adventure content: traps (`^`) and puzzles in the sidecar JSON, built by the exporter | todo | [traps](design/traps/index.md), [puzzles](design/puzzles/index.md) |
 | 4 | Decide the adventure description format | done: YAML + JSON Schema | [adventure description](post-processing/adventure-description.md) |
-| 5 | Implement post-processing: map analysis, placement, checks, sidecar output | todo | [post-processing](post-processing/index.md), [ADR 0004](architecture/decisions/0004-content-post-processing.md) |
+| 5 | Adventure description: JSON Schema, loader with cross-checks, sample, tests | done (`postprocess.load_description`) | [adventure description](post-processing/adventure-description.md) |
+| 6 | Implement post-processing: map analysis, placement, checks, sidecar output | todo | [post-processing](post-processing/index.md), [ADR 0004](architecture/decisions/0004-content-post-processing.md) |

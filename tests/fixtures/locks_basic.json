@@ -1,0 +1,12 @@
+{
+ "generator": "basic",
+ "seed": 1,
+ "width": 13,
+ "height": 6,
+ "entrance": [2, 2],
+ "exit": [10, 3],
+ "markers": [
+  {"kind": "lock", "x": 6, "y": 3, "color": "red"},
+  {"kind": "key", "x": 1, "y": 1, "color": "red"}
+ ]
+}

@@ -20,9 +20,9 @@ How the step turns "what" (description) into "where" (cells). Proposal.
 
 Locks follow the "keys before locks" algorithm in [Puzzles: generation](../design/puzzles/generation.md#placement-algorithm-lock-and-key).
 
-## Constraint vocabulary (proposal)
+## Constraint vocabulary
 
-Small, shared by all tools, so the description can use it:
+Small, shared by all tools, so the description can use it. Used by the [adventure description](adventure-description.md#content-entries) schema:
 
 | Constraint | Meaning |
 |---|---|
@@ -30,8 +30,8 @@ Small, shared by all tools, so the description can use it:
 | `behind: <lock id>` | only reachable after that lock |
 | `before: <lock id>` | reachable without that lock |
 | `in_room: <tag>` | inside a prefab with that tag (`boss`, `treasure`, `altar`...) |
-| `on_path` / `off_path` | on or off the critical path |
-| `far` / `close` | relative distance from `<` |
+| `path: main` / `path: side` | on or off the critical path |
+| `distance: close` / `distance: far` | relative distance from `<` |
 
 ## Requests the map cannot satisfy
 

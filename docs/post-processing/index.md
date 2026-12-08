@@ -10,7 +10,7 @@ The step after map generation and before export. It takes a generated map plus a
                               adventure description (written elsewhere)
 ```
 
-Docs only. No code yet. Decision: [ADR 0004](../architecture/decisions/0004-content-post-processing.md).
+Code: package `postprocess/`. Done so far: the [adventure description](adventure-description.md) schema and loader. Placement, checks and output are still docs only. Decision: [ADR 0004](../architecture/decisions/0004-content-post-processing.md).
 
 Not to be confused with geometry clean-up (zonify, connectivity, stairs) in [DCSS generator / 07 - Post-processing](../dcss-generator/generators/07-post-processing.md). That runs inside the generator. This step runs on a finished, valid map.
 
