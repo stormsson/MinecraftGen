@@ -35,7 +35,7 @@ Markers: `book` (`id: start_book`, `in: lectern`) and `chest` (`id: start_kit`, 
 
 A vanilla map draws the highest block, so for an underground dungeon it shows the grass on top. Instead, post-processing draws the floor plan from the grid and writes it as a **locked map file**:
 
-- `python -m postprocess` writes `<world>/data/map_<id>.dat` (world from `config.json`, like `mcexport`; `--world` and `--config` override) and a copy next to the output map (`<name>.map.dat`).
+- `python -m postprocess` writes `<world>/data/map_<id>.dat` (world from `config.json`, like `mcexport`; `--world` and `--config` override; `--no-world` skips it) and a copy next to the output map (`<name>.map.dat`).
 - The kit chest gets `filled_map` with `map_id` = that id, named "Dungeon map".
 - Walls gray, floor white, doors brown, locked doors in their key color, `<` green, `>` gold, water blue, lava orange. North is up.
 - **Export placement `fixed`** (`export.origin` in `config.json`): the map sits on the real blocks, like a vanilla map, with `trackingPosition`, so **the player arrow shows where you are**. 1 block per pixel when the dungeon fits in 128 blocks, else zoomed out (scale 1, 2...).

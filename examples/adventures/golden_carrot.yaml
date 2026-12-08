@@ -6,6 +6,13 @@ title: The Golden Carrot
 language: en
 audience: kids
 
+# The map to build it on, for the one-command build (python -m mcgen.build); postprocess ignores it.
+# Same settings as python -m mcgen: --gen basic --seed 124 --prefabs 4
+map:
+  gen: basic
+  seed: 124
+  prefabs: 4   # random prefab rooms (treasure, boss...)
+
 story:
   intro:
     - "Grumble the Zombie King stole the Golden Carrot!"
