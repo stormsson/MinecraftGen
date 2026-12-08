@@ -1,0 +1,10 @@
+name: start
+description: First room. Friendly and well lit.
+priority: 100
+match:
+  - start: true
+items:
+  - {item: torch, near_glyph: "<", count: 2}
+  - {item: banner, color: blue, where: wall, count: 1}
+  - {item: flower_pot, count: 1}
+  - {item: carpet, color: blue, where: center, size: [2, 2]}

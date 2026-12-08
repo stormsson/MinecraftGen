@@ -1,0 +1,9 @@
+name: outdoor
+description: Courtyards and streets under the open sky.
+priority: 50
+match:
+  - outdoor: true
+items:
+  - {item: lantern, slot: floor_wall, count: {per: 20}, spacing: 4}
+  - {item: barrel, count: {per: 30}}
+  - {item: flower_pot, count: {per: 30}}

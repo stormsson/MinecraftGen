@@ -1,0 +1,8 @@
+name: exit
+description: Room of the exit. Lanterns and yellow banners.
+priority: 90
+match:
+  - exit: true
+items:
+  - {item: lantern, slot: floor_wall, near_glyph: ">", count: 2}
+  - {item: banner, color: yellow, near_glyph: ">", count: [1, 2]}

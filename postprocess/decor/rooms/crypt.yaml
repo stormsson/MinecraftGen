@@ -1,0 +1,12 @@
+name: crypt
+description: Generic room far from the entrance. Soul fire and bones.
+priority: 0
+weight: 1
+match:
+  - distance: far
+items:
+  - {item: soul_torch, count: {per: 8, of: wall_cells}, max: 12, spacing: 3}
+  - {item: skull, count: [1, 2]}
+  - {item: bone_block, count: [1, 2]}
+  - {item: cobweb, slot: ceiling, where: corner, count: [1, 2]}
+  - {item: candle, color: black, count: [0, 2]}

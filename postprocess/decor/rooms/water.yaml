@@ -1,0 +1,6 @@
+name: water
+description: Lily pads on water.
+scope: water
+priority: 0
+items:
+  - {item: lily_pad, count: {per: 10}}

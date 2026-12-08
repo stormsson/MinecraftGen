@@ -1,0 +1,10 @@
+name: cave
+description: Natural caves. Glowing lichen, moss, dripstone.
+priority: 10
+match:
+  - themes: [cave, nature]
+items:
+  - {item: glow_lichen, count: {per: 8, of: wall_cells}, max: 20}
+  - {item: moss_carpet, count: {per: 10}, max: 20}
+  - {item: dripstone, count: {per: 20}, max: 10}
+  - {item: skull, count: [0, 1]}

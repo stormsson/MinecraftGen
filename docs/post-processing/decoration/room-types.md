@@ -2,7 +2,7 @@
 
 [↑ Decoration](index.md)
 
-The default [rulesets](rulesets.md) shipped in `postprocess/decor/rooms/`. Each row is one file. Counts use the [item rule](rulesets.md#item-rules) syntax: `n` fixed, `a-b` range, `1/N` = one per N cells (`1/N wall` = per N wall cells). "near `<`" is the item rule field `near_glyph`.
+The default [rulesets](rulesets.md) shipped in `postprocess/decor/rooms/`. Each row is one file; the files have the exact numbers and the `max` caps. Counts use the [item rule](rulesets.md#item-rules) syntax: `n` fixed, `a-b` range, `1/N` = one per N cells (`1/N wall` = per N wall cells). "near `<`" is the item rule field `near_glyph`.
 
 ## Special rooms
 
@@ -57,8 +57,8 @@ items:
   - item: cauldron
     count: [0, 1]
   - item: lantern
-    where: ceiling
+    slot: ceiling
     count: 1
 ```
 
-If the catalog has no item you need (here `smoker`, `cauldron`), add it to [items](items.md) first: one entry, no code.
+`smoker` and `cauldron` are in the catalog already. If an item you need is missing, add it to [items](items.md) first: one entry, no code. Drop the file in `postprocess/decor/rooms/` (or a `decor_rooms` folder) and it is used on the next run.

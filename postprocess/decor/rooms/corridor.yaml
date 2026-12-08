@@ -1,0 +1,7 @@
+name: corridor
+description: Corridors. Torches, a web at the end of a dead end.
+scope: corridor
+priority: 0
+items:
+  - {item: torch, count: {per: 6}, max: 20, spacing: 5}
+  - {item: cobweb, slot: ceiling, where: dead_end, count: [0, 1]}

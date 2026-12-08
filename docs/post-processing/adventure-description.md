@@ -30,6 +30,7 @@ Rules:
 | `monsters` | `{amount, mobs}` | no | | filler mobs for free `M` anchors and side rooms. `amount`: `none`, `few`, `some`, `many` |
 | `loot` | `{amount, items: [stack]}` | no | | filler for free `C` anchors. A stack is `{item, count, potion}`. `potion` (optional) sets the potion type of a `potion`, `splash_potion`, `lingering_potion` or `tipped_arrow`, e.g. `healing`. Potions don't stack: a kit stack of 5 potions takes 5 slots |
 | `rooms` | list: `forge` | no | `[]` | special rooms, one of each ([special rooms](special-rooms.md)). `forge`: a furnace with coal, a crafting table and a materials box |
+| `decoration` | `{amount, rooms}` | no | `{amount: some}` | decorative blocks by room type, see [decoration](decoration/index.md). `amount: none` turns it off; `rooms` limits the generic room moods (`plain`, `storage`, `library`, `abandoned`, `crypt`) |
 | `content` | list of entries | no | `[]` | the named things, see below |
 
 ## Content entries

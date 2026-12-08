@@ -16,7 +16,11 @@ from mccommon.grid import anchor_cell
 from mcexport.config import datapack_dir, load_config
 from mcexport.mapread import read_map
 
+from mcexport.__main__ import map_info
+from rules.materials import theme_name
+
 from . import dungeon_map
+from .decoration import place_decoration
 from .description import DescriptionError, load_description
 from .mapinfo import analyse
 from .monsters import PlacementError, place_monsters
@@ -60,8 +64,13 @@ def run(map_path: Path, desc_path: Path, seed: int, options: dict | None = None,
     victory = exit_marker(info, desc)
     if victory is not None:
         markers.append(victory)
+    # last, with its own seeded generators: never shifts what the tools above placed
+    theme = theme_name(map_info(m)["generator"], (export or {}).get("theme"))
+    markers, decor = place_decoration(info, desc, markers, seed, theme, (options or {}).get("decor_rooms", ()))
     out = {**meta, "markers": markers,
            "postprocess": {"seed": seed, "description": desc_path.as_posix(), "title": desc["title"]}}
+    if decor:
+        out["postprocess"]["decor_rules"] = decor
     if mid is not None:
         out["postprocess"]["map_id"] = mid
     out.setdefault("entrance", list(info.start))
@@ -132,7 +141,8 @@ def main(argv: list[str] | None = None) -> int:
     start = [m["kind"] for m in sidecar["markers"] if m.get("source", "").startswith("start.")]
     forge = any(m.get("source") == "rooms.forge" for m in sidecar["markers"])
     print(f"{out_path}: start room {', '.join(start) or 'empty'}; "
-          f"{len(mobs)} monster spots, {sum(m['count'] for m in mobs)} mobs"
+          f"{len(mobs)} monster spots, {sum(m['count'] for m in mobs)} mobs, "
+          f"{sum(m.get('kind') == 'decor' for m in sidecar['markers'])} decorations"
           + ("; forge room" if forge else ""))
     print(f"next: python -m mcexport {out_path.as_posix()}")
     return 0

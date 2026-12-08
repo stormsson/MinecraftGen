@@ -17,7 +17,7 @@ banner:
 
 | Field | Meaning |
 |---|---|
-| `block` | block state. Placeholders: `{away}` = facing away from the wall, `{side}` = the wall side, `{color}`, `{n}` (candle count 1-4, from the room generator) |
+| `block` | block state, a list (one picked per item), or a map by theme with a `default` (`{default: ..., fortress: ...}`). Placeholders: `{away}` = facing away from the wall, `{side}` = the wall side, `{color}`, `{hanging}` (`true` in the ceiling slot), `{n}` (candle count 1-4), `{rot}` (rotation 0-15). Random picks use the room generator |
 | `slot` | where in the cell, see below. A list (`slot: [floor_wall, ceiling]`) lets the item use either slot |
 | `blocks` | `true` = blocks movement ([safety rules](index.md#safety-rules-fixed-in-code) P1-P4 apply) |
 | `slows` | `true` = slows the player (P6 applies) |
@@ -70,18 +70,19 @@ Only blocks: no entities (paintings, item frames, armor stands). Blocks go into 
 
 ## Marker
 
-What post-processing writes for each placed item, and the `decor` rule reads:
+What post-processing writes for each placed item, and the [decor rule](../../rules/decor.md) reads. The marker carries the final block state, so the rule reads no file and picks nothing but the block inside the cell:
 
 ```json
-{"kind": "decor", "x": 12, "y": 7, "item": "barrel", "wall": "n", "room": "storage"}
-{"kind": "decor", "x": 14, "y": 9, "item": "banner", "wall": "w", "color": "red", "room": "boss"}
-{"kind": "decor", "x": 20, "y": 3, "item": "cobweb", "slot": "ceiling", "room": "abandoned"}
+{"kind": "decor", "x": 12, "y": 7, "item": "barrel", "block": "minecraft:barrel[facing=up]", "slot": "floor_wall", "wall": "n", "room": "storage"}
+{"kind": "decor", "x": 14, "y": 9, "item": "banner", "block": "minecraft:black_wall_banner[facing=east]", "slot": "wall_high", "wall": "w", "room": "boss"}
+{"kind": "decor", "x": 9, "y": 4, "item": "bookshelf", "block": "minecraft:bookshelf", "slot": "floor_wall", "wall": "s", "height": 2, "room": "library"}
 ```
 
 | Field | Meaning |
 |---|---|
 | `item` | catalog name |
-| `slot` | the slot used, only when the item has more than one slot |
-| `wall` | side touching a wall (`n`, `e`, `s`, `w`), for wall slots |
-| `color`, `n` | resolved values: the rule does not pick them |
+| `block` | final block state (placeholders resolved) |
+| `slot` | the slot used |
+| `wall` | side touching a wall (`n`, `e`, `s`, `w`), when the cell has one: wall items go against it |
+| `height` | only when more than 1 |
 | `room` | ruleset name, for debugging and tests |

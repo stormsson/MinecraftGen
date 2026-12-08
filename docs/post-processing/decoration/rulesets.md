@@ -60,13 +60,13 @@ A small fixed vocabulary, computed from `MapInfo` and the sidecar. A new conditi
 |---|---|
 | `start: true` | contains `<` |
 | `exit: true` | contains `>` |
-| `markers: [B, C]` | has at least one of these markers (anchor glyph or marker `kind`) |
+| `markers: [B, C]` | has at least one of these markers (glyph in the grid) |
 | `min_markers: {C: 2}` | has at least that many of each |
 | `tags: [boss]` | overlaps a prefab with one of these tags |
 | `themes: [cave, nature]` | the dungeon theme is one of these: `rules.materials.theme_name(generator, export.theme)` ([materials](../../rules/materials.md)) |
 | `outdoor: true` | most cells are `,` |
 | `dead_end: true` | has exactly one door |
-| `min_cells: 20` / `max_cells: 30` | room cell count in range |
+| `min_cells: 20` / `max_cells: 30` | cell count of the zone in range |
 | `on_path: true` / `false` | the critical path crosses / does not cross the room |
 | `distance: close` / `far` | the room's nearest cell is in the nearest / farthest third from `<` |
 
@@ -93,11 +93,12 @@ So "moods" are just rulesets with the same priority and a weight: `plain`, `stor
 | `near_glyph` | `<` `>` `A` `F` `B` `C` | none | only cells within 3 walk cells of that glyph, nearest first. Not the placement constraint `near: <id>` |
 | `color` | dye color or list | item default | banners, carpets, candles, beds; a list is picked per item |
 | `size` | `[w, h]` | `[1, 1]` | carpets only: a rug of w×h cells on center cells |
+| `spacing` | integer | `0` | at least this many cells (Chebyshev) between two items of this rule, e.g. torches |
 | `chance` | 0.0-1.0 | `1.0` | the whole rule is skipped unless a draw is below this |
 
-`where` values: `wall`, `corner`, `center`, `ceiling`, `water`, `any`. They must fit the item's slot (a torch cannot go to `center`); the schema check reports a mismatch.
+`where` values: `wall` (touches a wall), `corner` (2+ walls), `center` (no wall, all 8 neighbours free floor), `dead_end` (one open side), `water`, `any`. They must fit the item's slot (a torch cannot go to `center`); loading reports a mismatch with the file name.
 
-Placement of one item rule: list the allowed free cells (sorted by `(y, x)`, or by distance for `near_glyph`), filter by the [safety rules](index.md#safety-rules-fixed-in-code), take `count` of them with `rng.sample`. If fewer cells are free, place what fits. Decoration never fails the run and never warns; `--verbose` (a new `postprocess` CLI flag, added with the decoration code) prints what was skipped.
+Placement of one item rule: list the allowed free cells (sorted by `(y, x)`, or by distance for `near_glyph`), filter by the [safety rules](index.md#safety-rules-fixed-in-code), shuffle them with the room generator (`near_glyph`: nearest first, no shuffle), then take cells in that order until `count` items are placed, skipping cells that `spacing` or an earlier blocking item rules out. If fewer cells are free, place what fits. Decoration never fails the run and never warns.
 
 ## Scopes
 
@@ -107,7 +108,7 @@ Placement of one item rule: list the allowed free cells (sorted by `(y, x)`, or 
 | `corridor` | corridor cells of every zone | highest priority match, per zone |
 | `water` | water cells of every zone | highest priority match, per zone |
 
-Corridor and water rulesets use the same `match` conditions on the zone they are in (`themes` is the useful one).
+Corridor and water scopes take wall, ceiling and water items only: floor items (`floor_wall`, `floor`) are for rooms. Corridor and water rulesets use the same `match` conditions on the zone they are in (`themes` is the useful one).
 
 ## Overrides
 

@@ -1,0 +1,7 @@
+name: plain
+description: Generic room. Torches and a bit of rubble.
+priority: 0
+weight: 3
+items:
+  - {item: torch, count: {per: 6, of: wall_cells}, max: 16, spacing: 3}
+  - {item: rubble, count: {per: 20}, max: 6}

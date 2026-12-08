@@ -60,6 +60,15 @@
       "items": {"enum": ["forge"]},
       "uniqueItems": true
     },
+    "decoration": {
+      "description": "Decorative blocks by room type. See docs/post-processing/decoration/index.md.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "amount": {"$ref": "#/$defs/amount_or_none"},
+        "rooms": {"type": "array", "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}, "minItems": 1, "uniqueItems": true}
+      }
+    },
     "content": {
       "type": "array",
       "items": {"$ref": "#/$defs/entry"}

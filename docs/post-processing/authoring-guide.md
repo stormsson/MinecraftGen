@@ -50,12 +50,16 @@ loot:                        # filler items for empty chests
 
 rooms: [forge]               # optional special rooms: forge (furnace with coal, crafting table, materials box)
 
+decoration:                  # optional: torches, banners, cobwebs... chosen by room type
+  amount: some               # none | few | some | many (default some)
+  rooms: [library, crypt]    # optional: only these generic room moods (plain, storage, library, abandoned, crypt)
+
 content:                     # the named things of the story, in a list
   - id: ...
     tool: ...
 ```
 
-Only these top-level keys exist: `schema_version`, `title`, `language`, `audience`, `story`, `start`, `monsters`, `loot`, `rooms`, `content`. Unknown keys are errors.
+Only these top-level keys exist: `schema_version`, `title`, `language`, `audience`, `story`, `start`, `monsters`, `loot`, `rooms`, `decoration`, `content`. Unknown keys are errors.
 
 ## 3. Content entries (tools)
 

@@ -1,0 +1,12 @@
+name: library
+description: Generic room with books.
+priority: 0
+weight: 2
+match:
+  - themes: [dungeon, fortress]
+items:
+  - {item: bookshelf, count: {per: 5, of: wall_cells}, max: 12}
+  - {item: chiseled_bookshelf, count: 1}
+  - {item: candle, count: [1, 2]}
+  - {item: carpet, color: red, where: center, size: [2, 2]}
+  - {item: lantern, slot: ceiling, count: 1}

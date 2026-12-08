@@ -1,0 +1,11 @@
+name: storage_small
+description: Small dead-end room used as a store.
+priority: 40
+match:
+  - dead_end: true
+    max_cells: 30
+items:
+  - {item: barrel, count: {per: 6}}
+  - {item: hay_bale, count: [0, 2]}
+  - {item: crafting_table, count: 1}
+  - {item: cobweb, slot: ceiling, where: corner, count: [1, 2]}

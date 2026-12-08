@@ -1,0 +1,11 @@
+name: treasure
+description: Treasure room. Warm light, pots, a yellow rug.
+priority: 70
+match:
+  - tags: [treasure]
+  - min_markers: {C: 2}
+items:
+  - {item: candle, color: yellow, count: {per: 8}}
+  - {item: decorated_pot, count: [1, 3]}
+  - {item: carpet, color: yellow, where: center, size: [2, 2]}
+  - {item: lantern, slot: ceiling, count: 1}

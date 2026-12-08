@@ -1,0 +1,14 @@
+name: boss
+description: Boss arena. Dark, chains, bones.
+priority: 80
+match:
+  - markers: [B]
+  - tags: [boss]
+items:
+  - {item: soul_lantern, count: {per: 12}, max: 3}
+  - {item: chain, count: {per: 16}}
+  - {item: cobweb, slot: ceiling, where: corner, count: 4}
+  - {item: banner, color: black, count: [1, 2]}
+  - {item: skull, count: [1, 3]}
+  - {item: wither_skull, count: [0, 1]}
+  - {item: bone_block, where: corner, count: [0, 2]}

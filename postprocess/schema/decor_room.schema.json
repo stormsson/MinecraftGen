@@ -1,0 +1,66 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "decor_room.schema.json",
+ "title": "Decoration ruleset (one room type)",
+ "description": "postprocess/decor/rooms/<name>.yaml. See docs/post-processing/decoration/rulesets.md.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["name"],
+ "properties": {
+  "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+  "description": {"type": "string"},
+  "enabled": {"type": "boolean"},
+  "scope": {"enum": ["room", "corridor", "water"]},
+  "priority": {"type": "integer"},
+  "weight": {"type": "integer", "minimum": 1},
+  "match": {"type": "array", "items": {"$ref": "#/$defs/condition"}},
+  "items": {"type": "array", "items": {"$ref": "#/$defs/item_rule"}}
+ },
+ "$defs": {
+  "marker": {"enum": ["C", "M", "B", "A", "F"]},
+  "condition": {
+   "type": "object",
+   "additionalProperties": false,
+   "minProperties": 1,
+   "properties": {
+    "start": {"type": "boolean"},
+    "exit": {"type": "boolean"},
+    "markers": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/marker"}},
+    "min_markers": {"type": "object", "propertyNames": {"$ref": "#/$defs/marker"},
+                    "additionalProperties": {"type": "integer", "minimum": 1}},
+    "tags": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "themes": {"type": "array", "minItems": 1, "items": {"enum": ["dungeon", "cave", "fortress", "nature"]}},
+    "outdoor": {"type": "boolean"},
+    "dead_end": {"type": "boolean"},
+    "min_cells": {"type": "integer", "minimum": 0},
+    "max_cells": {"type": "integer", "minimum": 0},
+    "on_path": {"type": "boolean"},
+    "distance": {"enum": ["close", "far"]}
+   }
+  },
+  "count": {"oneOf": [
+   {"type": "integer", "minimum": 0},
+   {"type": "array", "items": {"type": "integer", "minimum": 0}, "minItems": 2, "maxItems": 2},
+   {"type": "object", "additionalProperties": false, "required": ["per"],
+    "properties": {"per": {"type": "integer", "minimum": 1},
+                   "of": {"enum": ["cells", "wall_cells", "water_cells"]}}}
+  ]},
+  "item_rule": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["item"],
+   "properties": {
+    "item": {"type": "string"},
+    "slot": {"enum": ["floor_wall", "floor", "wall_mid", "wall_high", "ceiling", "water"]},
+    "count": {"$ref": "#/$defs/count"},
+    "max": {"type": "integer", "minimum": 0},
+    "where": {"enum": ["wall", "corner", "center", "dead_end", "water", "any"]},
+    "near_glyph": {"enum": ["<", ">", "A", "F", "B", "C"]},
+    "color": {"oneOf": [{"type": "string"}, {"type": "array", "minItems": 1, "items": {"type": "string"}}]},
+    "size": {"type": "array", "items": {"type": "integer", "minimum": 1, "maximum": 4}, "minItems": 2, "maxItems": 2},
+    "spacing": {"type": "integer", "minimum": 0},
+    "chance": {"type": "number", "minimum": 0, "maximum": 1}
+   }
+  }
+ }
+}

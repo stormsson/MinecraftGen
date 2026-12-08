@@ -1,0 +1,9 @@
+name: storage
+description: Generic room used as a store.
+priority: 0
+weight: 2
+items:
+  - {item: barrel, count: {per: 6}, max: 6}
+  - {item: hay_bale, count: [0, 2]}
+  - {item: crafting_table, count: [0, 1]}
+  - {item: torch, count: {per: 8, of: wall_cells}, max: 12, spacing: 3}

@@ -15,7 +15,7 @@ The tools post-processing can place. Each one follows the [tool contract](../rul
 | `chest` | a chest with given items | `chest` | `items` (list of `{item, count}`), `wall` | start room | [objects](../rules/objects.md) | rule done; placed for the [first room](start-room.md) kit |
 | `sign` | a sign with short text | `sign` | `lines` (max 4), `wall` side | floor cell next to a wall; near doors and entrances | to write | todo |
 | `trap` | one-cell trap | `trap` | `type`, `ammo`, `effect`, `target` | see [traps: placement rules](../design/traps/encoding-and-build.md#placement-rules) | [traps](../rules/traps.md) | rule done |
-| `decor` | a decorative block (torch, banner, cobweb, barrel...) | `decor` | `item`, `wall`, `slot`, `color`, `room` | wall cells off the critical path, by room type; see [decoration](decoration/index.md) | to write | todo (design done) |
+| `decor` | a decorative block (torch, banner, cobweb, barrel...) | `decor` | `item`, `block`, `slot`, `wall`, `height`, `room` | by room type, from YAML rulesets; see [decoration](decoration/index.md) | [decor](../rules/decor.md) | done |
 | `puzzle` | lever puzzle, puzzle room | `puzzle`, `gate` | `kind`, `solution`, `opens` | see [puzzles: generation](../design/puzzles/generation.md) | to write | todo (design done) |
 
 ## Notes per tool

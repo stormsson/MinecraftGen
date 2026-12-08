@@ -1,0 +1,8 @@
+name: corridor_cave
+description: Cave passages. Glowing lichen instead of torches.
+scope: corridor
+priority: 10
+match:
+  - themes: [cave, nature]
+items:
+  - {item: glow_lichen, count: {per: 8}, max: 20}

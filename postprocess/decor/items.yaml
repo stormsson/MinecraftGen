@@ -1,0 +1,100 @@
+# Decoration item catalog. See docs/post-processing/decoration/items.md.
+# block: a block state, a list (one is picked per item), or a map by dungeon theme (with `default`).
+# Placeholders: {away} facing away from the wall, {side} the wall side (north...), {color},
+# {n} candle count 1-4, {rot} rotation 0-15. All picks use the room's seeded generator.
+torch:
+  block: "minecraft:wall_torch[facing={away}]"
+  slot: wall_mid
+soul_torch:
+  block: "minecraft:soul_wall_torch[facing={away}]"
+  slot: wall_mid
+lantern:
+  block: "minecraft:lantern[hanging={hanging}]"
+  slot: [floor_wall, ceiling]
+soul_lantern:
+  block: "minecraft:soul_lantern[hanging={hanging}]"
+  slot: [ceiling, floor_wall]
+chain:
+  block: "minecraft:iron_chain[axis=y]"
+  slot: ceiling
+banner:
+  block: "minecraft:{color}_wall_banner[facing={away}]"
+  slot: wall_high
+  color: red
+candle:
+  block: "minecraft:{color}_candle[candles={n},lit=true]"
+  slot: floor_wall
+  color: white
+flower_pot:
+  block: ["minecraft:potted_poppy", "minecraft:potted_dandelion", "minecraft:potted_fern"]
+  slot: floor_wall
+carpet:
+  block: "minecraft:{color}_carpet"
+  slot: floor
+  color: red
+moss_carpet:
+  block: "minecraft:moss_carpet"
+  slot: floor
+rubble:
+  block:
+    default: "minecraft:cobblestone_slab"
+    dungeon: ["minecraft:andesite_slab", "minecraft:cobblestone_slab"]
+    fortress: "minecraft:cobbled_deepslate_slab"
+    cave: ["minecraft:cobblestone_slab", "minecraft:andesite_slab"]
+  slot: floor_wall
+skull:
+  block: "minecraft:skeleton_skull[rotation={rot}]"
+  slot: floor_wall
+wither_skull:
+  block: "minecraft:wither_skeleton_skull[rotation={rot}]"
+  slot: floor_wall
+bone_block:
+  block: "minecraft:bone_block"
+  slot: floor_wall
+  blocks: true
+cobweb:
+  block: "minecraft:cobweb"
+  slot: [ceiling, floor]
+  slows: true
+glow_lichen:
+  block: "minecraft:glow_lichen[{side}=true]"
+  slot: wall_mid
+dripstone:
+  block: "minecraft:pointed_dripstone[vertical_direction=down,thickness=tip]"
+  slot: ceiling
+lily_pad:
+  block: "minecraft:lily_pad"
+  slot: water
+barrel:
+  block: "minecraft:barrel[facing=up]"
+  slot: floor_wall
+  blocks: true
+bookshelf:
+  block: "minecraft:bookshelf"
+  slot: floor_wall
+  blocks: true
+  height: 2
+chiseled_bookshelf:
+  block: "minecraft:chiseled_bookshelf[facing={away}]"
+  slot: floor_wall
+  blocks: true
+decorated_pot:
+  block: "minecraft:decorated_pot"
+  slot: floor_wall
+  blocks: true
+hay_bale:
+  block: "minecraft:hay_block"
+  slot: floor_wall
+  blocks: true
+crafting_table:
+  block: "minecraft:crafting_table"
+  slot: floor_wall
+  blocks: true
+smoker:
+  block: "minecraft:smoker[facing={away}]"
+  slot: floor_wall
+  blocks: true
+cauldron:
+  block: "minecraft:cauldron"
+  slot: floor_wall
+  blocks: true

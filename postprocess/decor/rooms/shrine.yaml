@@ -1,0 +1,11 @@
+name: shrine
+description: Altar or fountain room. Candles and flowers.
+priority: 60
+match:
+  - markers: [A, F]
+  - tags: [altar, fountain]
+items:
+  - {item: candle, color: white, near_glyph: A, count: [2, 4]}
+  - {item: candle, color: white, near_glyph: F, count: [2, 4]}
+  - {item: flower_pot, count: [1, 2]}
+  - {item: soul_torch, count: 2, spacing: 3}

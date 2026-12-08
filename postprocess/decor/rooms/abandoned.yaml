@@ -1,0 +1,10 @@
+name: abandoned
+description: Generic room nobody uses any more. Dark, webs, rubble.
+priority: 0
+weight: 2
+items:
+  - {item: cobweb, slot: ceiling, where: corner, count: [2, 4]}
+  - {item: cobweb, slot: floor, where: corner, count: [0, 2]}
+  - {item: rubble, count: {per: 12}, max: 10}
+  - {item: skull, count: [0, 1]}
+  - {item: bone_block, count: [0, 1]}
