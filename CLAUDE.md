@@ -30,6 +30,9 @@ Guidance for Claude sessions working in this repository. All docs are written in
   uses its own generator, `random.Random(f"{seed}:{tool}")`, so adding one tool never moves what
   another placed.
 - Rules never touch files or the map grid; post-processing never touches Minecraft.
+- Placement tools are registered in `postprocess/registry.py` (`TOOLS`, ordered `PLACERS`); a new
+  tool needs a registry entry, a row in `docs/post-processing/tools.md` with the same status, and
+  its marker kind in the sidecar schema. Placement is checked by `postprocess/checks.py`.
 - Keep docs in `docs/` in step with the code (status lines, `docs/tasks.md`).
 - Tests never write to a real Minecraft world: export only with `--out` to a temp folder.
 - Commit in small logical commits.

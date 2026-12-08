@@ -16,15 +16,11 @@ from mccommon.grid import anchor_cell
 from mccommon.mapread import map_info, read_map
 from mccommon.themes import theme_name
 
-from . import dungeon_map
+from . import dungeon_map, registry
 from .checks import check_level
-from .decoration import place_decoration
 from .description import DescriptionError, load_description
 from .mapinfo import analyse
-from .monsters import PlacementError, place_monsters
-from .rng import tool_rng
-from .special_rooms import exit_marker, place_forge
-from .start_room import place_start_room
+from .monsters import PlacementError
 
 
 def wants_map(desc: dict) -> bool:
@@ -33,7 +29,6 @@ def wants_map(desc: dict) -> bool:
 
 
 MAX_ATTEMPTS = 8    # placement retries (derived seeds) before giving up
-PLACED_TOOLS = ("monster",)   # description tools that post-processing places today
 
 
 class CheckError(ValueError):
@@ -45,26 +40,10 @@ class CheckError(ValueError):
 
 
 def required_ids(desc: dict) -> list[str]:
-    """Ids of required description entries that post-processing places: the checks need them
+    """Ids of required description entries that a registered placer places: the checks need them
     reached (written to the sidecar as postprocess.required, so mcexport checks them too)."""
-    return [e["id"] for e in desc.get("content", []) if e.get("required") and e["tool"] in PLACED_TOOLS]
-
-
-def place_all(info, desc: dict, markers: list[dict], seed, options: dict | None, theme: str,
-              map_id: int | None) -> tuple[list[dict], list[str], list]:
-    """Every placement tool in order, each with its own random stream. Returns (markers,
-    warnings, decor rules used)."""
-    markers, warnings = place_start_room(info, desc, markers, tool_rng(seed, "start_room"), map_id)
-    markers, more = place_monsters(info, desc, markers, tool_rng(seed, "monsters"), options)
-    warnings += more
-    markers, more = place_forge(info, desc, markers, seed)   # tool_rng(seed, "forge") inside
-    warnings += more
-    victory = exit_marker(info, desc)
-    if victory is not None:
-        markers.append(victory)
-    # last, with its own seeded generators: never shifts what the tools above placed
-    markers, decor = place_decoration(info, desc, markers, seed, theme, (options or {}).get("decor_rooms", ()))
-    return markers, warnings, decor
+    placed = registry.placed_tools()
+    return [e["id"] for e in desc.get("content", []) if e.get("required") and e["tool"] in placed]
 
 
 def run(map_path: Path, desc_path: Path, seed: int, options: dict | None = None,
@@ -96,7 +75,8 @@ def run(map_path: Path, desc_path: Path, seed: int, options: dict | None = None,
     problems: list[str] = []
     for attempt in range(MAX_ATTEMPTS):
         pseed = seed if attempt == 0 else f"{seed}.{attempt}"     # derived seed for a retry
-        markers, warnings, decor = place_all(info, desc, meta.get("markers", []), pseed, options, theme, mid)
+        ctx = registry.PlaceContext(info, desc, pseed, dict(options or {}), theme, mid)
+        markers, warnings = registry.place_all(ctx, meta.get("markers", []))
         problems = check_level(rows, markers, required, options)
         if not problems:
             break
@@ -108,8 +88,7 @@ def run(map_path: Path, desc_path: Path, seed: int, options: dict | None = None,
         out["postprocess"]["attempt"] = attempt
     if required:
         out["postprocess"]["required"] = required
-    if decor:
-        out["postprocess"]["decor_rules"] = decor
+    out["postprocess"].update(ctx.sidecar)
     if mid is not None:
         out["postprocess"]["map_id"] = mid
     out.setdefault("entrance", list(info.start))

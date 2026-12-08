@@ -5,9 +5,11 @@ See docs/post-processing/checks.md. Two groups:
 - the simulated walk (`walk`, `check_walk`): from '<', collect every key source in reach (key
   markers, and puzzle markers, which give the key of their color), open the locks of the colors
   held, repeat until nothing changes. Then '>' must be reached, and every required item, book and
-  sign. Built on rules.locks.check_access (lock and key problems) and rules.traps.check_traps;
-- cheap per-tool checks (`check_cells`): each marker on the right cell type, no two markers on a
-  cell unless allowed, nothing on '<' or '>', monsters and traps far enough from '<', sign texts.
+  sign. It generalises rules.locks.check_access, which still runs as the colored_lock checker;
+- per-tool checks: the checkers of the registered tools (postprocess/registry.py: check_access,
+  check_traps), and `check_cells`: each marker on the cell its tool's registry entry asks for, no
+  two markers on a cell unless the tool shares cells, nothing on '<' or '>', monsters far enough
+  from '<', sign texts.
 
 `check_level` runs them all and returns a list of problems (empty: the level is fine).
 post-processing runs it after placement and retries with another seed; mcexport runs it again
@@ -20,20 +22,14 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from mccommon.grid import DOOR, bfs, can_hold_item, find, glyph, walkable
-from rules.locks import check_access
-from rules.traps import MIN_DIST_FROM_ENTRANCE as TRAP_SAFE
-from rules.traps import check_traps
+
+from . import registry
 
 Cell = tuple[int, int]
 
 KEY_SOURCES = ("key", "puzzle")           # markers that give the key of their `color`
 MONSTER_SAFE = 10                         # default min walk distance '<' -> monster (postprocess.safe_radius)
 SIGN_LINES = 4                            # a Minecraft sign shows 4 lines
-FLOOR_KINDS = ("key", "chest", "book", "furnace", "crafting_table", "monster", "mob", "sign")
-# kinds that may share a cell with any other marker: decoration sits on walls or the ceiling
-# of a cell (decoration.py keeps floor slots free itself)
-SHARES_CELL = {"decor"}
-ON_ENDPOINTS = {"exit"}                   # the only kinds allowed on '<' or '>' ('exit' on '>')
 
 
 @dataclass
@@ -67,12 +63,12 @@ def walk(rows: list[str], markers: list[dict]) -> Walk:
 
 
 def check_walk(rows: list[str], markers: list[dict], required: list[str] = ()) -> list[str]:
-    """Reachability: locks and keys (check_access), '>' reached, every required id, book and
-    sign reached. `required`: ids of required description entries (sidecar postprocess.required)."""
-    problems = list(check_access(rows, markers))
+    """Reachability: '>' reached, every required id, book and sign reached. `required`: ids of
+    required description entries (sidecar postprocess.required)."""
+    problems: list[str] = []
     w = walk(rows, markers)
     exit_ = find(rows, ">")
-    if exit_ and exit_ not in w.seen and "exit '>' cannot be reached" not in problems:
+    if exit_ and exit_ not in w.seen:
         problems.append("exit '>' cannot be reached")
     for m in markers:
         if m.get("kind") in ("book", "sign") and _cell(m) not in w.seen and not _beside(_cell(m), w.seen):
@@ -94,9 +90,12 @@ def _beside(c: Cell, seen: set[Cell]) -> bool:
 
 
 def check_cells(rows: list[str], markers: list[dict], options: dict | None = None) -> list[str]:
-    """Per-tool checks that need no walk. `options`: the postprocess section of config.json
-    (safe_radius)."""
+    """Per-tool checks that need no walk. Cell rules from the registry: FLOOR and EXIT here;
+    DOOR (locks) and TRAP are left to the tool checkers. `options`: the postprocess section of
+    config.json (safe_radius)."""
     opt = options or {}
+    cells = registry.cell_rules()
+    shares = registry.kinds_sharing_cells()
     safe = int(opt.get("safe_radius", MONSTER_SAFE))
     problems: list[str] = []
     start, exit_ = find(rows, "<"), find(rows, ">")
@@ -113,21 +112,20 @@ def check_cells(rows: list[str], markers: list[dict], options: dict | None = Non
         g = glyph(rows, *c)
         at = f"{kind} {m['id'] + ' ' if m.get('id') else ''}at {c}"
         by_cell.setdefault(c, []).append(m)
-        if kind in FLOOR_KINDS and (not can_hold_item(g) or g == DOOR):
+        if cells.get(kind) == registry.FLOOR and (not can_hold_item(g) or g == DOOR):
             problems.append(f"{at} is not on a floor cell ({g!r})")
-        if kind == "exit" and g != ">":
+        if cells.get(kind) == registry.EXIT and g != ">":
             problems.append(f"{at} is not on '>'")
-        if c in (start, exit_) and kind not in ON_ENDPOINTS:
+        if c in (start, exit_) and not (c == exit_ and cells.get(kind) == registry.EXIT):
             problems.append(f"{at} stands on {'<' if c == start else '>'}")
         if kind == "monster" and c in dist and dist[c] < safe:
             problems.append(f"{at} is {dist[c]} cells from '<' (min {safe})")
         if kind == "sign" and len(m.get("lines") or []) > SIGN_LINES:
             problems.append(f"{at} has {len(m['lines'])} lines (max {SIGN_LINES})")
     for c, ms in sorted(by_cell.items()):
-        solid = [m for m in ms if m.get("kind") not in SHARES_CELL]
+        solid = [m for m in ms if m.get("kind") not in shares]
         if len(solid) > 1:
             problems.append(f"{len(solid)} markers on {c}: {', '.join(str(m.get('kind')) for m in solid)}")
-    problems += check_traps(rows, markers)
     return problems
 
 
@@ -136,10 +134,14 @@ def check_level(rows: list[str], markers: list[dict] | None, required: list[str]
     """Every check; problems in a stable order, without duplicates."""
     markers = list(markers or [])
     out: list[str] = []
-    for p in check_cells(rows, markers, options) + check_walk(rows, markers, required):
+    found = check_cells(rows, markers, options)
+    for checker in registry.checkers():
+        found += checker(rows, markers)
+    found += check_walk(rows, markers, required)
+    for p in found:
         if p not in out:
             out.append(p)
     return out
 
 
-__all__ = ["MONSTER_SAFE", "TRAP_SAFE", "Walk", "check_cells", "check_level", "check_walk", "walk"]
+__all__ = ["MONSTER_SAFE", "Walk", "check_cells", "check_level", "check_walk", "walk"]

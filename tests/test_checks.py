@@ -35,8 +35,8 @@ class WalkTest(unittest.TestCase):
         self.assertIn((10, 3), w.seen)
 
     def test_key_behind_its_own_lock(self):
-        problems = check_walk(ROWS, [DOOR, key(8, 1)])
-        self.assertTrue(any("cannot be reached" in p for p in problems))
+        problems = check_level(ROWS, [DOOR, key(8, 1)])
+        self.assertIn("red key at (8, 1) cannot be reached", problems)   # check_access, the lock checker
         self.assertIn("exit '>' cannot be reached", problems)
 
     def test_chained_keys(self):

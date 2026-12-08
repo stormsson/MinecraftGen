@@ -27,6 +27,8 @@ The level is valid when:
 
 ## Per-tool checks
 
+The cell each marker kind needs and the tool checkers (`check_access` for `colored_lock`, `check_traps` for `trap`) come from the tool registry, `postprocess/registry.py`.
+
 | Check | Why | Status |
 |---|---|---|
 | marker on the right cell type: lock on `+`, key, chest, book, furnace, crafting table, monster, sign on a floor cell (not a door, not deep water), trap on `^`, exit on `>` | build would fail or look wrong | done |
