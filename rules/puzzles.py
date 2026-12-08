@@ -323,3 +323,6 @@ def _put(model, p: Pos, block: str, last: bool = False) -> None:
     model.objects.pop(p, None)
     model.fixups.pop(p, None)
     (model.fixups if last else model.objects)[p] = block
+
+
+from . import puzzle_lights_out  # noqa: E402,F401  (registers the type)

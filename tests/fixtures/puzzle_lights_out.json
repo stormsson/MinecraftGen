@@ -1,0 +1,37 @@
+{
+ "generator": "handmade",
+ "seed": 0,
+ "markers": [
+  {
+   "kind": "lock",
+   "x": 8,
+   "y": 2,
+   "color": "red"
+  },
+  {
+   "kind": "puzzle",
+   "type": "lights_out",
+   "color": "red",
+   "x": 3,
+   "y": 1,
+   "wall": "n",
+   "chest": [
+    5,
+    1
+   ],
+   "params": {
+    "start": [
+     1,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     1
+    ]
+   }
+  }
+ ]
+}

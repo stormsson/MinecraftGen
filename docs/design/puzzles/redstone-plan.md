@@ -2,7 +2,7 @@
 
 [↑ Puzzles](index.md)
 
-Status: **steps 0-2 done** (in-game test, `functions()` hook, shared puzzle rule [puzzles](../../rules/puzzles.md)). Puzzle types todo. Target: Java 1.21.11, export scale 2, `interior_height` 3, Adventure mode, kids aged 10-12.
+Status: **steps 0-3 done** (in-game test, `functions()` hook, shared puzzle rule [puzzles](../../rules/puzzles.md)). Lights-out done; Simon and switchboard todo. Target: Java 1.21.11, export scale 2, `interior_height` 3, Adventure mode, kids aged 10-12.
 
 Three puzzles from the [catalog](catalog.md) and the redstone shortlist: **lights-out**, **Simon** (memory sequence) and **switchboard** (signal routing). Each one is an **alternative key source for a colored door**: the door is built as today by the [locks rule](../../rules/locks.md), but its key is not lying in a chest. It sits in a **locked chest next to the puzzle**, and the chest unlocks when the puzzle is solved.
 
@@ -158,7 +158,7 @@ Max one puzzle per lock, at most 4 (one per lock color).
 | 0 | **Done 2026-12-08.** Spike in game: copper bulb + button, container `lock` + `data remove`, button polling, AND templates (2, 3 inputs, inverted input). See section 7. | results below |
 | 1 | **Done.** `functions()` rule hook + exporter support | exporter tests |
 | 2 | **Done.** `rules/puzzles.py` shared parts: key chest with lock, button polling, scores, reset, solved; `check_access` change | unit tests on the command lines |
-| 3 | Lights-out build + param check | tests; test dungeon |
+| 3 | **Done.** Lights-out build + param check (`rules/puzzle_lights_out.py`), tested in game | tests; test dungeon |
 | 4 | Simon build + param check | tests; test dungeon |
 | 5 | Switchboard templates + truth table check | tests; test dungeon |
 | 6 | Post-processing: schema field, room finder, params from seed, fallback | tests on example maps |

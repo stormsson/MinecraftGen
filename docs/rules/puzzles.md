@@ -4,7 +4,7 @@
 
 A puzzle is a **key source for a colored lock**. The key of the door is in a **locked chest next to the puzzle**. Solving the puzzle unlocks the chest. The door itself is the normal [locks](locks.md) door. Design and test results: [Redstone puzzles plan](../design/puzzles/redstone-plan.md).
 
-Status: shared parts done. **No puzzle type yet** (lights-out, Simon, switchboard come next): a marker of an unknown type is skipped with a warning.
+Status: shared parts and **lights-out** done. Simon and switchboard come next. A marker of an unknown type is skipped with a warning.
 
 ## Markers (sidecar JSON, map cell coords)
 
@@ -39,6 +39,19 @@ The puzzle replaces the `key` marker of its color. `rules.locks.check_access` co
 
 - Scores: fake holders `#<dungeon>.p<N>.<name>` on the `mcgen` objective. `on_reset` resets them all by name.
 - Buttons, levers and dust go in `model.fixups` (placed last), blocks in `model.objects`.
+
+## Type `lights_out`
+
+A 3x3 grid of `waxed_copper_bulb` in the wall, at feet, eye and head height (needs `interior_height` 3), 3 blocks wide from the left block column of the marker cell. A stone button on each bulb. A press toggles that bulb and its up/down/left/right neighbors; all 9 lit solves it. Code: `rules/puzzle_lights_out.py`.
+
+```json
+"params": {"start": [1,0,1, 0,0,0, 1,0,1]}
+```
+
+- `start`: 9 values, row by row from the top left as the player faces the wall, 1 = lit, not all 1. Make it with `start_from_presses(presses)` or `random_start(rng, k)`: k distinct presses from all lit, so the same k presses solve it.
+- Space: wall blocks for the whole 3x3 panel and free blocks in front of it, plus a wall block with free space in front at eye height just right of the panel (else just left) for the reset button. If both sides are free, the other one gets a sign: "Each button flips its lamp and the lamps next to it".
+- Logic: the button on a bulb toggles that bulb by itself (real redstone). `press_<i>` toggles only the neighbors with `setblock`, keeping each bulb's `powered` state, so a bulb whose own button is still down does not toggle again. `tick` calls `solved` when all 9 are lit. `reset` and `init` set the start pattern. Extra score: `tmp`.
+- Tested in game (1.21.11) with `tests/fixtures/puzzle_lights_out.txt`: start pattern, a wrong press (plus pattern), the reset button, the solving press (chest lock removed), the sign text.
 
 ## Adding a type
 
