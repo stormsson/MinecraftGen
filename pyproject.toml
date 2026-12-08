@@ -18,6 +18,7 @@ include = ["mcgen*", "mccommon*", "mcexport*", "rules*", "postprocess*"]
 
 [tool.setuptools.package-data]
 mcgen = ["prefabs/*.des"]
+mccommon = ["schema/*.json"]
 postprocess = ["schema/*.json", "decor/*.yaml", "decor/rooms/*.yaml"]
 
 [tool.ruff]

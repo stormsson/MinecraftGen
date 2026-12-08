@@ -14,6 +14,7 @@ from pathlib import Path
 from mccommon.config import datapack_dir, load_config
 from mccommon.grid import anchor_cell
 from mccommon.mapread import map_info, read_map
+from mccommon.sidecar import SIDECAR_VERSION, validate_sidecar
 from mccommon.themes import theme_name
 
 from . import dungeon_map, registry
@@ -56,6 +57,10 @@ def run(map_path: Path, desc_path: Path, seed: int, options: dict | None = None,
     then CheckError lists them."""
     m = read_map(map_path)
     rows, meta = m.rows, m.meta
+    problems = validate_sidecar(meta) if meta else []     # hand-placed markers: schema first, then checks
+    if problems:
+        raise ValueError(f"{map_path.with_suffix('.json').name} does not match the sidecar schema:"
+                         + "".join(f"\n  {p}" for p in problems))
     desc = load_description(desc_path)
     info = analyse(rows, meta)
     dmap = None
@@ -82,8 +87,9 @@ def run(map_path: Path, desc_path: Path, seed: int, options: dict | None = None,
             break
     else:
         raise CheckError(f"{map_path.name}: no valid placement in {MAX_ATTEMPTS} attempts", problems)
-    out = {**meta, "markers": markers,
+    out = {"sidecar_version": SIDECAR_VERSION, **meta, "markers": markers,
            "postprocess": {"seed": seed, "description": desc_path.as_posix(), "title": desc["title"]}}
+    out["sidecar_version"] = SIDECAR_VERSION      # first key, and this program's version
     if attempt:
         out["postprocess"]["attempt"] = attempt
     if required:
@@ -137,6 +143,12 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     for w in warnings:
         print(f"warning: {w}", file=sys.stderr)
+    problems = validate_sidecar(sidecar)      # mccommon/schema/sidecar.schema.json
+    if problems:
+        print(f"error: the sidecar for {out_path} does not match the sidecar schema; nothing written:", file=sys.stderr)
+        for p in problems:
+            print(f"  {p}", file=sys.stderr)
+        return 1
     out_path.parent.mkdir(parents=True, exist_ok=True)
     if out_path.resolve() != map_path.resolve():
         shutil.copyfile(map_path, out_path)

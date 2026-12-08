@@ -6,6 +6,7 @@ import sys
 
 from mccommon.config import datapack_dir, load_config
 from mccommon.mapread import map_info, read_map
+from mccommon.sidecar import jsonschema_available, validate_sidecar
 from postprocess.checks import check_level
 
 from .datapack import DEFAULT_EXPORT, dungeon_id, export_model, write_datapack
@@ -39,8 +40,14 @@ def main(argv: list[str] | None = None) -> int:
         if args.id and len(args.maps) != 1:
             raise ValueError("--id works with a single map")
         exports = []
+        if not jsonschema_available():
+            print("warning: jsonschema not installed: sidecar not validated", file=sys.stderr)
         for path in args.maps:
             m = read_map(path)
+            problems = validate_sidecar(m.meta) if m.meta else []
+            if problems:
+                raise ValueError(f"{path}: the sidecar JSON does not match the sidecar schema:\n  "
+                                 + "\n  ".join(problems))
             if not args.no_check:
                 problems = check_level(m.rows, m.meta.get("markers"),
                                        (m.meta.get("postprocess") or {}).get("required", []), cfg.get("postprocess"))
