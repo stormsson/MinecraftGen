@@ -71,9 +71,8 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(sum("wall_sign" in b for b in model.fixups.values()), 1)
         note = model.notes["puzzles"][0]
         ctrl = next(p for p, b in model.objects.items() if "repeating_command_block" in b)
-        ox, oz = note["data"]["out"]
-        for i, b in enumerate(note["buttons"]):
-            bulb = model.objects[ctrl[0] + b[0] - ox, ctrl[1] + b[1], ctrl[2] + b[2] - oz]
+        for i, b in enumerate(note["points"]["bulbs"]):
+            bulb = model.objects[ctrl[0] + b[0], ctrl[1] + b[1], ctrl[2] + b[2]]
             self.assertIn(f"lit={'true' if START[i] else 'false'}", bulb)
 
     def test_no_room(self):

@@ -55,7 +55,7 @@ def tearDownModule():
 
 def puzzle(**kw):
     return {"kind": "puzzle", "type": "dummy", "color": "red", "x": 3, "y": 1, "wall": "n",
-            "chest": [4, 1], **kw}
+            "chest": [5, 1], **kw}
 
 
 class CheckTest(unittest.TestCase):
@@ -109,7 +109,7 @@ class RuleTest(unittest.TestCase):
         ctrl = [b for b in model.objects.values() if "repeating_command_block" in b]
         self.assertEqual(len(ctrl), 1)
         self.assertIn("execute if entity @a[distance=..16] run function mcgen:lv/rules/puzzles/p0/tick", ctrl[0])
-        self.assertEqual(sum("stone_button" in b for b in model.fixups.values()), 2)
+        self.assertEqual(sum("minecraft:stone_button" in b for b in model.fixups.values()), 2)
         note = model.notes["puzzles"][0]
         self.assertEqual(len(note["buttons"]), 2)
         self.assertEqual(model.warnings, [])
@@ -121,6 +121,8 @@ class RuleTest(unittest.TestCase):
         self.assertNotIn("puzzles", model.notes)
         model = self.build([puzzle(y=2)])   # no wall north of (3, 2)
         self.assertTrue(any("no wall on its n side" in w for w in model.warnings))
+        model = self.build([puzzle(chest=[4, 1])])   # the reset button is on the chest's block
+        self.assertTrue(any("chest or controller inside the panel" in w for w in model.warnings))
 
     def test_functions_and_export(self):
         model = build_model(mapdata(LEVEL), merge_palette(None), scale=2)

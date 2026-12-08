@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import random
 
-from .puzzles import RESET_BUTTON, Built, Frame, Puzzle, PuzzleType, register, rel
+from .puzzles import RESET_BUTTON, Built, Frame, Puzzle, PuzzleType, free as _free, register, rel
 
 N = 3
 BULB = "minecraft:waxed_copper_bulb"
@@ -97,14 +97,13 @@ class LightsOut(PuzzleType):
         if len(sides) > 1:
             text = ",".join(f'"{t}"' for t in SIGN_TEXT)
             place(frame.at(sides[1], 1, 1), f"{SIGN}[facing={facing}]{{front_text:{{messages:[{text}]}}}}", last=True)
-        return Built(buttons, reset, {"out": list(frame.out)})
+        return Built(buttons, reset, points={"bulbs": [frame.at(c, u) for c, u in cells]})
 
     def scores(self, built: Built) -> list[str]:
         return [TMP]
 
     def _bulbs(self, p: Puzzle) -> list[str]:
-        """Bulb positions relative to the controller: a bulb is the block behind its button."""
-        return [rel(b) for b in _behind(p)]
+        return [rel(b) for b in p.built.points["bulbs"]]
 
     def start_state(self, p: Puzzle) -> list[str]:
         lines = []
@@ -133,16 +132,6 @@ class LightsOut(PuzzleType):
     def tick(self, p: Puzzle) -> list[str]:
         cond = " ".join(f"if block {pos} {BULB}[lit=true]" for pos in self._bulbs(p))
         return [f"execute {cond} run {p.solved_call}"]
-
-
-def _free(model, p) -> bool:
-    return model.roles.get(p) in (None, "air") and p not in model.objects and p not in model.fixups
-
-
-def _behind(p: Puzzle) -> list[tuple[int, int, int]]:
-    """Controller-relative bulb positions: one block behind each button, into the wall."""
-    ox, oz = p.built.data["out"]
-    return [(b[0] - ox, b[1], b[2] - oz) for b in p.built.buttons]
 
 
 register(LightsOut())

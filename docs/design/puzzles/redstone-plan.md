@@ -2,7 +2,7 @@
 
 [↑ Puzzles](index.md)
 
-Status: **steps 0-3 done** (in-game test, `functions()` hook, shared puzzle rule [puzzles](../../rules/puzzles.md)). Lights-out done; Simon and switchboard todo. Target: Java 1.21.11, export scale 2, `interior_height` 3, Adventure mode, kids aged 10-12.
+Status: **steps 0-5 done** (in-game test, `functions()` hook, shared puzzle rule [puzzles](../../rules/puzzles.md)). All three types are built and tested in game. Placement in post-processing is still todo. Target: Java 1.21.11, export scale 2, `interior_height` 3, Adventure mode, kids aged 10-12.
 
 Three puzzles from the [catalog](catalog.md) and the redstone shortlist: **lights-out**, **Simon** (memory sequence) and **switchboard** (signal routing). Each one is an **alternative key source for a colored door**: the door is built as today by the [locks rule](../../rules/locks.md), but its key is not lying in a chest. It sits in a **locked chest next to the puzzle**, and the chest unlocks when the puzzle is solved.
 
@@ -43,7 +43,7 @@ Post-processing writes a `puzzle` marker **instead of** the `key` marker. All so
 |---|---|
 | `type` | `lights_out`, `simon`, `switchboard` |
 | `color` | the lock color whose key is inside the chest |
-| `x`, `y`, `wall` | wall panels: the floor cell in front of the panel, and which wall (`n`, `e`, `s`, `w`). Switchboard: the north-west cell of its floor area |
+| `x`, `y`, `wall` | wall panels: the floor cell in front of the panel, and which wall (`n`, `e`, `s`, `w`). Switchboard too: its lamps are in that wall and the board runs out into the room (as built in step 5) |
 | `chest` | floor cell of the locked key chest, next to the panel |
 | `params` | per type, below |
 
@@ -120,6 +120,8 @@ Post-processing writes a `puzzle` marker **instead of** the `key` marker. All so
 
 **Generation (params):** `formula`, e.g. `{"op": "and", "lanes": ["A", "!B", "C"]}`, or `{"op": "or", "groups": [["A", "!B"], ["C", "D"]]}`.
 
+**As built (step 5):** the dust bridge is used for every group, and the output torch sits on the bridge stone, pointing at a lamp set in the wall. OR is several AND groups side by side, each with its own lamp. There is no command block: the puzzle controller polls the lamps. See [puzzles rule](../../rules/puzzles.md#type-switchboard).
+
 | Difficulty | Levers | Formula | Solutions |
 |---|---|---|---|
 | 1 | 2 | AND of 2 lanes, 1 inverted | 1 |
@@ -159,8 +161,8 @@ Max one puzzle per lock, at most 4 (one per lock color).
 | 1 | **Done.** `functions()` rule hook + exporter support | exporter tests |
 | 2 | **Done.** `rules/puzzles.py` shared parts: key chest with lock, button polling, scores, reset, solved; `check_access` change | unit tests on the command lines |
 | 3 | **Done.** Lights-out build + param check (`rules/puzzle_lights_out.py`), tested in game | tests; test dungeon |
-| 4 | Simon build + param check | tests; test dungeon |
-| 5 | Switchboard templates + truth table check | tests; test dungeon |
+| 4 | **Done.** Simon build + param check (`rules/puzzle_simon.py`), tested in game | tests; test dungeon |
+| 5 | **Done.** Switchboard templates + truth table check (`rules/puzzle_switchboard.py`), tested in game | tests; test dungeon |
 | 6 | Post-processing: schema field, room finder, params from seed, fallback | tests on example maps |
 | 7 | Docs: `docs/rules/puzzles.md`, tool table, description doc | docs |
 | 8 | Play test with one test dungeon holding all three, each behind its own colored door | in-game report |

@@ -96,6 +96,7 @@ class Built:
     buttons: list[Pos] = field(default_factory=list)   # input buttons, in press_<i> order
     reset: Pos | None = None                            # reset button
     data: dict = field(default_factory=dict)            # anything else the type needs later
+    points: dict = field(default_factory=dict)          # name -> [model positions], made relative too
 
 
 class PuzzleType:
@@ -242,11 +243,14 @@ class Puzzles(Rule):
             if isinstance(built, str):
                 model.warnings.append(f"puzzles: puzzle at ({m['x']}, {m['y']}): {built}")
                 continue
-            for p, (block, last) in placed.items():
-                _put(model, p, block, last)
             controller = frame.at(0, -2, 1)
             x, fy, z = chest_floor[0]
             chest = (x, fy + 1, z)
+            if chest in placed or controller in placed:
+                model.warnings.append(f"puzzles: puzzle at ({m['x']}, {m['y']}): chest or controller inside the panel")
+                continue
+            for p, (block, last) in placed.items():
+                _put(model, p, block, last)
             facing = frame.facing
             _put(model, chest, f"minecraft:chest[facing={facing}]{{{lock_nbt(ctx, i)},"
                                f"Items:[{key_item(ctx, m['color'])}]}}")
@@ -260,6 +264,7 @@ class Puzzles(Rule):
                 "buttons": [_sub(b, controller) for b in built.buttons],
                 "reset": _sub(built.reset, controller) if built.reset else None,
                 "data": built.data,
+                "points": {k: [_sub(q, controller) for q in v] for k, v in built.points.items()},
             })
         if built_all:
             model.notes[RULE] = built_all
@@ -267,7 +272,7 @@ class Puzzles(Rule):
     def _puzzles(self, ctx: RuleContext) -> list[Puzzle]:
         notes = getattr(ctx.model, "notes", None) or {}
         return [Puzzle(ctx, n["index"], TYPES[n["type"]],
-                       Built(n["buttons"], n["reset"], n["data"]), n["chest"], n["params"])
+                       Built(n["buttons"], n["reset"], n["data"], n.get("points", {})), n["chest"], n["params"])
                 for n in notes.get(RULE, [])]
 
     def functions(self, ctx: RuleContext) -> dict[str, list[str]]:
@@ -317,6 +322,11 @@ def solved_lines(p: Puzzle) -> list[str]:
     ]
 
 
+def free(model, p: Pos) -> bool:
+    """An open block of the room: air, nothing placed there."""
+    return model.roles.get(p) in (None, "air") and p not in model.objects and p not in model.fixups
+
+
 def _put(model, p: Pos, block: str, last: bool = False) -> None:
     model.shell.pop(p, None)
     model.roles.pop(p, None)
@@ -325,4 +335,4 @@ def _put(model, p: Pos, block: str, last: bool = False) -> None:
     (model.fixups if last else model.objects)[p] = block
 
 
-from . import puzzle_lights_out  # noqa: E402,F401  (registers the type)
+from . import puzzle_lights_out, puzzle_simon, puzzle_switchboard  # noqa: E402,F401  (register the types)
