@@ -8,6 +8,7 @@ What to put in one dungeon: story, locked doors and keys, monsters, a boss, item
 - **Schema**: `postprocess/schema/adventure.schema.json`
 - **Loader**: `postprocess.load_description(path)` returns the dict with defaults filled, or raises `DescriptionError` with every problem found.
 - **Sample**: [`examples/adventures/golden_carrot.yaml`](../../examples/adventures/golden_carrot.yaml)
+- **Test fighting adventure** (Italian, three phases): [`examples/adventures/prova_del_guerriero.yaml`](../../examples/adventures/prova_del_guerriero.yaml), on the map `basic_124_guerriero.txt`. Its doors, keys, phase lecterns and treasure chest are hand-placed markers in the map's `.json`, because post-processing does not place them yet.
 - **Needs**: `pip install -e .[postprocess]` (PyYAML, jsonschema). The generator and exporter do not need them.
 
 Rules:
@@ -27,7 +28,7 @@ Rules:
 | `story.intro`, `story.ending` | list of text lines | no | | shown at the start and at the exit (stored now; the rule that shows them comes later) |
 | `start` | `{book: {title, author, pages}, kit: [stack], map}` | no | | the [first room](start-room.md): lectern with the intro book, chest with the kit (max 26 stacks: one slot is for the map). Without `book`, `story.intro` is used. `map` (default `true`): a dungeon map in the kit chest |
 | `monsters` | `{amount, mobs}` | no | | filler mobs for free `M` anchors and side rooms. `amount`: `none`, `few`, `some`, `many` |
-| `loot` | `{amount, items: [stack]}` | no | | filler for free `C` anchors. A stack is `{item, count}` |
+| `loot` | `{amount, items: [stack]}` | no | | filler for free `C` anchors. A stack is `{item, count, potion}`. `potion` (optional) sets the potion type of a `potion`, `splash_potion`, `lingering_potion` or `tipped_arrow`, e.g. `healing`. Potions don't stack: a kit stack of 5 potions takes 5 slots |
 | `content` | list of entries | no | `[]` | the named things, see below |
 
 ## Content entries

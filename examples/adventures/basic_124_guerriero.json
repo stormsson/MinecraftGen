@@ -1,0 +1,142 @@
+{
+ "generator": "basic",
+ "seed": 124,
+ "params": {},
+ "width": 80,
+ "height": 70,
+ "entrance": [
+  30,
+  27
+ ],
+ "exit": [
+  62,
+  56
+ ],
+ "prefabs": [],
+ "markers": [
+  {
+   "kind": "key",
+   "x": 11,
+   "y": 10,
+   "color": "red"
+  },
+  {
+   "kind": "monster",
+   "x": 14,
+   "y": 11,
+   "mob": "minecraft:zombie",
+   "count": 2,
+   "name": "Guardia zombie"
+  },
+  {
+   "kind": "lock",
+   "x": 9,
+   "y": 15,
+   "color": "red"
+  },
+  {
+   "kind": "book",
+   "x": 7,
+   "y": 15,
+   "in": "lectern",
+   "wall": "n",
+   "title": "Fase 2: la sala grande",
+   "author": "Il Maestro d'armi",
+   "pages": [
+    "Hai aperto la porta ROSSA. Bravo!",
+    "Ora inizia la FASE 2. Qui ci sono scheletri e ragni. Gli scheletri tirano frecce: avvicinati in fretta e usa lo scudo!",
+    "La chiave BLU è nascosta in uno stanzino a ovest, nella sala grande. Vicino alla porta blu troverai anche un tesoro. Aprilo prima di entrare!"
+   ]
+  },
+  {
+   "kind": "key",
+   "x": 4,
+   "y": 49,
+   "color": "blue"
+  },
+  {
+   "kind": "monster",
+   "x": 8,
+   "y": 49,
+   "mob": "minecraft:skeleton",
+   "count": 2,
+   "name": "Arciere scheletro"
+  },
+  {
+   "kind": "monster",
+   "x": 30,
+   "y": 47,
+   "mob": "minecraft:spider",
+   "count": 2
+  },
+  {
+   "kind": "chest",
+   "x": 47,
+   "y": 44,
+   "wall": "e",
+   "items": [
+    {
+     "item": "minecraft:diamond_sword",
+     "count": 1
+    },
+    {
+     "item": "minecraft:diamond_helmet",
+     "count": 1
+    },
+    {
+     "item": "minecraft:diamond_chestplate",
+     "count": 1
+    },
+    {
+     "item": "minecraft:diamond_leggings",
+     "count": 1
+    },
+    {
+     "item": "minecraft:diamond_boots",
+     "count": 1
+    },
+    {
+     "item": "minecraft:golden_apple",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "kind": "lock",
+   "x": 46,
+   "y": 47,
+   "color": "blue"
+  },
+  {
+   "kind": "book",
+   "x": 47,
+   "y": 47,
+   "in": "lectern",
+   "wall": "n",
+   "title": "Fase 3: il Campione",
+   "author": "Il Maestro d'armi",
+   "pages": [
+    "Hai aperto la porta BLU. Sei fortissimo!",
+    "Questa è la FASE 3, l'ultima prova. In fondo al corridoio ti aspetta il Campione della Fortezza con le sue guardie.",
+    "Indossa l'armatura di diamante e prendi la spada nuova. Se sei ferito, bevi una pozione. Vinci e raggiungi l'uscita!"
+   ]
+  },
+  {
+   "kind": "monster",
+   "x": 57,
+   "y": 49,
+   "mob": "minecraft:skeleton",
+   "count": 2,
+   "name": "Guardia del Campione"
+  },
+  {
+   "kind": "monster",
+   "x": 58,
+   "y": 53,
+   "mob": "minecraft:vindicator",
+   "count": 1,
+   "name": "Il Campione della Fortezza"
+  }
+ ],
+ "note": "Generated with: python -m mcgen --gen basic --seed 124 --width 80 --height 70. Markers placed by hand for prova_del_guerriero.yaml (lock and book placement is not automatic yet)."
+}

@@ -12,6 +12,7 @@ start:
   kit:
     - {item: stone_sword}
     - {item: bread, count: 5}
+    - {item: potion, potion: healing, count: 5}   # 5 slots: potions don't stack
   map: true      # default: a dungeon map in the kit chest
 ```
 

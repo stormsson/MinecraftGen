@@ -81,7 +81,9 @@
       "required": ["item"],
       "properties": {
         "item": {"$ref": "#/$defs/item_id"},
-        "count": {"type": "integer", "minimum": 1, "maximum": 64, "default": 1}
+        "count": {"type": "integer", "minimum": 1, "maximum": 64, "default": 1},
+        "potion": {"type": "string", "pattern": "^(minecraft:)?[a-z_]+$",
+                   "description": "Potion type for potion, splash_potion, lingering_potion, tipped_arrow: healing, strong_healing, regeneration, ..."}
       }
     },
     "placement": {

@@ -36,6 +36,7 @@ start:                       # the first room (optional)
     pages: ["page", "page"]
   kit:                       # starting items in a chest, max 26 stacks
     - {item: torch, count: 8}
+    - {item: potion, potion: healing, count: 3}   # potion type; one slot per potion
   map: true                  # a dungeon map in the kit chest (default true)
 
 monsters:                    # filler mobs for empty spots

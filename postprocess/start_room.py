@@ -50,6 +50,18 @@ def _book(desc: dict) -> dict | None:
 MAP_NAME = "Dungeon map"
 
 
+def kit_stacks(stack: dict) -> list[dict]:
+    """A description stack as chest stacks. With `potion`, the item gets potion_contents, and a
+    potion (max stack size 1) is split into `count` stacks of 1."""
+    item, count = mc_id(stack["item"]), stack.get("count", 1)
+    if "potion" not in stack:
+        return [{**stack, "item": item, "count": count}]
+    comps = {"minecraft:potion_contents": {"potion": mc_id(stack["potion"])}}
+    if item.endswith("potion"):
+        return [{"item": item, "count": 1, "components": comps} for _ in range(count)]
+    return [{"item": item, "count": count, "components": comps}]
+
+
 def map_stack(map_id: int) -> dict:
     return {"item": "minecraft:filled_map", "count": 1,
             "components": {"minecraft:map_id": map_id, "minecraft:item_name": MAP_NAME}}
@@ -59,7 +71,7 @@ def place_start_room(info: MapInfo, desc: dict, markers: list[dict],
                      rng: random.Random, map_id: int | None = None) -> tuple[list[dict], list[str]]:
     """map_id: id of the floor-plan map (postprocess.dungeon_map) to add to the kit, if any."""
     book = _book(desc)
-    kit = list((desc.get("start") or {}).get("kit") or [])
+    kit = [k for s in (desc.get("start") or {}).get("kit") or [] for k in kit_stacks(s)]
     if map_id is not None:
         kit.append(map_stack(map_id))
     out = [dict(m) for m in markers]

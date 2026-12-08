@@ -8,7 +8,7 @@ from mcexport.voxels import build_model
 from postprocess.mapinfo import analyse
 from postprocess.start_room import place_start_room, stair_cells
 from rules import RuleContext
-from rules.objects import Objects, split_page
+from rules.objects import Objects, chest_items, split_page
 
 # start room on the left, a door, a hall to '>'
 LEVEL = """\
@@ -69,6 +69,17 @@ class StartRoomPlacementTest(unittest.TestCase):
         (chest,) = by_kind(out, "chest")
         self.assertEqual(chest["items"][-1], {"item": "minecraft:filled_map", "count": 1, "components": {
             "minecraft:map_id": 100042, "minecraft:item_name": "Dungeon map"}})
+
+    def test_potions_in_kit(self):
+        kit = [{"item": "potion", "potion": "healing", "count": 3}, {"item": "tipped_arrow", "potion": "slowness",
+                                                                     "count": 8}]
+        out, _ = place(desc(start={"kit": kit}))
+        (chest,) = by_kind(out, "chest")
+        comps = {"minecraft:potion_contents": {"potion": "minecraft:healing"}}
+        self.assertEqual(chest["items"][:3], [{"item": "minecraft:potion", "count": 1, "components": comps}] * 3)
+        self.assertEqual(chest["items"][3]["count"], 8)       # arrows stack
+        self.assertIn('components:{"minecraft:potion_contents":{"potion":"minecraft:healing"}}',
+                      chest_items(chest["items"]))
 
     def test_book_from_story_intro(self):
         out, _ = place(desc(story={"intro": ["Line one.", "Line two."]}))
