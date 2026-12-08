@@ -11,4 +11,7 @@ requires = ["setuptools>=65"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["mcgen*"]
+include = ["mcgen*", "mcexport*"]
+
+[tool.setuptools.package-data]
+mcgen = ["prefabs/*.des"]

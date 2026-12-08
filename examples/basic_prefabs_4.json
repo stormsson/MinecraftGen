@@ -1,0 +1,103 @@
+{
+ "generator": "basic",
+ "seed": 4,
+ "params": {
+  "prefabs": 3
+ },
+ "width": 80,
+ "height": 70,
+ "entrance": [
+  47,
+  59
+ ],
+ "exit": [
+  7,
+  14
+ ],
+ "prefabs": [
+  {
+   "name": "treasure_hall",
+   "x": 20,
+   "y": 4,
+   "width": 7,
+   "height": 9,
+   "transform": "hmirror+vmirror+rotate",
+   "tags": [
+    "treasure"
+   ]
+  },
+  {
+   "name": "monster_den",
+   "x": 51,
+   "y": 40,
+   "width": 7,
+   "height": 9,
+   "transform": "rotate",
+   "tags": [
+    "monsters"
+   ]
+  },
+  {
+   "name": "treasure_closet",
+   "x": 41,
+   "y": 8,
+   "width": 7,
+   "height": 7,
+   "transform": "rotate",
+   "tags": [
+    "treasure"
+   ]
+  }
+ ],
+ "markers": [
+  {
+   "glyph": "C",
+   "kind": "chest",
+   "x": 21,
+   "y": 5,
+   "prefab": "treasure_hall"
+  },
+  {
+   "glyph": "C",
+   "kind": "chest",
+   "x": 21,
+   "y": 11,
+   "prefab": "treasure_hall"
+  },
+  {
+   "glyph": "C",
+   "kind": "chest",
+   "x": 44,
+   "y": 11,
+   "prefab": "treasure_closet"
+  },
+  {
+   "glyph": "M",
+   "kind": "mob",
+   "x": 54,
+   "y": 41,
+   "prefab": "monster_den"
+  },
+  {
+   "glyph": "M",
+   "kind": "mob",
+   "x": 56,
+   "y": 41,
+   "prefab": "monster_den"
+  },
+  {
+   "glyph": "M",
+   "kind": "mob",
+   "x": 54,
+   "y": 44,
+   "prefab": "monster_den"
+  },
+  {
+   "glyph": "M",
+   "kind": "mob",
+   "x": 52,
+   "y": 47,
+   "prefab": "monster_den"
+  }
+ ]
+}

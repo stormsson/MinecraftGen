@@ -47,6 +47,16 @@ ENDMAP
 2. **Placement**: inside existing layouts, on an all-wall or all-floor area, then `join_the_dots` from the `@` points.
 3. **Hyper**: only later, once prefabs exist.
 
+## Implemented (step 8)
+
+Simplified port in `mcgen/prefab.py`, guide in [prefabs](../prefabs.md):
+
+- Format: `.des` subset (`NAME`, `TAGS`, `WEIGHT`, `SUBST`, `MAP`/`ENDMAP`). No `NSUBST`, `MONS`, `ITEM`, Lua: content is fixed markers (`C` `M` `B` `A` `F`).
+- Placement: minivault rules of `_find_minivault_place` (600 random tries, margin 4, may overwrite floor/wall/door/shallow water, never deep water/lava/stairs, not next to another prefab, must cover at least one open cell).
+- Random hmirror / vmirror / rotate unless `no_hmirror` / `no_vmirror` / `no_rotate`.
+- Exits: `@` cells, or `_pick_float_exits` if the prefab has none. Each exit is joined to the nearest open cell outside any prefab (shortest path).
+- Not done: `ORIENT` (only float), primary/encompass vaults, hypervaults (step 10), NBT structures.
+
 ## Minecraft notes
 
 Prefabs are the right place for "adventure" content (boss room, treasure, altar). They can also reference a Minecraft NBT structure instead of a grid: a marker glyph (e.g. `S` + id) and the reader places the structure.

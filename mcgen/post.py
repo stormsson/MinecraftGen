@@ -61,14 +61,20 @@ def bfs_distances(grid: Grid, start: tuple[int, int]) -> dict[tuple[int, int], i
     return dist
 
 
-def place_stairs(grid: Grid, rng: random.Random) -> tuple[tuple[int, int], tuple[int, int]]:
-    """Entrance and exit roughly as far apart as possible (double BFS sweep)."""
-    floor = [c for c in grid.coords() if grid.passable(*c)]
+def place_stairs(grid: Grid, rng: random.Random,
+                 exclude: set | frozenset = frozenset()) -> tuple[tuple[int, int], tuple[int, int]]:
+    """Entrance and exit roughly as far apart as possible (double BFS sweep).
+    Never on a marker or on a cell in `exclude` (prefab cells)."""
+    from .legend import MARKERS
+
+    def ok(c):
+        return c not in exclude and grid[c] not in MARKERS
+    floor = [c for c in grid.coords() if grid.passable(*c) and ok(c)]
     if len(floor) < 2:
         raise ValueError("not enough floor for stairs")
-    d0 = bfs_distances(grid, rng.choice(floor))
+    d0 = {c: d for c, d in bfs_distances(grid, rng.choice(floor)).items() if ok(c)}
     a = max(d0, key=d0.get)
-    da = bfs_distances(grid, a)
+    da = {c: d for c, d in bfs_distances(grid, a).items() if ok(c)}
     b = max(da, key=da.get)
     grid[a] = UP
     grid[b] = DOWN

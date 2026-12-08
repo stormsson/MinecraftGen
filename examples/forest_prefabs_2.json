@@ -1,0 +1,96 @@
+{
+ "generator": "forest",
+ "seed": 2,
+ "params": {
+  "prefabs": 3
+ },
+ "width": 80,
+ "height": 70,
+ "entrance": [
+  2,
+  52
+ ],
+ "exit": [
+  78,
+  1
+ ],
+ "prefabs": [
+  {
+   "name": "monster_den",
+   "x": 9,
+   "y": 42,
+   "width": 9,
+   "height": 7,
+   "transform": "none",
+   "tags": [
+    "monsters"
+   ]
+  },
+  {
+   "name": "altar_shrine",
+   "x": 7,
+   "y": 23,
+   "width": 11,
+   "height": 7,
+   "transform": "hmirror",
+   "tags": [
+    "altar"
+   ]
+  },
+  {
+   "name": "boss_arena",
+   "x": 22,
+   "y": 49,
+   "width": 15,
+   "height": 9,
+   "transform": "hmirror+vmirror",
+   "tags": [
+    "boss"
+   ]
+  }
+ ],
+ "markers": [
+  {
+   "glyph": "A",
+   "kind": "altar",
+   "x": 12,
+   "y": 26,
+   "prefab": "altar_shrine"
+  },
+  {
+   "glyph": "M",
+   "kind": "mob",
+   "x": 10,
+   "y": 43,
+   "prefab": "monster_den"
+  },
+  {
+   "glyph": "M",
+   "kind": "mob",
+   "x": 13,
+   "y": 45,
+   "prefab": "monster_den"
+  },
+  {
+   "glyph": "M",
+   "kind": "mob",
+   "x": 16,
+   "y": 45,
+   "prefab": "monster_den"
+  },
+  {
+   "glyph": "M",
+   "kind": "mob",
+   "x": 16,
+   "y": 47,
+   "prefab": "monster_den"
+  },
+  {
+   "glyph": "B",
+   "kind": "boss",
+   "x": 29,
+   "y": 53,
+   "prefab": "boss_arena"
+  }
+ ]
+}

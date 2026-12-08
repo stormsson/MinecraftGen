@@ -1,0 +1,87 @@
+# Starter prefab library (step 8). Format: see mcgen/prefab.py and docs/dcss-generator/prefabs.md.
+# Markers: C chest, M mob spawn, B boss, A altar, F fountain.
+
+NAME:   treasure_closet
+TAGS:   treasure
+WEIGHT: 10
+MAP
+###@###
+#.....#
+#.###.#
+#.#C#.#
+#.#+#.#
+#.....#
+#######
+ENDMAP
+
+NAME:   treasure_hall
+TAGS:   treasure
+WEIGHT: 8
+MAP
+#########
+#C.#.#.C#
+#..+.+..#
+#..#.#..#
+###...###
+  #...#
+  ##@##
+ENDMAP
+
+NAME:   boss_arena
+TAGS:   boss
+WEIGHT: 10
+SUBST:  ? = #.
+MAP
+#######@#######
+#.............#
+#.??.......??.#
+#.?.........?.#
+#......B......#
+#.?.........?.#
+#.??.......??.#
+#.............#
+#######@#######
+ENDMAP
+
+NAME:   altar_shrine
+TAGS:   altar
+WEIGHT: 10
+SUBST:  ? = #:1 .:2
+MAP
+  ###@###
+ ##.....##
+##..?.?..##
+#....A....#
+##..?.?..##
+ ##.....##
+  #######
+ENDMAP
+
+NAME:   fountain_court
+TAGS:   fountain
+WEIGHT: 10
+MAP
+#####@#####
+#.........#
+#.~~~.~~~.#
+#.~.....~.#
+@....F....@
+#.~.....~.#
+#.~~~.~~~.#
+#.........#
+#####@#####
+ENDMAP
+
+NAME:   monster_den
+TAGS:   monsters
+WEIGHT: 10
+SUBST:  ? = M..
+MAP
+####@####
+#M.....?#
+#.......#
+#?..M..?#
+#.......#
+#?.....M#
+#########
+ENDMAP

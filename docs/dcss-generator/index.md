@@ -16,4 +16,5 @@ Source reference: `crawl/crawl`, commit `827133e` (Dec 7, 2026).
 - [Catalog](catalog.md): all layouts, family, algorithm, port difficulty
 - [Roadmap](roadmap.md): proposed implementation order
 - [Implementation](implementation.md): `mcgen` package, CLI, tests, status
+- [Prefabs](prefabs.md): prefab file format, markers, how to add a room
 - [Map format](map-format.md): use of the ASCII format ([ADR 0002](../architecture/decisions/0002-map-format-ascii.md)) and proposed extensions

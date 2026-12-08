@@ -1,0 +1,103 @@
+{
+ "generator": "stronghold",
+ "seed": 2,
+ "params": {
+  "prefabs": 3
+ },
+ "width": 80,
+ "height": 70,
+ "entrance": [
+  55,
+  66
+ ],
+ "exit": [
+  74,
+  25
+ ],
+ "prefabs": [
+  {
+   "name": "treasure_closet",
+   "x": 14,
+   "y": 23,
+   "width": 7,
+   "height": 7,
+   "transform": "none",
+   "tags": [
+    "treasure"
+   ]
+  },
+  {
+   "name": "altar_shrine",
+   "x": 61,
+   "y": 18,
+   "width": 7,
+   "height": 11,
+   "transform": "rotate",
+   "tags": [
+    "altar"
+   ]
+  },
+  {
+   "name": "monster_den",
+   "x": 64,
+   "y": 43,
+   "width": 7,
+   "height": 9,
+   "transform": "rotate",
+   "tags": [
+    "monsters"
+   ]
+  }
+ ],
+ "markers": [
+  {
+   "glyph": "A",
+   "kind": "altar",
+   "x": 64,
+   "y": 23,
+   "prefab": "altar_shrine"
+  },
+  {
+   "glyph": "C",
+   "kind": "chest",
+   "x": 17,
+   "y": 26,
+   "prefab": "treasure_closet"
+  },
+  {
+   "glyph": "M",
+   "kind": "mob",
+   "x": 65,
+   "y": 44,
+   "prefab": "monster_den"
+  },
+  {
+   "glyph": "M",
+   "kind": "mob",
+   "x": 67,
+   "y": 44,
+   "prefab": "monster_den"
+  },
+  {
+   "glyph": "M",
+   "kind": "mob",
+   "x": 69,
+   "y": 44,
+   "prefab": "monster_den"
+  },
+  {
+   "glyph": "M",
+   "kind": "mob",
+   "x": 67,
+   "y": 47,
+   "prefab": "monster_den"
+  },
+  {
+   "glyph": "M",
+   "kind": "mob",
+   "x": 65,
+   "y": 50,
+   "prefab": "monster_den"
+  }
+ ]
+}

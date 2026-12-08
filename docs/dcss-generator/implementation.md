@@ -17,7 +17,9 @@ Python package `mcgen` (repo root). Standard library only, Python 3.11+. GPL v2+
 | `mcgen/extras.py` | water/lava ports: `place_pool`, `many_pools`, `build_river`, `build_lake`, `builder_extras`, `diamond_rooms`, `add_pools`, `widen_paths`, `remove_isolated_glyphs` |
 | `mcgen/noise.py` | simplex (port of `perlin.cc`) and Worley (port of `worley.cc`) noise, plus `procedural.lua` combinators: `border`, `distance`, `distort`, `minmax_map` |
 | `mcgen/omnigrid.py` | port of DCSS `omnigrid.lua`: BSP `subdivide` into cells with shared borders, `connect` groups by weighted picks |
-| `mcgen/pipeline.py` | `generate(name, seed, ...)`: generator → open diagonals → fix doors → bridge zones cut by liquid → keep largest zone → validate (retry up to 50) → stairs → trim |
+| `mcgen/prefab.py` | prefabs (DCSS minivaults): `.des` subset parser, `SUBST`, mirror/rotate, placement (`_find_minivault_place`), exits linked by `join_the_dots` |
+| `mcgen/prefabs/*.des` | prefab library, see [prefabs](prefabs.md) |
+| `mcgen/pipeline.py` | `generate(name, seed, ...)`: generator → prefabs → open diagonals → fix doors → bridge zones cut by liquid → keep largest zone → validate (retry up to 50) → stairs → trim |
 | `mcgen/preview.py` | PNG preview, no dependencies |
 | `mcgen/generators/` | one module per generator, registered in `__init__.py` |
 | `tests/` | `unittest` tests |
@@ -43,6 +45,10 @@ python -m mcgen --gen noise_cave --seed 7 --param secondary=cavern --out maps/no
 python -m mcgen --gen forest --seed 7 --out maps/forest_7.txt --png
 python -m mcgen --gen swamp --seed 7 --out maps/swamp_7.txt --png
 python -m mcgen --gen maze --seed 7 --param rooms=6 --param braid_fraction=0.3 --out maps/maze_7.txt --png
+python -m mcgen --list-prefabs
+python -m mcgen --gen basic --seed 7 --prefabs 3 --out maps/basic_7.txt --png        # also writes basic_7.json
+python -m mcgen --gen maze --seed 7 --prefabs 1 --prefab-tags boss --out maps/boss_7.txt --png
+python -m mcgen --gen forest --seed 7 --prefab altar_shrine,treasure_hall --out maps/forest_7.txt --png
 python -m unittest
 ```
 
@@ -59,6 +65,8 @@ python -m unittest
 - Exactly one `<` (entrance) and one `>` (exit), placed far apart.
 - No two floor cells touch only at a corner: one wall of the 2×2 block is opened, because diagonal moves don't work in Minecraft.
 - A `+` door always sits between two opposite walls, so a Minecraft door has a frame. Other doors become floor.
+- Markers `C` `M` `B` `A` `F` are walkable floor with content; they come only from prefabs. Stairs are never placed inside a prefab. If a prefab ends up cut off, the attempt is retried.
+- Same seed without prefab options gives the same map as before step 8.
 
 ## Status
 
@@ -72,4 +80,5 @@ python -m unittest
 | 5 - Cities and fortresses | done: `chaotic_city` (port of `dgn_build_chaotic_city_level`; params `boxes`, `market`) and `stronghold` (port of `layout_stronghold` on omnigrid; params `min_cell`, `walls`). `walls=true` adds a curtain wall, corner towers and gates (ours, not DCSS). Streets and courtyards are `,` |
 | 6 - Water and lava | done: `basic` now has DCSS diamond rooms, liquid big rooms and `_builder_extras` (rivers, lakes, many pools; more often with higher `depth`, `extras=false` turns them off); new `cave_pools` (port of `layout_cave_pools`; params `depth`, `liquid` = none/water/lava, `pool_size`) |
 | 7 - Noise and nature | done: `noise_cave` (port of `layout_layer_cave`; params `primary` = twisty/angular, `secondary` = none/blobs/angular_rooms/cavern), `forest` (port of `layout_twisted_forest`; params `branch` = forest (outdoor, tree fill) / dungeon (underground, rock fill), `depth`, `streams`), `swamp` (port of `dgn_build_swamp_level`; param `depth` 1-4). No height file: see [map format](map-format.md) |
-| 8+ | todo |
+| 8 - Prefabs | done: `prefab.py` + 6 prefabs (`treasure_closet`, `treasure_hall`, `boss_arena`, `altar_shrine`, `fountain_court`, `monster_den`). Works with every generator. Options `prefabs=N`, `prefab=a,b`, `prefab_tags=boss,...` (CLI `--prefabs`, `--prefab`, `--prefab-tags`). Sidecar JSON. See [prefabs](prefabs.md) |
+| 9+ | todo |

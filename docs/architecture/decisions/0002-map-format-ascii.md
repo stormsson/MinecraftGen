@@ -27,11 +27,16 @@ Initial legend:
 | `w` | deep water: swimmable, but never the only path between two areas |
 | `l` | lava: never part of a path |
 | `t` | tree (or mangrove): blocks movement. Outdoor maps (`forest`, `swamp`) use a ring of trees as their edge |
+| `C` | marker: treasure chest, on walkable floor. Placed by prefabs |
+| `M` | marker: monster spawn, on walkable floor |
+| `B` | marker: boss spawn, on walkable floor |
+| `A` | marker: altar / shrine, on walkable floor |
+| `F` | marker: fountain, on walkable floor |
 
 The legend grows when a generator needs it. Planned additions: [DCSS generator map format](../../dcss-generator/map-format.md).
 
 ## Consequences
 
 - Human-readable, easy to write and test, clean git diffs.
-- No metadata (seed, theme, height): if needed, add a sidecar JSON file without changing the grid.
+- No metadata in the grid (seed, theme, height). Maps with prefabs also get a sidecar `name.json` (generator, seed, entrance/exit, prefab rooms, markers); see [map format](../../dcss-generator/map-format.md). The `.txt` alone is still enough to build the map.
 - 2D only: the reader decides the height.

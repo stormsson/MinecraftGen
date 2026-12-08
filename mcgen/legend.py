@@ -12,7 +12,17 @@ DEEP = "w"     # deep water: swimmable, not counted as a path
 LAVA = "l"     # lava: never a path
 TREE = "t"     # tree (or mangrove): blocks movement
 
-GLYPHS = {WALL, FLOOR, DOOR, UP, DOWN, VOID, OUTDOOR, SHALLOW, DEEP, LAVA, TREE}
-PASSABLE = {FLOOR, DOOR, UP, DOWN, OUTDOOR, SHALLOW}
+
+# Markers: walkable floor with content on it, placed by prefabs (step 8).
+# The reader decides the Minecraft blocks/entities; the JSON sidecar lists them too.
+CHEST = "C"     # treasure chest
+MOB = "M"       # monster spawn
+BOSS = "B"      # boss spawn
+ALTAR = "A"     # altar / shrine
+FOUNTAIN = "F"  # fountain
+MARKERS = {CHEST: "chest", MOB: "mob", BOSS: "boss", ALTAR: "altar", FOUNTAIN: "fountain"}
+
+GLYPHS = {WALL, FLOOR, DOOR, UP, DOWN, VOID, OUTDOOR, SHALLOW, DEEP, LAVA, TREE} | set(MARKERS)
+PASSABLE = {FLOOR, DOOR, UP, DOWN, OUTDOOR, SHALLOW} | set(MARKERS)
 LIQUID = {SHALLOW, DEEP, LAVA}
 SOLID = {WALL, VOID}
