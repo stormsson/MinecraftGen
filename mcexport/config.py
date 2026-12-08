@@ -17,7 +17,7 @@ def load_config(path: str | Path | None = None) -> dict:
         if not path.exists():
             return {}
     path = Path(path)
-    data = json.loads(path.read_text(encoding="utf-8"))
+    data = json.loads(path.read_text(encoding="utf-8-sig"))
     if not isinstance(data, dict):
         raise ValueError(f"{path}: top level must be an object")
     return data

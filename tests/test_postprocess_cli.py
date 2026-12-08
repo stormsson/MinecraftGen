@@ -12,12 +12,12 @@ DESC = {"schema_version": 1, "title": "T", "monsters": {"amount": "few", "mobs":
 
 
 class CliTest(unittest.TestCase):
-    def run_cli(self, cfg: dict) -> list[dict]:
+    def run_cli(self, cfg: dict, bom: bool = False) -> list[dict]:
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
             (d / "level.txt").write_text(LEVEL, encoding="utf-8")
             (d / "adv.yaml").write_text(json.dumps(DESC), encoding="utf-8")   # JSON is YAML
-            (d / "config.json").write_text(json.dumps(cfg), encoding="utf-8")
+            (d / "config.json").write_text(json.dumps(cfg), encoding="utf-8-sig" if bom else "utf-8")
             out = d / "out" / "level_adv.txt"
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
                 rc = main([str(d / "level.txt"), str(d / "adv.yaml"), "--out", str(out),
@@ -30,6 +30,8 @@ class CliTest(unittest.TestCase):
         self.assertTrue(mobs(self.run_cli({})))
         # safe_radius from config.json: the whole map is too close to '<'
         self.assertEqual(mobs(self.run_cli({"postprocess": {"safe_radius": 100}})), [])
+        # a config saved with a UTF-8 BOM (Windows editors) is read too
+        self.assertEqual(mobs(self.run_cli({"postprocess": {"safe_radius": 100}}, bom=True)), [])
 
 
 if __name__ == "__main__":
