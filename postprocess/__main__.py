@@ -14,6 +14,7 @@ from pathlib import Path
 from mccommon.config import datapack_dir, load_config
 from mccommon.grid import anchor_cell
 from mccommon.mapread import map_info, read_map
+from mccommon.sidecar import SIDECAR_VERSION, validate_sidecar
 from mccommon.themes import theme_name
 
 from . import dungeon_map
@@ -64,8 +65,9 @@ def run(map_path: Path, desc_path: Path, seed: int, options: dict | None = None,
     # last, with its own seeded generators: never shifts what the tools above placed
     theme = theme_name(map_info(m)["generator"], (export or {}).get("theme"))
     markers, decor = place_decoration(info, desc, markers, seed, theme, (options or {}).get("decor_rooms", ()))
-    out = {**meta, "markers": markers,
+    out = {"sidecar_version": SIDECAR_VERSION, **meta, "markers": markers,
            "postprocess": {"seed": seed, "description": desc_path.as_posix(), "title": desc["title"]}}
+    out["sidecar_version"] = SIDECAR_VERSION      # first key, and this program's version
     if decor:
         out["postprocess"]["decor_rules"] = decor
     if mid is not None:
@@ -116,6 +118,12 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     for w in warnings:
         print(f"warning: {w}", file=sys.stderr)
+    problems = validate_sidecar(sidecar)      # mccommon/schema/sidecar.schema.json
+    if problems:
+        print(f"error: the sidecar for {out_path} does not match the sidecar schema; nothing written:", file=sys.stderr)
+        for p in problems:
+            print(f"  {p}", file=sys.stderr)
+        return 1
     out_path.parent.mkdir(parents=True, exist_ok=True)
     if out_path.resolve() != map_path.resolve():
         shutil.copyfile(map_path, out_path)

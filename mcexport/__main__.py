@@ -6,6 +6,7 @@ import sys
 
 from mccommon.config import datapack_dir, load_config
 from mccommon.mapread import map_info, read_map
+from mccommon.sidecar import jsonschema_available, validate_sidecar
 
 from .datapack import DEFAULT_EXPORT, dungeon_id, export_model, write_datapack
 from .palette import merge_palette
@@ -36,8 +37,14 @@ def main(argv: list[str] | None = None) -> int:
         if args.id and len(args.maps) != 1:
             raise ValueError("--id works with a single map")
         exports = []
+        if not jsonschema_available():
+            print("warning: jsonschema not installed: sidecar not validated", file=sys.stderr)
         for path in args.maps:
             m = read_map(path)
+            problems = validate_sidecar(m.meta) if m.meta else []
+            if problems:
+                raise ValueError(f"{path}: the sidecar JSON does not match the sidecar schema:\n  "
+                                 + "\n  ".join(problems))
             model = build_model(m, pal, opt["anchor"], int(opt["scale"]))
             exp = export_model(model, dungeon_id(args.id or m.name), source=path, options=opt,
                                markers=m.meta.get("markers"), meta=map_info(m))
