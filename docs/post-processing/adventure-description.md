@@ -61,7 +61,7 @@ Unknown fields are errors, so typos are caught.
 
 | Tool | Required | Optional |
 |---|---|---|
-| `colored_lock` | `color`: red, blue, yellow, green | `key`: `{name, lore, spare, ` + constraints `}` for where the key goes; `door_sign`: sign lines next to the door |
+| `colored_lock` | `color`: red, blue, yellow, green | `key`: `{name, lore, spare, puzzle, difficulty, ` + constraints `}` for where the key goes; `door_sign`: sign lines next to the door |
 | `monster` | `mob` | `count` 1-5 (default 1), `name` |
 | `boss` | `mob`, `name` | `health` 1-200, `drops`: list of stacks or `special_item` ids |
 | `item` | `item` | `count` 1-64 (default 1), `in`: chest (default), barrel, floor |
@@ -69,7 +69,27 @@ Unknown fields are errors, so typos are caught.
 | `book` | `title` (max 32), `pages` | `author`, `in`: lectern (default), chest |
 | `sign` | `lines`: 1 to 4, max 15 chars each | |
 
-`mob` and `item` are Minecraft ids, with or without `minecraft:`. The [traps rule](../rules/traps.md) exists, but the description cannot place traps yet: the schema has no `trap` tool. `puzzle` comes later too.
+`mob` and `item` are Minecraft ids, with or without `minecraft:`. The [traps rule](../rules/traps.md) exists, but the description cannot place traps yet: the schema has no `trap` tool.
+
+### Puzzle keys
+
+A lock's key can come from a puzzle instead of a plain chest. The key then waits in a **locked chest next to the puzzle**, and solving the puzzle opens the chest. The door is unchanged. See the [puzzles rule](../rules/puzzles.md).
+
+```yaml
+- id: red_door
+  tool: colored_lock
+  color: red
+  key: {puzzle: lights_out, difficulty: 2, distance: close}
+```
+
+| Field | Values |
+|---|---|
+| `puzzle` | `lights_out` (copper bulbs), `simon` (memory sequence), `switchboard` (levers and redstone) |
+| `difficulty` | 1 to 3, default 1; only with `puzzle` |
+
+- `spare: true` with `puzzle` is an error: the puzzle is the only source of that key.
+- The placement constraints (`distance`, `near`, `before`, `path`...) say where the puzzle goes.
+- Status: the description is checked, and the puzzle types are built and tested in game. Post-processing does not place puzzles yet ([plan](../design/puzzles/redstone-plan.md), step 6).
 
 ## Checks the schema cannot do
 
@@ -77,11 +97,12 @@ Unknown fields are errors, so typos are caught.
 
 - ids are unique; every `near`, `behind`, `before` and `drops` reference exists;
 - `behind` and `before` point to a `colored_lock`; a key is never `behind` its own door;
+- a key does not have both `spare` and `puzzle`, and `difficulty` needs `puzzle`;
 - one lock per color, max 4 locks (`rules.locks.TOOL`); no loop of locks behind each other;
 - `drops` ids are `special_item` entries with `in: drop`, and every `in: drop` item has a boss that drops it;
 - with `audience: kids`, every mob is in `KID_MOBS`: zombie, husk, drowned, skeleton, stray, spider, cave_spider, slime, silverfish, zombie_villager, pillager, vindicator.
 
-The schema is hand-written. Tests in `tests/test_description.py` check that its enums match the rules' `TOOL` dicts. When there are more tools, generating the schema from the `TOOL` dicts may be worth it.
+The schema is hand-written. Tests in `tests/test_description.py` check that its enums match the rules' `TOOL` dicts and `rules.puzzles.TYPES`. When there are more tools, generating the schema from the `TOOL` dicts may be worth it.
 
 ## Example
 

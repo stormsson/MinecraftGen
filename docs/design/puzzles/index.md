@@ -10,6 +10,7 @@ Research on dungeon puzzles that can be built in **vanilla Minecraft Java 1.21.1
 - [Generation and placement](generation.md): how a generator places puzzles in a map (glyphs, sidecar JSON, lock-and-key graph, solvability).
 - [Minecraft build notes](minecraft-notes.md): commands, Adventure mode, command blocks vs data pack, MCP limits.
 - [Locks and keys](../locks/index.md): detailed study of key-doors and locked chests.
+- [Redstone puzzles plan](redstone-plan.md): lights-out, Simon and switchboard as key sources for colored doors; in-game test results.
 
 ## Summary
 

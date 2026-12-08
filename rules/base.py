@@ -55,6 +55,17 @@ class Rule:
         """Runs at the origin marker after the build. Relative coords (~) are dungeon coords."""
         return []
 
+    def functions(self, ctx: RuleContext) -> dict[str, list[str]]:
+        """Extra functions, name -> lines. Written as <namespace>:<dungeon>/rules/<rule name>/<name>,
+        so hooks and command blocks can call them (see function_name). Names: lowercase a-z, 0-9,
+        _ . - and / for folders."""
+        return {}
+
+
+def function_name(ctx: RuleContext, rule: str, name: str) -> str:
+    """Full name of an extra function of a rule, e.g. mcgen:dun/rules/puzzles/p0/tick."""
+    return f"{ctx.namespace}:{ctx.ident}/rules/{rule}/{name}"
+
 
 def entrance_size(model, anchor: tuple[int, int, int]) -> int:
     """Width in blocks of the '<' cell whose min corner is at `anchor` (feet level): the export

@@ -16,7 +16,7 @@ import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from rules import RuleContext, collect, transform
+from rules import RuleContext, collect, collect_functions, transform
 
 from . import NAMESPACE
 from .manifest import manifest_path, read_manifest, update_manifest, write_manifest
@@ -260,6 +260,8 @@ def export_model(model: Model, ident: str, source: str = "", options: dict | Non
             funcs.append(Function(f"{ident}/rules/built", hooks["built"]))
         if hooks["reset"]:
             funcs.append(Function(f"{ident}/rules/reset", hooks["reset"]))
+        for path, lines in collect_functions(rule_names, ctx).items():
+            funcs.append(Function(f"{ident}/rules/{path}", lines))
 
     wait = Function(f"{ident}/wait", [
         f'execute unless entity {sel} run return run tellraw @a "{ns}: {ident} marker is gone, run /function {fn} again"',

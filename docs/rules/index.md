@@ -15,11 +15,13 @@ Orchestration: game logic around a dungeon that is not part of the map (teleport
 | `on_built(ctx)` | at the dungeon origin marker, after the last block | things inside the dungeon (`~` = dungeon coords) |
 | `on_reset(ctx)` | no position, when the dungeon is reset | undo what the rule placed; find it by entity tag |
 
+- `functions(ctx)` returns extra functions, name -> lines, written as `mcgen:<id>/rules/<rule>/<name>` (`rules.function_name`). Hooks and command blocks call them. Names: lowercase `a-z 0-9 _ . -`, `/` for folders.
+
 - `ctx` (`RuleContext`): `ident` (dungeon id), `namespace`, `anchor` (the anchor cell relative to the origin; `export.anchor`, default the entrance `<`), `markers` (sidecar JSON markers), `ground` (terrain blocks from feet-1 down), `seed`, `generator`, `options` (the `export` config), `model` (the transformed model), `fail_holder` (the score holder for `on_check`), `tag(name)` for entity tags owned by the dungeon.
 - The exporter writes the lines to `mcgen:<id>/rules/start`, `rules/check`, `rules/built` and `rules/reset` and calls them. It knows no rule by name.
 - Rules return text only: no file access, no map changes.
-- Enable in `config.json`: `"export": {"rules": ["start_teleport"]}`. Default: `["underground", "materials", "start_teleport"]`. Order matters: transforms run in list order. `[]` disables all. `config.example.json` enables all seven rules.
-- Rule order: `underground` moves the model, so rules that place things in the dungeon (`start_teleport` for the exit, `locks`, `monsters`, `objects`, `traps`) go after it.
+- Enable in `config.json`: `"export": {"rules": ["start_teleport"]}`. Default: `["underground", "materials", "start_teleport"]`. Order matters: transforms run in list order. `[]` disables all. `config.example.json` enables all rules.
+- Rule order: `underground` moves the model, so rules that place things in the dungeon (`start_teleport` for the exit, `locks`, `monsters`, `objects`, `traps`, `puzzles`) go after it.
 
 ## Adding a rule
 
@@ -39,3 +41,4 @@ Orchestration: game logic around a dungeon that is not part of the map (teleport
 - [monsters](monsters.md): tool `monster`, mobs at fixed spots in fixed numbers; removes `M` spawners
 - [decor](decor.md): tool `decor`, decorative blocks (torches, banners, cobwebs, barrels...) chosen by room type in post-processing
 - [traps](traps.md): tool `trap`, one-cell traps on `^` cells (darts, tripwire, potion, checkpoint, sculk, powder snow)
+- [puzzles](puzzles.md): tool `puzzle`, a locked key chest next to a puzzle; solving it gives the key of a colored door (lights_out, simon, switchboard)

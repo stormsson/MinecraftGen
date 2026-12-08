@@ -17,12 +17,10 @@ The code side of this table is the registry, `postprocess/registry.py`: one `Too
 | `chest` | a chest with given items | `chest` | `items` (list of `{item, count}`), `wall` | start room, forge room | [objects](../rules/objects.md) | rule done; placed for the [first room](start-room.md) kit and the [forge](special-rooms.md) |
 | `furnace` | a furnace with fuel, a crafting table | `furnace`, `crafting_table` | `fuel`, `wall` | forge room | [objects](../rules/objects.md) | done: [forge room](special-rooms.md) and rule |
 | `exit` | the victory at `>`: title, story ending, back to the start | `exit` | `title`, `subtitle`, `lines` | `>` | [start_teleport](../rules/start-teleport.md) | done: [placement](special-rooms.md) and rule |
-| `sign` | a sign with short text | `furnace` | a furnace with fuel, a crafting table | `furnace`, `crafting_table` | `fuel`, `wall` | forge room | [objects](../rules/objects.md) | done: [forge room](special-rooms.md) and rule |
-| `exit` | the victory at `>`: title, story ending, back to the start | `exit` | `title`, `subtitle`, `lines` | `>` | [start_teleport](../rules/start-teleport.md) | done: [placement](special-rooms.md) and rule |
-| `sign` | `lines` (max 4), `wall` side | floor cell next to a wall; near doors and entrances | to write | todo |
+| `sign` | a sign with short text | `sign` | `lines` (max 4), `wall` side | floor cell next to a wall; near doors and entrances | to write | todo |
 | `trap` | one-cell trap | `trap` | `type`, `ammo`, `effect`, `target` | see [traps: placement rules](../design/traps/encoding-and-build.md#placement-rules) | [traps](../rules/traps.md) | rule done |
 | `decor` | a decorative block (torch, banner, cobweb, barrel...) | `decor` | `item`, `block`, `slot`, `wall`, `height`, `room` | by room type, from YAML rulesets; see [decoration](decoration/index.md) | [decor](../rules/decor.md) | done |
-| `puzzle` | lever puzzle, puzzle room | `puzzle`, `gate` | `kind`, `solution`, `opens` | see [puzzles: generation](../design/puzzles/generation.md) | to write | todo (design done) |
+| `puzzle` | a puzzle on a wall (lights-out, Simon, switchboard) and a locked chest with the key of a colored door | `puzzle` | `type`, `color`, `wall`, `chest`, `params` (solution data) | a room on the start side of the lock: wall span 2 cells (lights-out), 4 cells (Simon), clear floor about 4x5 cells (switchboard); see [redstone plan](../design/puzzles/redstone-plan.md#5-placement-in-post-processing) | [puzzles](../rules/puzzles.md) | rule done, all 3 types tested in game; the description accepts `key: {puzzle, difficulty}`; placement todo |
 
 ## Notes per tool
 
