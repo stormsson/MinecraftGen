@@ -60,7 +60,8 @@ def check_access(rows: list[str], markers: list[dict]) -> list[str]:
     Walkable: mccommon.grid.walkable (doors open unless locked, deep water swum)."""
     problems = []
     locks = {(m["x"], m["y"]): m.get("color") for m in _markers(markers, "lock")}
-    keys = [((m["x"], m["y"]), m.get("color")) for m in _markers(markers, "key")]
+    # a puzzle is a key source too: its chest holds the key of its color (rules.puzzles)
+    keys = [((m["x"], m["y"]), m.get("color")) for m in [*_markers(markers, "key"), *_markers(markers, "puzzle")]]
     colors = {c for c in locks.values()}
     for c in sorted(colors - {k for _, k in keys}, key=str):
         problems.append(f"no key for the {c} lock")

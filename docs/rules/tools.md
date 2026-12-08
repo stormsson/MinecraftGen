@@ -24,6 +24,7 @@ Each tool rule module exposes:
 | `book`, `chest` | [objects](objects.md) | `book` with `title`, `pages`; `chest` with `items` | none |
 | `monster` | [monsters](monsters.md) | `monster` with `mob`, `count`, `name` | placement keeps them away from `<` |
 | `trap` | [traps](traps.md) | `trap` with `type`, `ammo`, `effect`, `target` | `check_traps` |
+| `puzzle` | [puzzles](puzzles.md) | `puzzle` with `type`, `color`, `wall`, `chest`, `params` | counts as a key in `check_access` |
 | `decor` | [decor](decor.md) | `decor` with `item`, `block`, `slot`, `wall` | reachability kept by post-processing |
 
-Next candidates (see [design](../design/index.md)): lever puzzles, reward vaults.
+Next candidates (see [design](../design/index.md)): puzzle types (lights-out, Simon, switchboard), reward vaults.

@@ -6,16 +6,20 @@ lines to hooks the exporter calls:
   check   at the dungeon origin marker, chunks loaded, before any block: can stop the build
   built   at the dungeon origin marker, after the last block is placed
   reset   no position (server), when the dungeon is reset: undo what start/built placed
+A rule can also write extra functions (functions), called from hooks or command blocks.
 Enable rules by name in config.json: "export": {"rules": ["start_teleport"]}.
 """
 from __future__ import annotations
 
-from .base import Rule, RuleContext
+import re
+
+from .base import Rule, RuleContext, function_name
 from .decor import Decor
 from .locks import Locks
 from .materials import Materials
 from .monsters import Monsters
 from .objects import Objects
+from .puzzles import Puzzles
 from .start_teleport import StartTeleport
 from .traps import Traps
 from .underground import Underground
@@ -29,6 +33,7 @@ RULES: dict[str, type[Rule]] = {
     Objects.name: Objects,
     Traps.name: Traps,
     Decor.name: Decor,
+    Puzzles.name: Puzzles,
 }
 
 HOOKS = ("start", "check", "built", "reset")
@@ -58,4 +63,19 @@ def collect(names: list[str], ctx: RuleContext) -> dict[str, list[str]]:
     return out
 
 
-__all__ = ["HOOKS", "RULES", "Rule", "RuleContext", "collect", "transform"]
+FUNCTION_NAME = re.compile(r"[a-z0-9_.-]+(/[a-z0-9_.-]+)*")
+
+
+def collect_functions(names: list[str], ctx: RuleContext) -> dict[str, list[str]]:
+    """Extra functions of the named rules, path under rules/ ("<rule>/<name>") -> lines."""
+    out: dict[str, list[str]] = {}
+    for name, rule in zip(names, _rules(names)):
+        for fname, lines in (rule.functions(ctx) or {}).items():
+            if not FUNCTION_NAME.fullmatch(fname):
+                raise ValueError(f"rule {name}: bad function name {fname!r}")
+            out[f"{name}/{fname}"] = list(lines)
+    return out
+
+
+__all__ = ["HOOKS", "RULES", "Rule", "RuleContext", "collect", "collect_functions", "function_name",
+           "transform"]
