@@ -19,7 +19,7 @@ Not to be confused with geometry clean-up (zonify, connectivity, stairs) in [DCS
 - **Tools, not hard-coding.** Each content type is a [tool](../rules/tools.md). Post-processing decides *where* and *with which parameters*; a rule in `rules/` decides *how* it is built. The two sides share one contract: the `markers` list in the sidecar JSON.
 - **The grid is not changed.** Post-processing writes only to the sidecar JSON. The `.txt` stays the generator's output, so the same map can be dressed with different adventures.
 - **The description says what, the map says where.** The adventure description names things (a red key, a goblin boss, a diary page). Post-processing finds cells for them on this map.
-- **Always solvable** (planned). Every result passes the [checks](checks.md). Otherwise the step retries with another seed or fails with a clear message. The checks and retries are not implemented yet.
+- **Always solvable.** Every result passes the [checks](checks.md). Otherwise the step retries with a derived seed or fails with a clear message. mcexport runs the checks again before writing (`--no-check` to skip).
 - **Seeded.** Same map + same description + same seed = same result. Each tool draws from its own stream, `random.Random(f"{seed}:{tool}")` (`postprocess/rng.py`: `start_room`, `monsters`, `forge`; decoration one per zone), so adding or changing one tool never moves what another placed. Since December 2026 the first room and the monsters no longer share one generator: for the same seed they land on other cells than before.
 
 ## Documents

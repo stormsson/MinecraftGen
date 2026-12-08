@@ -17,6 +17,7 @@ from mccommon.mapread import map_info, read_map
 from mccommon.themes import theme_name
 
 from . import dungeon_map
+from .checks import check_level
 from .decoration import place_decoration
 from .description import DescriptionError, load_description
 from .mapinfo import analyse
@@ -31,12 +32,49 @@ def wants_map(desc: dict) -> bool:
     return bool(start) and start.get("map", True)
 
 
+MAX_ATTEMPTS = 8    # placement retries (derived seeds) before giving up
+PLACED_TOOLS = ("monster",)   # description tools that post-processing places today
+
+
+class CheckError(ValueError):
+    """Placement never passed the checks (postprocess/checks.py)."""
+
+    def __init__(self, message: str, problems: list[str]):
+        self.problems = problems
+        super().__init__(message + "".join(f"\n  - {p}" for p in problems))
+
+
+def required_ids(desc: dict) -> list[str]:
+    """Ids of required description entries that post-processing places: the checks need them
+    reached (written to the sidecar as postprocess.required, so mcexport checks them too)."""
+    return [e["id"] for e in desc.get("content", []) if e.get("required") and e["tool"] in PLACED_TOOLS]
+
+
+def place_all(info, desc: dict, markers: list[dict], seed, options: dict | None, theme: str,
+              map_id: int | None) -> tuple[list[dict], list[str], list]:
+    """Every placement tool in order, each with its own random stream. Returns (markers,
+    warnings, decor rules used)."""
+    markers, warnings = place_start_room(info, desc, markers, tool_rng(seed, "start_room"), map_id)
+    markers, more = place_monsters(info, desc, markers, tool_rng(seed, "monsters"), options)
+    warnings += more
+    markers, more = place_forge(info, desc, markers, seed)   # tool_rng(seed, "forge") inside
+    warnings += more
+    victory = exit_marker(info, desc)
+    if victory is not None:
+        markers.append(victory)
+    # last, with its own seeded generators: never shifts what the tools above placed
+    markers, decor = place_decoration(info, desc, markers, seed, theme, (options or {}).get("decor_rooms", ()))
+    return markers, warnings, decor
+
+
 def run(map_path: Path, desc_path: Path, seed: int, options: dict | None = None,
         ident: str = "dungeon", export: dict | None = None) -> tuple[dict, list[str], dict | None]:
     """Returns (sidecar dict, warnings, dungeon map or None: {colors, scale, center, tracking}).
     `options`: the postprocess section of config.json (safe_radius, spacing).
     `export`: the export section of config.json. With placement "fixed" the map sits on the real
-    blocks and shows the player."""
+    blocks and shows the player.
+    Placement is checked (postprocess/checks.py); on problems it is retried with derived seeds,
+    then CheckError lists them."""
     m = read_map(map_path)
     rows, meta = m.rows, m.meta
     desc = load_description(desc_path)
@@ -53,19 +91,23 @@ def run(map_path: Path, desc_path: Path, seed: int, options: dict | None = None,
             dmap = {"colors": dungeon_map.render(rows, meta.get("markers")), "scale": 0, "center": (0, 0),
                     "tracking": False}
     mid = dungeon_map.map_id(ident, dmap["colors"], dmap["center"]) if dmap else None
-    markers, warnings = place_start_room(info, desc, meta.get("markers", []), tool_rng(seed, "start_room"), mid)
-    markers, more = place_monsters(info, desc, markers, tool_rng(seed, "monsters"), options)
-    warnings += more
-    markers, more = place_forge(info, desc, markers, seed)   # tool_rng(seed, "forge") inside
-    warnings += more
-    victory = exit_marker(info, desc)
-    if victory is not None:
-        markers.append(victory)
-    # last, with its own seeded generators: never shifts what the tools above placed
     theme = theme_name(map_info(m)["generator"], (export or {}).get("theme"))
-    markers, decor = place_decoration(info, desc, markers, seed, theme, (options or {}).get("decor_rooms", ()))
+    required = required_ids(desc)
+    problems: list[str] = []
+    for attempt in range(MAX_ATTEMPTS):
+        pseed = seed if attempt == 0 else f"{seed}.{attempt}"     # derived seed for a retry
+        markers, warnings, decor = place_all(info, desc, meta.get("markers", []), pseed, options, theme, mid)
+        problems = check_level(rows, markers, required, options)
+        if not problems:
+            break
+    else:
+        raise CheckError(f"{map_path.name}: no valid placement in {MAX_ATTEMPTS} attempts", problems)
     out = {**meta, "markers": markers,
            "postprocess": {"seed": seed, "description": desc_path.as_posix(), "title": desc["title"]}}
+    if attempt:
+        out["postprocess"]["attempt"] = attempt
+    if required:
+        out["postprocess"]["required"] = required
     if decor:
         out["postprocess"]["decor_rules"] = decor
     if mid is not None:

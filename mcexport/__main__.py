@@ -6,6 +6,7 @@ import sys
 
 from mccommon.config import datapack_dir, load_config
 from mccommon.mapread import map_info, read_map
+from postprocess.checks import check_level
 
 from .datapack import DEFAULT_EXPORT, dungeon_id, export_model, write_datapack
 from .palette import merge_palette
@@ -23,6 +24,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--placement", choices=["front", "feet", "fixed"],
                     help="front: build ahead of you (default); feet: anchor cell at your feet; fixed: at export.origin")
     ap.add_argument("--player", help="player the build is placed around (default @s: whoever runs the function)")
+    ap.add_argument("--no-check", action="store_true",
+                    help="skip the solvability checks (postprocess/checks.py) that gate the export")
     ap.add_argument("--dry-run", action="store_true", help="print stats, write nothing")
     args = ap.parse_args(argv)
 
@@ -38,6 +41,12 @@ def main(argv: list[str] | None = None) -> int:
         exports = []
         for path in args.maps:
             m = read_map(path)
+            if not args.no_check:
+                problems = check_level(m.rows, m.meta.get("markers"),
+                                       (m.meta.get("postprocess") or {}).get("required", []), cfg.get("postprocess"))
+                if problems:
+                    raise ValueError(f"{path}: {len(problems)} check problem(s), nothing written "
+                                     "(--no-check to export anyway)" + "".join(f"\n  - {p}" for p in problems))
             model = build_model(m, pal, opt["anchor"], int(opt["scale"]))
             exp = export_model(model, dungeon_id(args.id or m.name), source=path, options=opt,
                                markers=m.meta.get("markers"), meta=map_info(m))

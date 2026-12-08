@@ -29,6 +29,7 @@ Writes `<minecraft_dir>/saves/<world>/datapacks/mcgen/`. Several maps at once: `
 | `--anchor entrance\|center\|corner` | map cell whose floor is level with your feet (and at your feet with `feet`) |
 | `--config PATH` | other config file |
 | `--dry-run` | print size and command count, write nothing |
+| `--no-check` | skip the [checks](../post-processing/checks.md) (reachability, marker cells) that otherwise stop the export of a broken map |
 
 `export.scale` (default 2) and `export.origin` (for `fixed`) have no CLI option: set them in `config.json`.
 
