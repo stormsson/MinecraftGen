@@ -1,13 +1,13 @@
-# Architettura
+# Architecture
 
-Componenti, flussi di dati, pipeline di generazione.
+Components, data flows, generation pipeline.
 
-[↑ Indice](../index.md)
+[↑ Index](../index.md)
 
-## Sottosezioni
+## Subsections
 
-- [Decisioni (ADR)](decisions/index.md)
+- [Decisions (ADR)](decisions/index.md)
 
-## Documenti
+## Documents
 
-- [Pipeline di generazione](pipeline.md): generatore → file → lettore → MCP
+- [Generation pipeline](pipeline.md): generator → file → reader → MCP

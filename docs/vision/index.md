@@ -1,9 +1,9 @@
-# Visione
+# Vision
 
-Obiettivi del progetto, scope, glossario.
+Project goals, scope, glossary.
 
-[↑ Indice](../index.md)
+[↑ Index](../index.md)
 
-## Documenti
+## Documents
 
-- [Panoramica](overview.md): obiettivo, primo modulo, principi
+- [Overview](overview.md): goal, first module, principles

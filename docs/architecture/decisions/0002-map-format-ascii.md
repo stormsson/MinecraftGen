@@ -1,32 +1,32 @@
-# 0002 - Formato mappa: griglia ASCII
+# 0002 - Map format: ASCII grid
 
-[↑ Decisioni](index.md)
+[↑ Decisions](index.md)
 
-**Stato:** accettata
+**Status:** accepted
 
-## Contesto
+## Context
 
-Serve un formato intermedio tra generatore e lettore. Priorità: semplicità e velocità di delivery.
+We need an intermediate format between generator and reader. Priority: simplicity and delivery speed.
 
-## Decisione
+## Decision
 
-Un file `.txt` per mappa: una griglia di caratteri, una riga di testo per riga della mappa, un livello per file. Stesso approccio delle mappe DCSS.
+One `.txt` file per map: a character grid, one text line per map row, one level per file. Same approach as DCSS maps.
 
-Legenda iniziale:
+Initial legend:
 
-| Carattere | Significato |
+| Char | Meaning |
 |---|---|
-| `#` | muro |
-| `.` | pavimento |
-| `+` | porta |
-| `<` | ingresso / scala su |
-| `>` | uscita / scala giù |
-| ` ` (spazio) | vuoto / roccia piena |
+| `#` | wall |
+| `.` | floor |
+| `+` | door |
+| `<` | entrance / up stairs |
+| `>` | exit / down stairs |
+| ` ` (space) | void / solid rock |
 
-La legenda si estende quando un generatore ne ha bisogno.
+The legend grows when a generator needs it.
 
-## Conseguenze
+## Consequences
 
-- Leggibile a occhio, facile da scrivere e testare, diff chiari in git.
-- Niente metadati (seed, tema, altezza): se serviranno, si aggiunge un file JSON accanto, senza cambiare la griglia.
-- Solo 2D: l'altezza la decide il lettore.
+- Human-readable, easy to write and test, clean git diffs.
+- No metadata (seed, theme, height): if needed, add a sidecar JSON file without changing the grid.
+- 2D only: the reader decides the height.

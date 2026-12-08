@@ -1,18 +1,18 @@
 # DCSS generator
 
-Analisi dei generatori di mappe di [Dungeon Crawl Stone Soup](https://github.com/crawl/crawl) (DCSS) e piano per replicarne versioni semplificate in Python, per dungeon Minecraft Java.
+Analysis of the map generators of [Dungeon Crawl Stone Soup](https://github.com/crawl/crawl) (DCSS), and a plan to port simplified versions to Python for Minecraft Java dungeons.
 
-Riferimento sorgente: `crawl/crawl`, commit `827133e` (7 dic 2026).
+Source reference: `crawl/crawl`, commit `827133e` (Dec 7, 2026).
 
-[↑ Indice](../index.md)
+[↑ Index](../index.md)
 
-## Sottocartelle
+## Subfolders
 
-- [Generatori](generatori/index.md): una scheda per famiglia di generatori
+- [Generators](generators/index.md): one page per generator family
 
-## Documenti
+## Documents
 
-- [Panoramica](panoramica.md): come DCSS costruisce un livello (pipeline, concetti, file chiave)
-- [Catalogo](catalogo.md): tabella di tutti i layout, famiglia, algoritmo, difficoltà di port
-- [Roadmap](roadmap.md): ordine di implementazione proposto
-- [Formato mappa](formato-mappa.md): uso del formato ASCII ([ADR 0002](../architecture/decisions/0002-map-format-ascii.md)) e estensioni proposte
+- [Overview](overview.md): how DCSS builds a level (pipeline, concepts, key files)
+- [Catalog](catalog.md): all layouts, family, algorithm, port difficulty
+- [Roadmap](roadmap.md): proposed implementation order
+- [Map format](map-format.md): use of the ASCII format ([ADR 0002](../architecture/decisions/0002-map-format-ascii.md)) and proposed extensions

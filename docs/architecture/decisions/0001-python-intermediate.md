@@ -1,18 +1,18 @@
-# 0001 - Python per i materiali intermedi
+# 0001 - Python for intermediate artifacts
 
-[↑ Decisioni](index.md)
+[↑ Decisions](index.md)
 
-**Stato:** accettata
+**Status:** accepted
 
-## Contesto
+## Context
 
-I generatori producono file intermedi che poi alimentano l'MCP. Serve un linguaggio rapido per prototipare algoritmi di generazione mappe.
+Generators produce intermediate files that later feed the MCP. We need a language that makes prototyping map generation algorithms fast.
 
-## Decisione
+## Decision
 
-Usare Python per generatori e lettore della mappa.
+Use Python for the generators and the map reader.
 
-## Conseguenze
+## Consequences
 
-- Prototipazione rapida, buone librerie (numpy, noise, ecc.).
-- Il codice C++/Lua di DCSS va riscritto, non riusato.
+- Fast prototyping, good libraries (numpy, noise, etc.).
+- DCSS C++/Lua code is rewritten, not reused.

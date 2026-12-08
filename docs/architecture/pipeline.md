@@ -1,23 +1,23 @@
-# Pipeline di generazione
+# Generation pipeline
 
-[↑ Architettura](index.md)
+[↑ Architecture](index.md)
 
 ```
-[Generatore mappa] --> file mappa su disco --> [Lettore mappa] --> MCP --> mondo Minecraft
+[Map generator] --> map file on disk --> [Map reader] --> MCP --> Minecraft world
 ```
 
-1. **Generatore**: crea una mappa (dungeon, caverna, struttura) e la salva su disco.
-2. **File mappa**: rappresentazione intermedia, indipendente da Minecraft. Formato: griglia ASCII, vedi [0002](decisions/0002-map-format-ascii.md).
-3. **Lettore**: legge il file e lo traduce in operazioni per l'MCP.
-4. **MCP**: costruisce il risultato nel mondo.
+1. **Generator**: creates a map (dungeon, cave, structure) and saves it to disk.
+2. **Map file**: intermediate representation, independent of Minecraft. Format: ASCII grid, see [0002](decisions/0002-map-format-ascii.md).
+3. **Reader**: reads the file and translates it into MCP operations.
+4. **MCP**: builds the result in the world.
 
-Vantaggi: i generatori si testano senza Minecraft; il file si può ispezionare, versionare e rigenerare dallo stesso seed.
+Benefits: generators are testable without Minecraft; the file can be inspected, versioned and regenerated from the same seed.
 
-## Decisioni collegate
+## Related decisions
 
-- [0001 - Python per i materiali intermedi](decisions/0001-python-intermediate.md)
-- [0002 - Formato mappa: griglia ASCII](decisions/0002-map-format-ascii.md)
+- [0001 - Python for intermediate artifacts](decisions/0001-python-intermediate.md)
+- [0002 - Map format: ASCII grid](decisions/0002-map-format-ascii.md)
 
-## Da definire
+## Open points
 
-- Mappatura celle → blocchi Minecraft.
+- Mapping of cells to Minecraft blocks.

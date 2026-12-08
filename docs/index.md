@@ -1,13 +1,13 @@
-# Documentazione MinecraftGen
+# MinecraftGen Documentation
 
-Generatore di avventure per Minecraft.
+Adventure generator for Minecraft.
 
-## Sezioni
+## Sections
 
-- [Visione](vision/index.md): obiettivi, scope, glossario
-- [Requisiti](requirements/index.md): funzionali e non funzionali
-- [Design](design/index.md): struttura delle avventure, contenuti generati
-- [Architettura](architecture/index.md): componenti, flussi, decisioni
-- [Minecraft](minecraft/index.md): riferimenti tecnici (edition, formati, API)
-- [Guide](guides/index.md): setup, sviluppo, contributi
-- [DCSS generator](dcss-generator/index.md): analisi dei generatori di mappe di DCSS e roadmap per replicarli
+- [Vision](vision/index.md): goals, scope, glossary
+- [Requirements](requirements/index.md): functional and non-functional
+- [Design](design/index.md): adventure structure, generated content
+- [Architecture](architecture/index.md): components, flows, decisions
+- [Minecraft](minecraft/index.md): technical references (edition, formats, API)
+- [Guides](guides/index.md): setup, development, contributing
+- [DCSS generator](dcss-generator/index.md): analysis of DCSS map generators and roadmap to port them

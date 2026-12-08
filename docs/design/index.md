@@ -1,9 +1,9 @@
 # Design
 
-Design delle avventure: struttura, quest, NPC, ambientazioni, contenuti generati.
+Adventure design: structure, quests, NPCs, settings, generated content.
 
-[↑ Indice](../index.md)
+[↑ Index](../index.md)
 
-## Documenti
+## Documents
 
-_Nessun documento._
+_No documents yet._

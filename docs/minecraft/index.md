@@ -1,9 +1,9 @@
 # Minecraft
 
-Riferimenti tecnici: edition e versione target, formati di output (datapack, structure/NBT, comandi), API.
+Technical references: target edition and version, output formats, MCP.
 
-[↑ Indice](../index.md)
+[↑ Index](../index.md)
 
-## Documenti
+## Documents
 
-- [Target](target.md): edition, versione, MCP
+- [Target](target.md): edition, version, MCP

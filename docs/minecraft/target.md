@@ -2,13 +2,13 @@
 
 [↑ Minecraft](index.md)
 
-| Voce | Valore |
+| Item | Value |
 |---|---|
 | Edition | Java |
-| Versione | ultima 1.21.x supportata dall'MCP |
-| Costruzione nel mondo | tramite MCP |
+| Version | latest 1.21.x supported by the MCP |
+| In-world building | via MCP |
 
-## Da definire
+## Open points
 
-- Quale server MCP e quali tool usa (es. posizionamento blocchi, comandi `/fill`, `/setblock`, structure).
-- Limiti pratici: dimensione massima di un dungeon, velocità di costruzione.
+- Which MCP server and which tools (block placement, `/fill`, `/setblock`, structures).
+- Practical limits: max dungeon size, build speed.

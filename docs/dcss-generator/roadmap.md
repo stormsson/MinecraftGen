@@ -1,27 +1,27 @@
-# Roadmap di implementazione
+# Implementation roadmap
 
 [↑ DCSS generator](index.md)
 
-Ordine proposto: ogni passo produce un dungeon giocabile in Minecraft e riusa il precedente. Complessità crescente, primitive condivise prima.
+Proposed order: each step yields a playable Minecraft dungeon and reuses the previous ones. Growing complexity, shared primitives first.
 
-| # | Passo | Generatori DCSS di riferimento | Nuovi glifi | Perché qui |
+| # | Step | DCSS reference | New glyphs | Why here |
 |---|---|---|---|---|
-| 0 | **Fondamenta**: modello griglia, RNG con seed, writer/reader `.txt`, anteprima ASCII/PNG, `zonify`, connettività, retry, scale (BFS) | `zonify`, `_dgn_verify_connectivity` | `# . + < >` | tutto il resto ci si appoggia; il lettore MCP si testa su una mappa fissa |
-| 1 | **Caverna spotty** | `layout_caves` (`spotty_map`) | - | il generatore più semplice: valida la pipeline end-to-end |
-| 2 | **Stanze e corridoi** (roguey, poi basic) | `layout_roguey`, `layout_basic` | - | il "dungeon antico" classico |
-| 3 | **Labirinto** (backtracker + cicli) | `dig_maze`, `layout_grid_maze` | - | piccolo, riusa la griglia di celle del passo 2 |
-| 4 | **Caverne avanzate**: automa cellulare, `delve` | `layout_twisted_cavern` | - | varietà di caverne con pochi parametri |
-| 5 | **Città / fortezza** (scatole sovrapposte, poi BSP) | `layout_chaotic_city`, `layout_stronghold` | `,` pavimento all'aperto | introduce interno/esterno |
-| 6 | **Acqua e lava come extra**: laghi, fiumi, pozze | `_build_lake`, `_build_river`, `add_pools` | `~ w l` | si applica sopra i layout già fatti |
-| 7 | **Rumore e natura**: caverne a rumore, foresta, palude a heightmap | `layer_cave`, `twisted_forest`, `basic_swamp` | `t` | prima altezza vera (file opzionale) |
-| 8 | **Prefab / vault**: formato prefab, stamp, rotazioni, aggancio `@` | `.des` minivault | `@`, marker | contenuto "avventura" dentro i layout |
-| 9 | **Composti**: quadranti con generatori diversi, sale concentriche, layout multi-livello collegati da `<` `>` | `twisted_cross`, `pan_divisions`, `onion` | - | combina tutto |
-| 10 | **Hyper**: stanze agganciate ai muri, hypervault maze | `hyper_*.lua`, `v_layouts.lua` | - | il più complesso, ha senso solo con molti prefab |
+| 0 | **Foundations**: grid model, seeded RNG, `.txt` writer/reader, ASCII/PNG preview, `zonify`, connectivity, retry, stairs (BFS) | `zonify`, `_dgn_verify_connectivity` | `# . + < >` | everything builds on it; the MCP reader is tested on a fixed map |
+| 1 | **Spotty cave** | `layout_caves` (`spotty_map`) | - | simplest generator: validates the pipeline end to end |
+| 2 | **Rooms and corridors** (roguey, then basic) | `layout_roguey`, `layout_basic` | - | the classic "ancient dungeon" |
+| 3 | **Maze** (backtracker + loops) | `dig_maze`, `layout_grid_maze` | - | small, reuses the cell grid from step 2 |
+| 4 | **Advanced caves**: cellular automaton, `delve` | `layout_twisted_cavern` | - | cave variety from few parameters |
+| 5 | **City / fortress** (overlapping boxes, then BSP) | `layout_chaotic_city`, `layout_stronghold` | `,` outdoor floor | introduces indoor/outdoor |
+| 6 | **Water and lava extras**: lakes, rivers, pools | `_build_lake`, `_build_river`, `add_pools` | `~ w l` | applied on top of existing layouts |
+| 7 | **Noise and nature**: noise caves, forest, heightmap swamp | `layer_cave`, `twisted_forest`, `basic_swamp` | `t` | first real height (optional file) |
+| 8 | **Prefabs / vaults**: prefab format, stamping, rotations, `@` attach | `.des` minivaults | `@`, markers | "adventure" content inside layouts |
+| 9 | **Composites**: quadrants with different generators, concentric halls, multi-level layouts linked by `<` `>` | `twisted_cross`, `pan_divisions`, `onion` | - | combines everything |
+| 10 | **Hyper**: rooms attached to walls, hypervault maze | `hyper_*.lua`, `v_layouts.lua` | - | most complex, only worth it with many prefabs |
 
-Fuori scope (per ora): Abyss (mappa che cambia mentre giochi), Shoals completo con maree, geoelf.
+Out of scope for now: Abyss (map shifting while you play), full Shoals with tides, geoelf.
 
-## Definizione di "fatto" per ogni passo
+## Definition of done per step
 
-- `python -m ... --gen <nome> --seed N --out mappa.txt` produce una mappa valida (connessa, area minima).
-- Test: stesso seed → stessa mappa; 100 seed senza errori.
-- Il lettore la costruisce in Minecraft senza modifiche al lettore (salvo nuovi glifi).
+- `python -m ... --gen <name> --seed N --out map.txt` writes a valid map (connected, minimum area).
+- Tests: same seed → same map; 100 seeds without errors.
+- The reader builds it in Minecraft with no reader changes (except new glyphs).

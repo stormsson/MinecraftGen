@@ -1,9 +1,9 @@
-# Guide
+# Guides
 
-Setup ambiente, workflow di sviluppo, convenzioni.
+Environment setup, development workflow, conventions.
 
-[↑ Indice](../index.md)
+[↑ Index](../index.md)
 
-## Documenti
+## Documents
 
-_Nessun documento._
+_No documents yet._

@@ -1,21 +1,22 @@
-# Panoramica
+# Overview
 
-[↑ Visione](index.md)
+[↑ Vision](index.md)
 
-## Obiettivo
+## Goal
 
-Generare avventure per **Minecraft Java Edition**. Il generatore non scrive direttamente nel mondo: produce un insieme di informazioni (mappe, strutture, metadati) che vengono passate a un **MCP** (server Minecraft MCP), che costruisce l'avventura in gioco.
+Generate adventures for **Minecraft Java Edition**. The generator does not write to the world directly: it produces a set of data (maps, structures, metadata) that is passed to an **MCP** (Minecraft MCP server), which builds the adventure in game.
 
-## Primo modulo: generatori di dungeon
+## First module: dungeon generators
 
-Replicare in modo graduale e semplificato i generatori di mappe del roguelike open source [Dungeon Crawl Stone Soup](https://github.com/crawl/crawl) (strutture, caverne, dungeon antichi, ecc.), per ottenere dungeon diversi in Minecraft. Dettagli in `docs/dcss-generator/`.
+Gradually replicate, in simplified form, the map generators of the open source roguelike [Dungeon Crawl Stone Soup](https://github.com/crawl/crawl) (structures, caves, ancient dungeons, etc.) to produce varied dungeons in Minecraft. Details in [DCSS generator](../dcss-generator/index.md).
 
-## Principi
+## Principles
 
-- Generazione e costruzione separate: la mappa è un file su disco, indipendente dall'MCP.
-- Avanzamento incrementale: un generatore alla volta, dal più semplice.
+- Generation and building are separate: the map is a file on disk, independent of the MCP.
+- Incremental delivery: one generator at a time, simplest first.
+- Simplest option wins when in doubt, to speed up delivery.
+- All documentation is in English.
 
-## Da definire
+## Open points
 
-- Versione Java target.
-- Elementi dell'avventura oltre alla mappa (quest, NPC, loot, trama).
+- Adventure elements beyond the map (quests, NPCs, loot, story).

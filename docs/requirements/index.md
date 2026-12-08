@@ -1,9 +1,9 @@
-# Requisiti
+# Requirements
 
-Requisiti funzionali e non funzionali.
+Functional and non-functional requirements.
 
-[↑ Indice](../index.md)
+[↑ Index](../index.md)
 
-## Documenti
+## Documents
 
-_Nessun documento._
+_No documents yet._
