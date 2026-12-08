@@ -1,0 +1,131 @@
+"""Monster placement: turns the description's monsters into `monster` markers.
+
+Two sources:
+- `content` entries with `tool: monster` (named, with constraints);
+- the `monsters: {amount, mobs}` filler.
+
+Spots: free `M` anchors first, then open floor cells. Never within `safe_radius` walk cells of
+'<', never next to '>', at least `spacing` cells apart. Filler prefers cells off the main path.
+"""
+from __future__ import annotations
+
+import random
+
+from .mapinfo import Cell, MapInfo
+
+GROUPS = {"none": 0, "few": 3, "some": 6, "many": 10}
+SAFE_RADIUS = 10   # walk cells from '<' with no monsters
+SPACING = 6        # min distance (Chebyshev, cells) between two monster spots
+MIN_OPEN = 5       # walkable neighbours (of 8) for a free cell: rooms, not corridors
+MAX_COUNT = {"kids": 2, "normal": 3}   # filler mobs per spot
+UNSUPPORTED = ("near", "behind", "before")  # need locks placement: later step
+
+
+class PlacementError(ValueError):
+    pass
+
+
+def mob_id(mob: str) -> str:
+    return mob if ":" in mob else f"minecraft:{mob}"
+
+
+def _cheb(a: Cell, b: Cell) -> int:
+    return max(abs(a[0] - b[0]), abs(a[1] - b[1]))
+
+
+def place_monsters(info: MapInfo, desc: dict, markers: list[dict], rng: random.Random,
+                   options: dict | None = None) -> tuple[list[dict], list[str]]:
+    """Returns (new marker list, warnings). Raises PlacementError for a required entry that
+    cannot be placed."""
+    opt = options or {}
+    safe = int(opt.get("safe_radius", SAFE_RADIUS))
+    spacing = int(opt.get("spacing", SPACING))
+    audience = desc.get("audience", "kids")
+    warnings: list[str] = []
+    out = [dict(m) for m in markers]
+    taken = {(m["x"], m["y"]) for m in out}
+    spots: list[Cell] = []          # monster spots placed so far
+
+    def safe_cell(c: Cell) -> bool:
+        if info.dist.get(c, -1) < safe:
+            return False
+        if info.exit is not None and _cheb(c, info.exit) <= 1:
+            return False
+        return all(_cheb(c, s) >= spacing for s in spots)
+
+    anchors = [m for m in out if m.get("glyph") == "M" and "mob" not in m]
+
+    def free_anchor_cells() -> list[Cell]:
+        return [(m["x"], m["y"]) for m in anchors if "mob" not in m and safe_cell((m["x"], m["y"]))]
+
+    def free_cells() -> list[Cell]:
+        return [c for c in info.dist
+                if info.glyph(c) in ".," and c not in taken and info.openness(c) >= MIN_OPEN and safe_cell(c)]
+
+    def put(c: Cell, marker: dict) -> None:
+        anchor = next((m for m in anchors if (m["x"], m["y"]) == c), None)
+        if anchor is not None:
+            anchor.update(marker, kind="monster")
+        else:
+            out.append({"kind": "monster", "x": c[0], "y": c[1], **marker})
+            taken.add(c)
+        spots.append(c)
+
+    # 1. named entries
+    for e in [e for e in desc.get("content", []) if e["tool"] == "monster"]:
+        for k in UNSUPPORTED:
+            if k in e:
+                warnings.append(f"{e['id']}: '{k}' is not supported yet, ignored")
+        ok = _filter(info, e)
+        cands = [c for c in free_anchor_cells() if ok(c)] or sorted(c for c in free_cells() if ok(c))
+        cands = _by_distance(info, cands, e.get("distance"))
+        if not cands:
+            msg = f"{e['id']}: no free cell fits its constraints"
+            if e.get("required"):
+                raise PlacementError(msg)
+            warnings.append(msg + ", skipped")
+            continue
+        marker = {"id": e["id"], "source": e["id"], "mob": mob_id(e["mob"]), "count": e.get("count", 1)}
+        if "name" in e:
+            marker["name"] = e["name"]
+        put(rng.choice(cands), marker)
+
+    # 2. filler
+    filler = desc.get("monsters") or {}
+    groups = GROUPS[filler.get("amount", "none")] if filler else 0
+    mobs = [mob_id(m) for m in filler.get("mobs", ["zombie"])]
+    max_count = MAX_COUNT.get(audience, 2)
+    for i in range(groups):
+        cands = free_anchor_cells()
+        if not cands:
+            free = sorted(free_cells())
+            cands = [c for c in free if c not in info.path] or free
+        if not cands:
+            warnings.append(f"monsters: room for {i} of {groups} groups only")
+            break
+        put(rng.choice(cands), {"id": f"monsters_{i + 1}", "source": "monsters",
+                                "mob": rng.choice(mobs), "count": rng.randint(1, max_count)})
+    return out, warnings
+
+
+def _filter(info: MapInfo, e: dict):
+    path, room = e.get("path"), e.get("in_room")
+
+    def ok(c: Cell) -> bool:
+        if path == "main" and c not in info.path:
+            return False
+        if path == "side" and c in info.path:
+            return False
+        if room and not info.in_prefab(c, room):
+            return False
+        return True
+    return ok
+
+
+def _by_distance(info: MapInfo, cands: list[Cell], distance: str | None) -> list[Cell]:
+    """close: nearest third from '<'; far: farthest third."""
+    if not distance or len(cands) < 3:
+        return cands
+    ordered = sorted(cands, key=lambda c: (info.dist[c], c))
+    third = max(1, len(ordered) // 3)
+    return ordered[:third] if distance == "close" else ordered[-third:]

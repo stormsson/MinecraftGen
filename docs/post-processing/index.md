@@ -10,7 +10,7 @@ The step after map generation and before export. It takes a generated map plus a
                               adventure description (written elsewhere)
 ```
 
-Code: package `postprocess/`. Done so far: the [adventure description](adventure-description.md) schema and loader. Placement, checks and output are still docs only. Decision: [ADR 0004](../architecture/decisions/0004-content-post-processing.md).
+Code: package `postprocess/`. Done so far: the [adventure description](adventure-description.md) schema and loader, [first room](start-room.md) and [monster placement](monsters.md) (`python -m postprocess MAP.txt ADVENTURE.yaml`). Other tools and the checks are still docs only. Decision: [ADR 0004](../architecture/decisions/0004-content-post-processing.md).
 
 Not to be confused with geometry clean-up (zonify, connectivity, stairs) in [DCSS generator / 07 - Post-processing](../dcss-generator/generators/07-post-processing.md). That runs inside the generator. This step runs on a finished, valid map.
 
@@ -30,3 +30,6 @@ Not to be confused with geometry clean-up (zonify, connectivity, stairs) in [DCS
 - [Output](output.md): sidecar JSON markers written by this step
 - [Checks](checks.md): reachability and solvability checks
 - [Adventure description](adventure-description.md): YAML + JSON Schema, what it must contain, example
+- [Authoring guide](authoring-guide.md): self-contained guide (pasteable as an LLM prompt) to turn a story into a valid adventure YAML
+- [Monster placement](monsters.md): first placement tool, CLI
+- [First room](start-room.md): intro book on a lectern and the starting kit in a chest

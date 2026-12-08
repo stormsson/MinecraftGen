@@ -23,6 +23,7 @@ map .txt (+ .json, .height.txt) -> mapread -> voxels (palette) -> mesh (boxes) -
 
 - Map column → +X (east), map row → +Z (south). North is the top of the map.
 - **Scale** (`export.scale`, default 2): each map cell is built as `scale`×`scale` blocks, so a 1-cell corridor is 2 blocks wide. Generators and maps stay at 1 cell per glyph; the exporter scales the grid (and the height grid) before building. Walls are `scale` blocks thick. Markers (`C M B A F`) are built once, in the top-left block of their cell; `<` and `>` fill the whole cell. A door cell becomes a row of leaves across the passage plus 1 block of floor behind it: with scale 2, a double door with opposite hinges that opens from the middle. Trap rules keep working in cells. Sidecar JSON coordinates stay in cells: multiply by `scale` for blocks. `scale: 1` gives the old 1 cell = 1 block build. Cost: about 3× the commands (an 80×70 map: 11k to 44k commands, 6 to 22 parts, one per tick).
+- **Placement** `fixed`: the anchor cell's north-west block is at `export.origin` `[x, z]` (world coordinates), on the ground there. The build function remembers where the player stands (home marker, its chunk kept loaded), teleports the player high above the spot (slow falling, never into a wall), waits 10 ticks for the chunks, puts the player on the ground (`positioned over motion_blocking_no_leaves`), then builds as with `feet`. Reset teleports back home. `[x, y, z]` is accepted, `y` ignored. Used so the [dungeon map](../post-processing/start-room.md#dungeon-map) can show the player.
 - **Placement** `front` (default): the whole dungeon is built 10 blocks (`FRONT_GAP`, fixed) in front of the player, centred on the facing axis (N/S/E/W from yaw). The map is not rotated: map north stays world north. `feet`: the anchor cell is built at the player's feet, so the player starts inside.
 - The **anchor** cell (default the entrance `<`, or `center`, `corner`) sets the floor level: its floor block is at `~-1`, i.e. level with the player's feet. With `feet` it also sets the position.
 - Per cell, with `H = interior_height` (default 3) and the floor at `y0`:
@@ -53,7 +54,7 @@ Markers (ADR 0002, step 8 prefabs), defaults:
 - **Lights**: a ceiling block becomes glowstone when no other light is within `spacing - 1` cells (default 6). Outdoor cells get no light.
 - **Doors** face east-west or north-south from the walls around them (in the unscaled map). Lower halves are placed before upper halves.
 - **Heights**: with `name.height.txt`, each cell's floor moves up by its digit, relative to the anchor. Walls and foundations stretch to cover the neighbours. Steps over 1 block need stairs from the generator.
-- Unknown glyphs (free `A`-`Z` markers) are built as `palette.unknown` (default `.`) with a warning. `^` is plain floor until traps land (task 3).
+- Unknown glyphs (free `A`-`Z` markers) are built as `palette.unknown` (default `.`) with a warning. `^` is plain floor; the [traps](../rules/traps.md) rule builds the trap from its marker.
 
 ## Build order
 
@@ -71,6 +72,7 @@ For dungeon `<id>` (map file name, lower case, `[a-z0-9_]`), in `data/mcgen/func
 | Function | Does |
 |---|---|
 | `<id>` | Entry. Runs `<id>/start` as `export.player` (default `@s`, whoever runs it; set a name so the MCP bot builds in front of another player). |
+| `<id>/go`, `<id>/arrive` | Placement `fixed` only: home marker, teleport above `export.origin`; 10 ticks later onto the ground there, then `start`. |
 | `<id>/start` | Summons the origin marker (block-aligned; with `front`, one line per facing picks the spot), `forceload add` over the bounding box, schedules `wait`. |
 | `<id>/wait` | Every 5 ticks, checks `execute if loaded` on a 16-block grid over the box. Gives up after ~30 s (`fail`). When loaded, runs `rules/check`; a non-zero `#<id>.fail mcgen` score calls `abort` instead of building. |
 | `<id>/rules/start`, `check`, `built`, `reset` | Lines from the enabled [rules](../rules/index.md): `start` from `<id>/start` (as the player), `check` from `wait` (at the origin, before any block), `built` from `done` (at the origin), `reset` from `clear`. |

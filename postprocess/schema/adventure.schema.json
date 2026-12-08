@@ -19,6 +19,25 @@
         "ending": {"$ref": "#/$defs/lines"}
       }
     },
+    "start": {
+      "description": "The first room: a lectern with the intro book and a chest with the starting kit",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "book": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["pages"],
+          "properties": {
+            "title": {"type": "string", "minLength": 1, "maxLength": 32},
+            "author": {"$ref": "#/$defs/text"},
+            "pages": {"$ref": "#/$defs/lines"}
+          }
+        },
+        "kit": {"type": "array", "items": {"$ref": "#/$defs/stack"}, "minItems": 1, "maxItems": 26},
+        "map": {"type": "boolean", "default": true, "description": "a dungeon map (floor plan) in the kit chest"}
+      }
+    },
     "monsters": {
       "type": "object",
       "additionalProperties": false,

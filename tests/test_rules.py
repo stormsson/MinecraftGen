@@ -129,6 +129,17 @@ class UndergroundTest(unittest.TestCase):
         self.assertEqual(StartTeleport().on_built(ctx),
                          [f'summon minecraft:marker ~1 ~{model.anchor_y} ~1 {{Tags:["mcgen","mcgen.dest.room"]}}'])
 
+    def test_stairs_do_not_go_through_doors(self):
+        # east of '<' is a door, then a long corridor; south is a short open room
+        text = "#########\n#<+.....#\n#.#######\n#.#\n###\n"
+        m = self.model(text)
+        self.assertNotEqual(m.notes["underground"]["stairs"], "east")
+        supports = [p for p, b in m.shell.items() if b == "minecraft:stone_bricks" and m.roles[p] == "wall"]
+        door_cols = {(x, z) for x, _, z in m.doors}
+        self.assertFalse(any((x, z) in door_cols and y > min(yy for _, yy, _ in m.doors) - 1
+                             for x, y, z in supports))
+        self.assertTrue(m.doors)  # the door is still there
+
     def test_surface_maps_stay(self):
         m = self.model(",,,,\n,<,,\n,,,,\n")
         self.assertNotIn("underground", m.notes)

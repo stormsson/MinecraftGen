@@ -13,7 +13,10 @@ from __future__ import annotations
 from .base import Rule, RuleContext
 from .locks import Locks
 from .materials import Materials
+from .monsters import Monsters
+from .objects import Objects
 from .start_teleport import StartTeleport
+from .traps import Traps
 from .underground import Underground
 
 RULES: dict[str, type[Rule]] = {
@@ -21,6 +24,9 @@ RULES: dict[str, type[Rule]] = {
     StartTeleport.name: StartTeleport,
     Materials.name: Materials,
     Locks.name: Locks,
+    Monsters.name: Monsters,
+    Objects.name: Objects,
+    Traps.name: Traps,
 }
 
 HOOKS = ("start", "check", "built", "reset")

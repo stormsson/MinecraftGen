@@ -30,7 +30,10 @@ FRONT_GAP = 10         # blocks between the player and the dungeon with placemen
 DEFAULT_EXPORT = {
     "anchor": "entrance",            # map cell whose floor sets the build level (and position, with "feet")
     "scale": 2,                      # blocks per map cell along X and Z: 2 makes every corridor 2 wide, doors double
-    "placement": "front",            # "front": whole dungeon FRONT_GAP blocks in front of the player; "feet": anchor at feet
+    "placement": "front",            # "front": whole dungeon FRONT_GAP blocks in front of the player; "feet": anchor at feet;
+                                     # "fixed": anchor at export.origin [x, z] (world coords), player teleported there
+    "origin": None,                  # with "fixed": world x, z of the anchor cell's north-west block; the level is
+                                     # the ground there, found at build time ([x, y, z] accepted, y ignored)
     "player": "@s",
     "rules": ["underground", "materials", "start_teleport"],  # orchestration rules (package rules/)
     "underground": "auto",           # underground rule: auto (maps without open sky), true, false
@@ -123,10 +126,19 @@ def _samples(lo: int, hi: int) -> list[int]:
     return pts
 
 
+def fixed_origin(opt: dict) -> tuple[int, int]:
+    """(x, z) from export.origin: [x, z] or [x, y, z] (y ignored: the ground level is found in game)."""
+    o = opt.get("origin")
+    if not (isinstance(o, (list, tuple)) and len(o) in (2, 3) and all(isinstance(v, int) for v in o)):
+        raise ValueError(f'placement "fixed" needs export.origin = [x, z] (whole numbers), got {o!r}')
+    return o[0], o[-1]
+
+
 def _summon_marker(placement: str, bounds, tags: str, gap: int = FRONT_GAP) -> list[str]:
-    """Marker = origin of all relative coordinates. With "front", one line per facing (yaw)."""
+    """Marker = origin of all relative coordinates. With "front", one line per facing (yaw).
+    With "fixed", the player already stands on the origin (see <id>/go and arrive)."""
     summon = f"summon minecraft:marker ~ ~ ~ {tags}"
-    if placement == "feet":
+    if placement in ("feet", "fixed"):
         return [f"execute align xyz run {summon}"]
     (x0, _, z0), (x1, _, z1) = bounds
     # yaw: south 0, west 90, north +-180, east -90. Box edge nearest to the player sits FRONT_GAP blocks away.
@@ -151,8 +163,9 @@ def export_model(model: Model, ident: str, source: str = "", options: dict | Non
     holder = f"#{ident}"
 
     placement = opt["placement"]
-    if placement not in ("front", "feet"):
-        raise ValueError(f"unknown placement {placement!r} (front, feet)")
+    if placement not in ("front", "feet", "fixed"):
+        raise ValueError(f"unknown placement {placement!r} (front, feet, fixed)")
+    origin = fixed_origin(opt) if placement == "fixed" else None
     rule_names = list(opt.get("rules") or [])
     info = dict(meta or {})
     base_ctx = dict(ident=ident, namespace=ns, markers=list(markers or []), ground=list(opt["ground"]),
@@ -180,21 +193,46 @@ def export_model(model: Model, ident: str, source: str = "", options: dict | Non
     if not player or " " in player:
         raise ValueError(f"player must be a name or selector without spaces, got {player!r}")
     who = "you" if player == "@s" else player
-    where = (f"{FRONT_GAP} blocks in front of {who}, floor level with the feet"
-             if placement == "front" else f"with the anchor cell (default: entrance '<') at the feet of {who}")
+    where = {"front": f"{FRONT_GAP} blocks in front of {who}, floor level with the feet",
+             "feet": f"with the anchor cell (default: entrance '<') at the feet of {who}",
+             "fixed": f"with the anchor cell at x z {origin}, on the ground; {who} is teleported there first"}[placement]
     funcs.append(Function(ident, [
         f"# Build dungeon {ident} from {source or 'map'}: /function {fn}",
         f"# Built {where}.",
         f"# Size {x1 - x0 + 1}x{y1 - y0 + 1}x{z1 - z0 + 1} (x y z), {len(cmds)} commands in {len(parts)} parts.",
-        f"execute as {player} at @s run return run function {fn}/start",
+        f"execute as {player} at @s run return run function {fn}/{'go' if origin else 'start'}",
         f'tellraw @a "{ns}: player {player} not found, {ident} not built"',
     ]))
     home = f"{ns}.home.{ident}"
-    entry = Function(f"{ident}/start", [
-        f"kill @e[type=minecraft:marker,tag={ns}.{ident}]",
+    home_lines = [
         f"kill @e[type=minecraft:marker,tag={home}]",
         f'summon minecraft:marker ~ ~ ~ {{Tags:["{ns}","{home}"]}}',
         f"tp @e[type=minecraft:marker,tag={home},limit=1] ~ ~ ~ ~ ~",
+    ]
+    if origin:
+        # remember home (kept loaded, reset teleports back there), go high above the spot (never into
+        # a wall), and once the chunks have loaded, stand on the ground there and build
+        builder = f"{ns}.builder.{ident}"
+        sel_b = f"@a[tag={builder},limit=1]"
+        funcs.append(Function(f"{ident}/go", [
+            *home_lines,
+            "forceload add ~ ~",
+            f"tag @s add {builder}",
+            f"tp @s {origin[0]} 320 {origin[1]}",
+            f"effect give @s minecraft:slow_falling 3 0 true",
+            f'tellraw @a "{ns}: going to the build spot of {ident}..."',
+            f"schedule function {fn}/arrive 10t",
+        ]))
+        funcs.append(Function(f"{ident}/arrive", [
+            f"execute as {sel_b} positioned {origin[0]} 0 {origin[1]} positioned over motion_blocking_no_leaves "
+            f"run tp @s ~ ~ ~",
+            f"execute as {sel_b} at @s run function {fn}/start",
+            f"effect clear @a[tag={builder}] minecraft:slow_falling",
+            f"tag @a remove {builder}",
+        ]))
+    entry = Function(f"{ident}/start", [
+        f"kill @e[type=minecraft:marker,tag={ns}.{ident}]",
+        *([] if origin else home_lines),
         *_summon_marker(placement, bounds, f'{{Tags:["{ns}","{ns}.{ident}"]}}'),
         *force,
         f"scoreboard objectives add {ns} dummy",
@@ -289,6 +327,13 @@ def export_model(model: Model, ident: str, source: str = "", options: dict | Non
         f"kill @e[type=minecraft:marker,tag={home}]",
         f'tellraw @a "{ns}: {ident} reset"',
     ]))
+
+    if origin:  # the home chunk stays loaded until the home marker goes
+        unload = f"execute at @e[type=minecraft:marker,tag={home},limit=1] run forceload remove ~ ~"
+        for f in funcs:
+            for i in reversed(range(len(f.lines))):
+                if f.lines[i] == f"kill @e[type=minecraft:marker,tag={home}]":
+                    f.lines.insert(i, unload)
 
     return Export(
         ident=ident, functions=funcs, commands=len(cmds), blocks=sum(n for _, n in cmds),

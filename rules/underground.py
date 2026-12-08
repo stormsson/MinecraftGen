@@ -47,7 +47,7 @@ class Underground(Rule):
 
     def _stairs(self, model, floor: int, width: int = 1) -> None:
         """Staircase as wide as the '<' cell (`width` = export scale), which spans 0..width-1 on X and Z."""
-        roles, shell = model.roles, model.shell
+        roles, shell, doors = model.roles, model.shell, model.doors   # door cells keep role "air"
         steps = -1 - floor                 # last step replaces the surface block
 
         def cells(dx: int, dz: int, k: int):
@@ -57,7 +57,8 @@ class Underground(Rule):
 
         def open_run(dx: int, dz: int) -> int:
             n = 0
-            while n < steps and all(roles.get((x, floor + 1, z)) == "air" for x, z in cells(dx, dz, n + 1)):
+            while n < steps and all(roles.get((x, floor + 1, z)) == "air" and (x, floor + 1, z) not in doors
+                                    for x, z in cells(dx, dz, n + 1)):
                 n += 1
             return n
 
@@ -66,11 +67,13 @@ class Underground(Rule):
             y = floor + k
             for x, z in cells(dx, dz, k):
                 for yy in range(floor + 1, y):       # solid under the step where the room is open
-                    if roles.get((x, yy, z)) == "air":
+                    if roles.get((x, yy, z)) == "air" and (x, yy, z) not in doors:
                         shell[x, yy, z], roles[x, yy, z] = SUPPORT, "wall"
                 shell[x, y, z], roles[x, y, z] = f"{STAIR}[facing={name},half=bottom]", "stair"
                 for yy in range(y + 1, y + 4):       # headroom, up through ceiling and ground
                     shell[x, yy, z], roles[x, yy, z] = "minecraft:air", "air"
+                for yy in range(y, y + 4):           # a door in the way would float in the stairwell
+                    doors.pop((x, yy, z), None)
         model.notes["underground"]["stairs"] = name
 
     def on_check(self, ctx: RuleContext) -> list[str]:

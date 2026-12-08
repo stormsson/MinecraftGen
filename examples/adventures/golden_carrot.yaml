@@ -13,6 +13,22 @@ story:
   ending:
     - "You did it! The rabbits are happy again."
 
+# The first room: a lectern with this book and a chest with the kit.
+start:
+  book:
+    title: Read me first!
+    author: The village rabbits
+    pages:
+      - "Hello, hero! Grumble the Zombie King stole our Golden Carrot."
+      - "He hides deep in this dungeon, behind a red door and a blue door. Find the keys!"
+      - "Take the sword and the shield from the chest. Good luck!"
+  kit:
+    - {item: stone_sword}
+    - {item: shield}
+    - {item: leather_chestplate}
+    - {item: bread, count: 5}
+  map: true   # a dungeon map (floor plan) in the chest; default true
+
 monsters:
   amount: few
   mobs: [slime, spider, zombie]

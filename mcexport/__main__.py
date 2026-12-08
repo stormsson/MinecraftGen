@@ -26,7 +26,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", help="datapack folder to write (overrides world/config)")
     ap.add_argument("--id", help="function name, single map only (default: map file name)")
     ap.add_argument("--anchor", choices=["entrance", "center", "corner"], help="map cell built at the player's feet")
-    ap.add_argument("--placement", choices=["front", "feet"], help="front: build ahead of you (default); feet: anchor cell at your feet")
+    ap.add_argument("--placement", choices=["front", "feet", "fixed"],
+                    help="front: build ahead of you (default); feet: anchor cell at your feet; fixed: at export.origin")
     ap.add_argument("--player", help="player the build is placed around (default @s: whoever runs the function)")
     ap.add_argument("--dry-run", action="store_true", help="print stats, write nothing")
     args = ap.parse_args(argv)

@@ -7,7 +7,7 @@ from pathlib import Path
 
 from mcexport.__main__ import main
 from mcexport.config import datapack_dir
-from mcexport.datapack import block_commands, export_model, pack_mcmeta, split_parts, write_datapack
+from mcexport.datapack import block_commands, export_model, fixed_origin, pack_mcmeta, split_parts, write_datapack
 from mcexport.mapread import MapData, parse_rows, read_map
 from mcexport.mesh import boxes
 from mcexport.palette import merge_palette
@@ -263,6 +263,44 @@ class DatapackTest(unittest.TestCase):
         exp = export_model(self.model, "room", options={"placement": "feet"})
         entry = next(f for f in exp.functions if f.path == "room/start").lines
         self.assertIn("execute align xyz run summon minecraft:marker ~ ~ ~", "\n".join(entry))
+
+    def test_fixed_placement(self):
+        exp = export_model(self.model, "room", options={"placement": "fixed", "origin": [100, 200],
+                                                        "player": "thor_82", "rules": ["start_teleport"]})
+        names = {f.path: f.lines for f in exp.functions}
+        self.assertIn("execute as thor_82 at @s run return run function mcgen:room/go", names["room"])
+        go = names["room/go"]
+        # home remembered (and kept loaded) before the player moves
+        self.assertLess(go.index('summon minecraft:marker ~ ~ ~ {Tags:["mcgen","mcgen.home.room"]}'),
+                        go.index("tp @s 100 320 200"))
+        self.assertIn("forceload add ~ ~", go)
+        self.assertIn("tag @s add mcgen.builder.room", go)
+        self.assertEqual(go[-1], "schedule function mcgen:room/arrive 10t")
+        arrive = names["room/arrive"]
+        self.assertEqual(arrive[0], "execute as @a[tag=mcgen.builder.room,limit=1] positioned 100 0 200 "
+                                    "positioned over motion_blocking_no_leaves run tp @s ~ ~ ~")   # on the ground
+        self.assertEqual(arrive[1], "execute as @a[tag=mcgen.builder.room,limit=1] at @s run function mcgen:room/start")
+        self.assertEqual(arrive[-1], "tag @a remove mcgen.builder.room")
+        start = names["room/start"]
+        self.assertIn('execute align xyz run summon minecraft:marker ~ ~ ~ {Tags:["mcgen","mcgen.room"]}', start)
+        self.assertFalse(any("mcgen.home.room" in ln for ln in start))   # home is set in go
+        self.assertIn("function mcgen:room/rules/start", start)
+        # same relative build as "feet": the anchor cell at the marker
+        feet = export_model(self.model, "room", options={"placement": "feet", "rules": ["start_teleport"]})
+        part = lambda e: next(f for f in e.functions if f.path == "room/part_0").lines  # noqa: E731
+        self.assertEqual(part(exp), part(feet))
+        # the home chunk is unloaded wherever the home marker goes
+        unload = "execute at @e[type=minecraft:marker,tag=mcgen.home.room,limit=1] run forceload remove ~ ~"
+        for fn in ("room/clear", "room/abort"):
+            lines = names[fn]
+            i = lines.index("kill @e[type=minecraft:marker,tag=mcgen.home.room]")
+            self.assertEqual(lines[i - 1], unload)
+
+    def test_fixed_needs_origin(self):
+        self.assertEqual(fixed_origin({"origin": [1, 2, 3]}), (1, 3))     # old [x, y, z]: y ignored
+        for bad in (None, [1], [1.5, 2, 3], "1 2 3"):
+            with self.assertRaises(ValueError):
+                export_model(self.model, "room", options={"placement": "fixed", "origin": bad})
 
     def test_player(self):
         lines = export_model(self.model, "room").functions[0].lines

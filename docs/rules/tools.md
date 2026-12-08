@@ -21,5 +21,8 @@ Each tool rule module exposes:
 | Tool | Rule | Markers | Constraint check |
 |---|---|---|---|
 | `colored_lock` | [locks](locks.md) | `lock`, `key` with `color` | `check_access` |
+| `book`, `chest` | [objects](objects.md) | `book` with `title`, `pages`; `chest` with `items` | none |
+| `monster` | [monsters](monsters.md) | `monster` with `mob`, `count`, `name` | placement keeps them away from `<` |
+| `trap` | [traps](traps.md) | `trap` with `type`, `ammo`, `effect`, `target` | `check_traps` |
 
 Next candidates (see [design](../design/index.md)): traps, lever puzzles, reward vaults.

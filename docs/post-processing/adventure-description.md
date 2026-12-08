@@ -25,6 +25,7 @@ Rules:
 | `language` | 2 letters (`en`, `it`) | no | `en` | |
 | `audience` | `kids` \| `normal` | no | `kids` | `kids` turns on the mob whitelist and the [kid-friendly checks](checks.md#kid-friendly-checks-option-on-by-default) |
 | `story.intro`, `story.ending` | list of text lines | no | | shown at the start and at the exit (stored now; the rule that shows them comes later) |
+| `start` | `{book: {title, author, pages}, kit: [stack]}` | no | | the [first room](start-room.md): lectern with the intro book, chest with the kit (max 27 stacks). Without `book`, `story.intro` is used |
 | `monsters` | `{amount, mobs}` | no | | filler mobs for free `M` anchors and side rooms. `amount`: `none`, `few`, `some`, `many` |
 | `loot` | `{amount, items: [stack]}` | no | | filler for free `C` anchors. A stack is `{item, count}` |
 | `content` | list of entries | no | `[]` | the named things, see below |

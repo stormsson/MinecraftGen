@@ -34,3 +34,6 @@ Orchestration: game logic around a dungeon that is not part of the map (teleport
 - [materials](materials.md): varied but consistent wall, floor and ceiling blocks per theme
 - [tools](tools.md): concepts the generator places through markers; a rule builds them
 - [locks](locks.md): tool `colored_lock`, doors that open only with the key of their color (up to 4)
+- [objects](objects.md): tools `book` and `chest`, a lectern with a book, a chest with given items
+- [monsters](monsters.md): tool `monster`, mobs at fixed spots in fixed numbers; removes `M` spawners
+- [traps](traps.md): tool `trap`, one-cell traps on `^` cells (darts, tripwire, potion, checkpoint, sculk, powder snow)

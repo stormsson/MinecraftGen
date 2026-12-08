@@ -1,0 +1,57 @@
+{
+ "generator": "handmade",
+ "seed": 0,
+ "markers": [
+  {
+   "kind": "trap",
+   "x": 7,
+   "y": 5,
+   "type": "dart_plate",
+   "ammo": "wind_charge"
+  },
+  {
+   "kind": "trap",
+   "x": 13,
+   "y": 5,
+   "type": "dart_plate",
+   "ammo": "arrow"
+  },
+  {
+   "kind": "trap",
+   "x": 19,
+   "y": 5,
+   "type": "tripwire",
+   "ammo": "wind_charge"
+  },
+  {
+   "kind": "trap",
+   "x": 25,
+   "y": 5,
+   "type": "potion",
+   "effect": "slowness"
+  },
+  {
+   "kind": "trap",
+   "x": 31,
+   "y": 5,
+   "type": "checkpoint",
+   "target": [
+    29,
+    5
+   ]
+  },
+  {
+   "kind": "trap",
+   "x": 37,
+   "y": 5,
+   "type": "sculk",
+   "effect": "darkness"
+  },
+  {
+   "kind": "trap",
+   "x": 43,
+   "y": 5,
+   "type": "powder_snow"
+  }
+ ]
+}

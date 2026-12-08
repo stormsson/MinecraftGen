@@ -24,7 +24,7 @@ Writes `<minecraft_dir>/saves/<world>/datapacks/mcgen/`. Several maps at once: `
 | `--world NAME` | other world, overrides `config.json` |
 | `--out DIR` | write the pack anywhere (no world check) |
 | `--id NAME` | function name, default the map file name |
-| `--placement front\|feet` | `front` (default): dungeon 10 blocks ahead of you; `feet`: anchor cell at your feet |
+| `--placement front\|feet\|fixed` | `front` (default): dungeon 10 blocks ahead of you; `feet`: anchor cell at your feet; `fixed`: anchor cell at `export.origin` `[x, z]`, on the ground there; you are teleported there first (the dungeon map then shows you) |
 | `--player NAME` | build in front of this player instead of whoever runs the function (for the MCP bot) |
 | `--anchor entrance\|center\|corner` | map cell whose floor is level with your feet (and at your feet with `feet`) |
 | `--config PATH` | other config file |
