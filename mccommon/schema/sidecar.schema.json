@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mcgen.local/schema/sidecar.schema.json",
+  "title": "Map sidecar JSON",
+  "description": "The .json next to a map .txt: generator metadata (mcgen), adventure markers (postprocess), read by mcexport and the rules. See docs/dcss-generator/map-format.md and docs/post-processing/output.md.",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "sidecar_version": {"type": "integer", "minimum": 1, "description": "format version; absent means 1 (files written before the field existed)"},
+    "generator": {"type": "string"},
+    "seed": {"type": "integer"},
+    "params": {"type": "object"},
+    "width": {"type": "integer", "minimum": 1},
+    "height": {"type": "integer", "minimum": 1},
+    "entrance": {"$ref": "#/$defs/cell"},
+    "exit": {"$ref": "#/$defs/cell"},
+    "height_file": {"type": "string", "minLength": 1},
+    "note": {"type": "string"},
+    "prefabs": {"type": "array", "items": {"$ref": "#/$defs/prefab"}},
+    "markers": {"type": "array", "items": {"$ref": "#/$defs/marker"}},
+    "postprocess": {"$ref": "#/$defs/postprocess"}
+  },
+  "$defs": {
+    "cell": {
+      "description": "map cell [x, y]: x = column, y = row",
+      "type": "array", "minItems": 2, "maxItems": 2,
+      "items": {"type": "integer", "minimum": 0}
+    },
+    "wall": {"enum": ["n", "s", "e", "w"]},
+    "color": {"enum": ["red", "blue", "yellow", "green"]},
+    "text_lines": {"type": "array", "items": {"type": "string"}},
+    "stack": {
+      "description": "an item stack in a container",
+      "type": "object", "required": ["item"],
+      "additionalProperties": true,
+      "properties": {
+        "item": {"type": "string", "minLength": 1},
+        "count": {"type": "integer", "minimum": 1},
+        "components": {"type": "object"}
+      }
+    },
+    "prefab": {
+      "type": "object", "required": ["name", "x", "y", "width", "height"],
+      "additionalProperties": true,
+      "properties": {
+        "name": {"type": "string"},
+        "x": {"type": "integer", "minimum": 0},
+        "y": {"type": "integer", "minimum": 0},
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1},
+        "transform": {"type": "string"},
+        "tags": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "postprocess": {
+      "description": "inputs of the post-processing run, so the result can be rebuilt",
+      "type": "object", "required": ["seed", "description", "title"],
+      "additionalProperties": false,
+      "properties": {
+        "seed": {"type": "integer"},
+        "description": {"type": "string"},
+        "title": {"type": "string"},
+        "decor_rules": {"type": "string", "description": "digest of the decoration rule files"},
+        "map_id": {"type": "integer", "minimum": 0, "description": "id of the dungeon map item (map_<id>.dat)"}
+      }
+    },
+    "common": {
+      "description": "fields every marker may carry (the kind shapes below refer to them)",
+      "properties": {
+        "kind": {"type": "string"},
+        "x": {"type": "integer", "minimum": 0},
+        "y": {"type": "integer", "minimum": 0},
+        "id": {"type": "string", "minLength": 1},
+        "source": {"type": "string"},
+        "glyph": {"type": "string", "minLength": 1, "maxLength": 1},
+        "prefab": {"type": ["string", "null"]}
+      }
+    },
+    "marker": {
+      "description": "one placed thing, on map cell (x, y). `kind` picks the shape; unknown kinds are rejected.",
+      "type": "object",
+      "required": ["kind", "x", "y"],
+      "properties": {
+        "kind": {"enum": ["chest", "mob", "boss", "altar", "fountain", "monster", "lock", "key", "trap",
+                          "book", "furnace", "crafting_table", "decor", "exit", "puzzle"]}
+      },
+      "allOf": [
+        {"if": {"properties": {"kind": {"enum": ["mob", "boss", "altar", "fountain"]}}, "required": ["kind"]},
+         "then": {"$ref": "#/$defs/anchor"}},
+        {"if": {"properties": {"kind": {"const": "chest"}}, "required": ["kind"]}, "then": {"$ref": "#/$defs/chest"}},
+        {"if": {"properties": {"kind": {"const": "monster"}}, "required": ["kind"]}, "then": {"$ref": "#/$defs/monster"}},
+        {"if": {"properties": {"kind": {"enum": ["lock", "key"]}}, "required": ["kind"]}, "then": {"$ref": "#/$defs/lock_key"}},
+        {"if": {"properties": {"kind": {"const": "trap"}}, "required": ["kind"]}, "then": {"$ref": "#/$defs/trap"}},
+        {"if": {"properties": {"kind": {"const": "book"}}, "required": ["kind"]}, "then": {"$ref": "#/$defs/book"}},
+        {"if": {"properties": {"kind": {"const": "furnace"}}, "required": ["kind"]}, "then": {"$ref": "#/$defs/furnace"}},
+        {"if": {"properties": {"kind": {"const": "crafting_table"}}, "required": ["kind"]}, "then": {"$ref": "#/$defs/crafting_table"}},
+        {"if": {"properties": {"kind": {"const": "decor"}}, "required": ["kind"]}, "then": {"$ref": "#/$defs/decor"}},
+        {"if": {"properties": {"kind": {"const": "exit"}}, "required": ["kind"]}, "then": {"$ref": "#/$defs/exit"}},
+        {"if": {"properties": {"kind": {"const": "puzzle"}}, "required": ["kind"]}, "then": {"$ref": "#/$defs/puzzle"}}
+      ]
+    },
+    "anchor": {
+      "description": "an unfilled map glyph marker (mcgen): M mob, B boss, A altar, F fountain",
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "kind": {"$ref": "#/$defs/common/properties/kind"}, "x": {"$ref": "#/$defs/common/properties/x"}, "y": {"$ref": "#/$defs/common/properties/y"},
+        "id": {"$ref": "#/$defs/common/properties/id"}, "source": {"$ref": "#/$defs/common/properties/source"},
+        "glyph": {"$ref": "#/$defs/common/properties/glyph"}, "prefab": {"$ref": "#/$defs/common/properties/prefab"}
+      }
+    },
+    "chest": {
+      "description": "C anchor (mcgen), start kit, treasure (rules/objects.py). Without items: the exporter's default loot.",
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "kind": {"$ref": "#/$defs/common/properties/kind"}, "x": {"$ref": "#/$defs/common/properties/x"}, "y": {"$ref": "#/$defs/common/properties/y"},
+        "id": {"$ref": "#/$defs/common/properties/id"}, "source": {"$ref": "#/$defs/common/properties/source"},
+        "glyph": {"$ref": "#/$defs/common/properties/glyph"}, "prefab": {"$ref": "#/$defs/common/properties/prefab"},
+        "wall": {"$ref": "#/$defs/wall"},
+        "items": {"type": "array", "items": {"$ref": "#/$defs/stack"}},
+        "container": {"type": "string", "description": "chest or barrel (others fall back to chest with a warning)"},
+        "name": {"type": "string"},
+        "refill": {"enum": ["death"]}
+      }
+    },
+    "monster": {
+      "description": "mobs summoned on the cell (rules/monsters.py); may fill an M anchor (glyph, prefab kept)",
+      "type": "object", "additionalProperties": false, "required": ["mob"],
+      "properties": {
+        "kind": {"$ref": "#/$defs/common/properties/kind"}, "x": {"$ref": "#/$defs/common/properties/x"}, "y": {"$ref": "#/$defs/common/properties/y"},
+        "id": {"$ref": "#/$defs/common/properties/id"}, "source": {"$ref": "#/$defs/common/properties/source"},
+        "glyph": {"$ref": "#/$defs/common/properties/glyph"}, "prefab": {"$ref": "#/$defs/common/properties/prefab"},
+        "mob": {"type": "string", "minLength": 1},
+        "count": {"type": "integer", "minimum": 1},
+        "name": {"type": "string"}
+      }
+    },
+    "lock_key": {
+      "description": "colored lock on a door cell, or its key on a floor cell (rules/locks.py)",
+      "type": "object", "additionalProperties": false, "required": ["color"],
+      "properties": {
+        "kind": {"$ref": "#/$defs/common/properties/kind"}, "x": {"$ref": "#/$defs/common/properties/x"}, "y": {"$ref": "#/$defs/common/properties/y"},
+        "id": {"$ref": "#/$defs/common/properties/id"}, "source": {"$ref": "#/$defs/common/properties/source"},
+        "glyph": {"$ref": "#/$defs/common/properties/glyph"}, "prefab": {"$ref": "#/$defs/common/properties/prefab"},
+        "color": {"$ref": "#/$defs/color"}
+      }
+    },
+    "trap": {
+      "description": "one-cell trap on a '^' cell (rules/traps.py); without type: dart_plate with wind_charge",
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "kind": {"$ref": "#/$defs/common/properties/kind"}, "x": {"$ref": "#/$defs/common/properties/x"}, "y": {"$ref": "#/$defs/common/properties/y"},
+        "id": {"$ref": "#/$defs/common/properties/id"}, "source": {"$ref": "#/$defs/common/properties/source"},
+        "glyph": {"$ref": "#/$defs/common/properties/glyph"}, "prefab": {"$ref": "#/$defs/common/properties/prefab"},
+        "type": {"enum": ["dart_plate", "potion", "tripwire", "checkpoint", "sculk", "powder_snow"]},
+        "ammo": {"enum": ["wind_charge", "arrow"]},
+        "effect": {"enum": ["slowness", "weakness", "poison", "blindness", "darkness", "levitation", "nausea"]},
+        "target": {"$ref": "#/$defs/cell"}
+      }
+    },
+    "book": {
+      "description": "written book on a lectern or in a chest (rules/objects.py)",
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "kind": {"$ref": "#/$defs/common/properties/kind"}, "x": {"$ref": "#/$defs/common/properties/x"}, "y": {"$ref": "#/$defs/common/properties/y"},
+        "id": {"$ref": "#/$defs/common/properties/id"}, "source": {"$ref": "#/$defs/common/properties/source"},
+        "glyph": {"$ref": "#/$defs/common/properties/glyph"}, "prefab": {"$ref": "#/$defs/common/properties/prefab"},
+        "wall": {"$ref": "#/$defs/wall"},
+        "in": {"enum": ["lectern", "chest"]},
+        "title": {"type": "string"},
+        "author": {"type": "string"},
+        "pages": {"$ref": "#/$defs/text_lines"}
+      }
+    },
+    "furnace": {
+      "description": "furnace against a wall, optional fuel (rules/objects.py)",
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "kind": {"$ref": "#/$defs/common/properties/kind"}, "x": {"$ref": "#/$defs/common/properties/x"}, "y": {"$ref": "#/$defs/common/properties/y"},
+        "id": {"$ref": "#/$defs/common/properties/id"}, "source": {"$ref": "#/$defs/common/properties/source"},
+        "glyph": {"$ref": "#/$defs/common/properties/glyph"}, "prefab": {"$ref": "#/$defs/common/properties/prefab"},
+        "wall": {"$ref": "#/$defs/wall"},
+        "fuel": {"$ref": "#/$defs/stack"}
+      }
+    },
+    "crafting_table": {
+      "description": "crafting table (rules/objects.py)",
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "kind": {"$ref": "#/$defs/common/properties/kind"}, "x": {"$ref": "#/$defs/common/properties/x"}, "y": {"$ref": "#/$defs/common/properties/y"},
+        "id": {"$ref": "#/$defs/common/properties/id"}, "source": {"$ref": "#/$defs/common/properties/source"},
+        "glyph": {"$ref": "#/$defs/common/properties/glyph"}, "prefab": {"$ref": "#/$defs/common/properties/prefab"},
+        "wall": {"$ref": "#/$defs/wall"}
+      }
+    },
+    "decor": {
+      "description": "decorative block with its final block state (postprocess/decoration.py, rules/decor.py)",
+      "type": "object", "additionalProperties": false, "required": ["item", "block"],
+      "properties": {
+        "kind": {"$ref": "#/$defs/common/properties/kind"}, "x": {"$ref": "#/$defs/common/properties/x"}, "y": {"$ref": "#/$defs/common/properties/y"},
+        "id": {"$ref": "#/$defs/common/properties/id"}, "source": {"$ref": "#/$defs/common/properties/source"},
+        "glyph": {"$ref": "#/$defs/common/properties/glyph"}, "prefab": {"$ref": "#/$defs/common/properties/prefab"},
+        "item": {"type": "string", "minLength": 1},
+        "block": {"type": "string", "minLength": 1},
+        "slot": {"enum": ["floor_wall", "floor", "wall_mid", "wall_high", "ceiling", "water"]},
+        "wall": {"$ref": "#/$defs/wall"},
+        "height": {"type": "integer", "minimum": 1},
+        "room": {"type": "string"}
+      }
+    },
+    "exit": {
+      "description": "victory at the exit '>' (postprocess/special_rooms.py, rules/start_teleport.py)",
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "kind": {"$ref": "#/$defs/common/properties/kind"}, "x": {"$ref": "#/$defs/common/properties/x"}, "y": {"$ref": "#/$defs/common/properties/y"},
+        "id": {"$ref": "#/$defs/common/properties/id"}, "source": {"$ref": "#/$defs/common/properties/source"},
+        "glyph": {"$ref": "#/$defs/common/properties/glyph"}, "prefab": {"$ref": "#/$defs/common/properties/prefab"},
+        "title": {"type": "string"},
+        "subtitle": {"type": "string"},
+        "lines": {"$ref": "#/$defs/text_lines"}
+      }
+    },
+    "puzzle": {
+      "description": "puzzle panel in the `wall` side of cell (x, y); the locked chest at `chest` holds the key of `color` (rules/puzzles.py). Type-specific data in params; extra fields allowed.",
+      "type": "object", "additionalProperties": true, "required": ["type", "color", "wall", "chest", "params"],
+      "properties": {
+        "kind": {"$ref": "#/$defs/common/properties/kind"}, "x": {"$ref": "#/$defs/common/properties/x"}, "y": {"$ref": "#/$defs/common/properties/y"},
+        "id": {"$ref": "#/$defs/common/properties/id"}, "source": {"$ref": "#/$defs/common/properties/source"},
+        "glyph": {"$ref": "#/$defs/common/properties/glyph"}, "prefab": {"$ref": "#/$defs/common/properties/prefab"},
+        "type": {"type": "string", "minLength": 1},
+        "color": {"$ref": "#/$defs/color"},
+        "wall": {"$ref": "#/$defs/wall"},
+        "chest": {"$ref": "#/$defs/cell"},
+        "params": {"type": "object"}
+      }
+    }
+  }
+}
