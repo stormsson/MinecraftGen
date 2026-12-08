@@ -17,7 +17,30 @@ Every `colored_lock` entry of the [description](adventure-description.md) become
    - none: cells off the critical path and far from the door first (more exploring).
 5. **Spare key** (`key.spare: true`): a second key of the color, on the start side, nearest to `<`.
 
-A `required: true` entry that finds no gate or no key cell makes the placement retry with a derived seed; after the last attempt `python -m postprocess` fails and names the entry. Open caves and maps with no chokepoint (most cave, forest and city generators) have no gate: use them without required locks. An entry that is not required is skipped with a warning.
+A `required: true` entry that finds no gate or no key cell makes the placement retry with a derived seed; after the last attempt `python -m postprocess` fails and names the entry. An entry that is not required is skipped with a warning.
+
+## Exit-room fallback
+
+Open caves and maps with no chokepoint (most cave, forest, swamp and city generators) have no gate. When no chain of gates fits and the **last entry in story order is required**, that entry locks the **exit room** instead (`exit_room`), with a warning (`<id>: no chokepoint between '<' and '>', the red lock closes the exit room instead (N door cells)`):
+
+- Door cells may be any cell of an **opening**: a straight run of 1 to 3 floor cells with a wall, tree or lava at both ends, crossed by the passage (`openings`). Doors and 1-wide passages are openings too.
+- The cut is a minimum vertex cut between `>` and a ball around `<` that shrinks step by step; the first cut of at most 9 cells (`EXIT_ROOM_DOORS`) that leaves 12 room-floor cells on the start side wins. It closes the smallest enclosure around `>`; in a corner that can be the cells right next to the staircase.
+- Every cut cell becomes a door, of the entry's color (`postprocess.doors_added`, as for passage cells). A row of door cells faces along the passage when exported (`mcexport.voxels._door_facing`).
+- The key goes on the start side as usual.
+
+Only **one** entry per map can take it. The entries before it still need real gates, shallower than the exit room; when they have none the placement fails with "the exit room can be locked for one lock only, and the locks before it have no chokepoint shallower than the exit room". So on a cave map an adventure with two required locks fails; with one required lock (the others optional) it builds. When `>` stands in an open area with no small cut around it, the message says "the exit has no closable enclosure either".
+
+`golden_carrot` (red required, blue behind it, required), 10 runs per generator (5 map seeds x 2 postprocess seeds; `basic_1` and `basic_river_10`: the example map, 10 postprocess seeds), and the same with blue optional:
+
+| generator | both locks required: pass | fallback used | blue optional: pass | fallback used |
+|---|---|---|---|---|
+| spotty | 4/10 | 4 | 6/10 | 2 |
+| cellular | 0/10 | 0 | 8/10 | 8 |
+| forest | 0/10 | 0 | 10/10 | 10 |
+| swamp | 0/10 | 0 | 6/10 | 6 |
+| chaotic_city | 2/10 | 0 | 8/10 | 6 |
+| basic_1 | 0/10 | 0 | 10/10 | 0 |
+| basic_river_10 | 0/10 | 0 | 10/10 | 10 |
 
 ## Markers
 
@@ -56,3 +79,4 @@ The function is called in place of the plain key with a `KeyRequest` (`info`, `e
 - `in_room` and `path` on the lock entry itself (a gate is on the critical path by definition).
 - `door_sign` (needs the `sign` tool), key `name` and `lore` (the locks rule names keys by color).
 - Closing loops by walling a door, for maps with no gate.
+- A second fallback lock on maps with no chokepoint (nested enclosures around `>`): today only one entry per map can use the exit room.
