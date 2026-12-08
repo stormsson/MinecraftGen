@@ -9,8 +9,8 @@ from collections import deque
 from dataclasses import dataclass, field
 
 from mccommon.grid import N4, N8, anchor_cell
+from mccommon.mapread import MapData
 
-from .mapread import MapData
 from .palette import foundation_depth, spec_for
 
 Pos = tuple[int, int, int]

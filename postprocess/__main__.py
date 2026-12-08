@@ -12,11 +12,10 @@ import shutil
 import sys
 from pathlib import Path
 
+from mccommon.config import datapack_dir, load_config
 from mccommon.grid import anchor_cell
-from mcexport.__main__ import map_info
-from mcexport.config import datapack_dir, load_config
-from mcexport.mapread import read_map
-from rules.materials import theme_name
+from mccommon.mapread import map_info, read_map
+from mccommon.themes import theme_name
 
 from . import dungeon_map
 from .decoration import place_decoration

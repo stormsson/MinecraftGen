@@ -15,6 +15,7 @@ from __future__ import annotations
 import zlib
 
 from mccommon.grid import N4
+from mccommon.themes import GENERATOR_THEME, THEME_NAMES, theme_name  # noqa: F401  (re-exported)
 
 from .base import FLOOR_ROLES, Rule, RuleContext
 
@@ -51,27 +52,9 @@ THEMES: dict[str, dict[str, Mix]] = {
     },
 }
 
-GENERATOR_THEME = {
-    "basic": "dungeon", "roguey": "dungeon", "maze": "dungeon", "delve": "dungeon", "spotty": "dungeon",
-    "cellular": "cave", "cave_pools": "cave", "noise_cave": "cave",
-    "chaotic_city": "fortress", "stronghold": "fortress", "fortress": "fortress",
-    "forest": "nature", "swamp": "nature",
-}
-
 ROLES = ("wall", "floor", "ceiling", "ground")
 
-
-def theme_name(generator: str, override: str | None = "auto") -> str:
-    """Theme of a map: `override` (export.theme) unless "auto" or empty, else from the generator name."""
-    theme = override or "auto"
-    if theme != "auto":
-        if theme not in THEMES:
-            raise ValueError(f"unknown theme {theme!r} (known: {', '.join(sorted(THEMES))})")
-        return theme
-    for gen in sorted(GENERATOR_THEME, key=len, reverse=True):
-        if generator.startswith(gen):
-            return GENERATOR_THEME[gen]
-    return "dungeon"
+assert set(THEMES) == set(THEME_NAMES), "mccommon.themes.THEME_NAMES out of step with THEMES"
 
 
 def theme_for(ctx: RuleContext) -> str:

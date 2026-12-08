@@ -17,8 +17,8 @@ Guidance for Claude sessions working in this repository. All docs are written in
 - `mcgen/`: map generators. Imports neither `postprocess`, `mcexport` nor `rules`.
 - `rules/`: exporter rules (voxel model transforms, command hooks) plus pure grid checks
   (`rules.locks.check_access`, `rules.traps.check_traps`). May import `mccommon`.
-- `postprocess/`: places adventure content as sidecar markers. Reads maps with `mcexport.mapread`
-  but never imports `mcexport.__main__`.
+- `postprocess/`: places adventure content as sidecar markers. Reads maps with `mccommon.mapread`
+  and never imports `mcexport.__main__`.
 - `mcexport/`: map + sidecar -> voxel model -> data pack. Never imports `postprocess.__main__`.
 - `tests/test_layering.py` enforces these rules.
 

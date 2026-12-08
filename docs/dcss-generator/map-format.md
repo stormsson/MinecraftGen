@@ -39,7 +39,7 @@ Coordinates are cells: x = column, y = row, origin top-left (same as the grid). 
 
 ## Height file
 
-The exporter reads `name.height.txt` (or the file named by `height_file` in the `.json`): same grid size, one digit 0-9 per cell, the floor height offset (`mcexport/mapread.py`). No generator writes one yet. The DCSS heightmaps (swamp, shoals) are only thresholds to pick water, ground or trees; their values are not terrain elevation, so exporting them would mislead the reader. If we want relief, the reader can derive it (e.g. ground rises with distance from water) or a later generator can produce a real elevation map.
+The exporter reads `name.height.txt` (or the file named by `height_file` in the `.json`): same grid size, one digit 0-9 per cell, the floor height offset (`mccommon/mapread.py`). No generator writes one yet. The DCSS heightmaps (swamp, shoals) are only thresholds to pick water, ground or trees; their values are not terrain elevation, so exporting them would mislead the reader. If we want relief, the reader can derive it (e.g. ground rises with distance from water) or a later generator can produce a real elevation map.
 
 ## Left to the reader (not in the file)
 

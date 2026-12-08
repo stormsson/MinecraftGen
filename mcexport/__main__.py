@@ -4,18 +4,12 @@ from __future__ import annotations
 import argparse
 import sys
 
-from .config import datapack_dir, load_config
+from mccommon.config import datapack_dir, load_config
+from mccommon.mapread import map_info, read_map
+
 from .datapack import DEFAULT_EXPORT, dungeon_id, export_model, write_datapack
-from .mapread import read_map
 from .palette import merge_palette
 from .voxels import build_model
-
-
-def map_info(m) -> dict:
-    """Generator and seed: from the sidecar JSON, else from the file name (<generator>_<seed>)."""
-    name, _, tail = m.name.rpartition("_")
-    guess = {"generator": name, "seed": int(tail)} if tail.isdigit() and name else {"generator": m.name, "seed": 0}
-    return {**guess, **{k: m.meta[k] for k in ("generator", "seed") if k in m.meta}}
 
 
 def main(argv: list[str] | None = None) -> int:

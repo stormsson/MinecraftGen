@@ -63,7 +63,7 @@ A small fixed vocabulary, computed from `MapInfo` and the sidecar. A new conditi
 | `markers: [B, C]` | has at least one of these markers (glyph in the grid) |
 | `min_markers: {C: 2}` | has at least that many of each |
 | `tags: [boss]` | overlaps a prefab with one of these tags |
-| `themes: [cave, nature]` | the dungeon theme is one of these: `rules.materials.theme_name(generator, export.theme)` ([materials](../../rules/materials.md)) |
+| `themes: [cave, nature]` | the dungeon theme is one of these: `mccommon.themes.theme_name(generator, export.theme)` ([materials](../../rules/materials.md)) |
 | `outdoor: true` | most cells are `,` |
 | `dead_end: true` | has exactly one door |
 | `min_cells: 20` / `max_cells: 30` | cell count of the zone in range |

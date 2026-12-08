@@ -12,12 +12,12 @@ map .txt (+ .json, .height.txt) -> mapread -> voxels (palette) -> mesh (boxes) -
 
 | Module | Job |
 |---|---|
-| `mapread.py` | Grid + optional sidecars. Pads short rows, rejects tabs. |
+| `mapread.py` | Re-exports `mccommon.mapread`: grid + optional sidecars, pads short rows, rejects tabs; `map_info` (generator and seed). Shared with post-processing. |
 | `palette.py` | Glyph → block mapping, by `kind`. Default palette + override from `config.json`. |
 | `voxels.py` | Map → 3D voxels in 7 build phases (see [Build order](#build-order)). Picks the anchor. |
 | `mesh.py` | Greedy merge of equal voxels into boxes, volume ≤ `fill_limit`. |
 | `datapack.py` | Boxes → `fill`/`setblock`, split into parts, function chain, `pack.mcmeta`. |
-| `config.py` | `config.json` lookup, world folder → datapack folder. |
+| `config.py` | Re-exports `mccommon.config`: `config.json` lookup, world folder → datapack folder. |
 
 ## Geometry
 
