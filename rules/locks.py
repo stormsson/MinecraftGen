@@ -22,7 +22,8 @@ the syntax of the key name; "locks_reach": distance in blocks (default 4).
 """
 from __future__ import annotations
 
-from mccommon.grid import DOOR as DOOR_GLYPH, bfs, can_hold_item, find, glyph, walkable
+from mccommon.grid import DOOR as DOOR_GLYPH
+from mccommon.grid import bfs, can_hold_item, find, glyph, walkable
 
 from .base import Rule, RuleContext, cell_blocks, command_block, floor_blocks
 

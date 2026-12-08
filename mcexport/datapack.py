@@ -16,9 +16,9 @@ import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import NAMESPACE
 from rules import RuleContext, collect, transform
 
+from . import NAMESPACE
 from .mesh import boxes
 from .voxels import Model
 

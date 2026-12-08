@@ -5,6 +5,6 @@ the map as sidecar JSON markers (first room, monsters). See docs/post-processing
 
 Needs the optional extra: pip install -e .[postprocess]  (PyYAML, jsonschema).
 """
-from .description import DescriptionError, KID_MOBS, load_description, validate_description
+from .description import KID_MOBS, DescriptionError, load_description, validate_description
 
 __all__ = ["DescriptionError", "KID_MOBS", "load_description", "validate_description"]

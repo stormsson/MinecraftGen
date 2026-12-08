@@ -1,11 +1,11 @@
 import random
 import unittest
 
+from mcgen import post
 from mcgen.generators.roguey import Room, dig_maze
 from mcgen.grid import Grid
 from mcgen.legend import FLOOR
 from mcgen.pipeline import generate
-from mcgen import post
 from tests.helpers import check_valid
 
 

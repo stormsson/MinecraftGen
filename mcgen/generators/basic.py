@@ -7,11 +7,10 @@ from __future__ import annotations
 import random
 
 from ..carve import fill_rect, join_the_dots
-from ..grid import N4, Grid
 from ..extras import builder_extras, diamond_rooms
+from ..grid import N4, Grid
 from ..legend import DEEP, DOOR, FLOOR, LAVA, PASSABLE, SHALLOW, WALL
-from ..rand import (choose_weighted, coinflip, one_chance_in, random2, random2avg,
-                    x_chance_in_y)
+from ..rand import choose_weighted, coinflip, one_chance_in, random2, random2avg, x_chance_in_y
 
 MIN_AREA_PCT = 10.0  # minimum_map_area.ROOMS
 

@@ -13,10 +13,9 @@ import sys
 from pathlib import Path
 
 from mccommon.grid import anchor_cell
+from mcexport.__main__ import map_info
 from mcexport.config import datapack_dir, load_config
 from mcexport.mapread import read_map
-
-from mcexport.__main__ import map_info
 from rules.materials import theme_name
 
 from . import dungeon_map

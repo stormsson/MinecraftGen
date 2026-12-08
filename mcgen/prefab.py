@@ -29,7 +29,7 @@ from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .grid import N4, N8, Grid
+from .grid import N8, Grid
 from .legend import DEEP, DOOR, FLOOR, GLYPHS, LAVA, MARKERS, OUTDOOR, PASSABLE, SHALLOW, SOLID, TREE, VOID, WALL
 from .rand import choose_weighted, coinflip, random_range
 
