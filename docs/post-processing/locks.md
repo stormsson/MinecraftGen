@@ -17,7 +17,7 @@ Every `colored_lock` entry of the [description](adventure-description.md) become
    - none: cells off the critical path and far from the door first (more exploring).
 5. **Spare key** (`key.spare: true`): a second key of the color, on the start side, nearest to `<`.
 
-A `required: true` entry that finds no gate or no key cell makes the placement retry with a derived seed; after the last attempt `python -m postprocess` fails and names the entry. An entry that is not required is skipped with a warning.
+**Locks are optional.** A map does not need any, and the sample adventures leave `required` off their locks. An entry that is not required and finds no gate or no key cell is skipped with a warning (lock and key); entries `behind` it are placed as if it were not there. A `required: true` entry in the same case makes the placement retry with a derived seed; after the last attempt `python -m postprocess` fails and names the entry: `required` on a lock means "no adventure without this door".
 
 ## Exit-room fallback
 
@@ -30,7 +30,7 @@ Open caves and maps with no chokepoint (most cave, forest, swamp and city genera
 
 Only **one** entry per map can take it. The entries before it still need real gates, shallower than the exit room; when they have none the placement fails with "the exit room can be locked for one lock only, and the locks before it have no chokepoint shallower than the exit room". So on a cave map an adventure with two required locks fails; with one required lock (the others optional) it builds. When `>` stands in an open area with no small cut around it, the message says "the exit has no closable enclosure either".
 
-`golden_carrot` (red required, blue behind it, required), 10 runs per generator (5 map seeds x 2 postprocess seeds; `basic_1` and `basic_river_10`: the example map, 10 postprocess seeds), and the same with blue optional:
+`golden_carrot` with both locks set to required (red, blue behind it), 10 runs per generator (5 map seeds x 2 postprocess seeds; `basic_1` and `basic_river_10`: the example map, 10 postprocess seeds), and the same with blue optional (the sample itself now has both optional, see below):
 
 | generator | both locks required: pass | fallback used | blue optional: pass | fallback used |
 |---|---|---|---|---|

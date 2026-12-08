@@ -102,7 +102,8 @@ Use as few constraints as the story needs. Every constraint makes placement hard
 - **Keys before locks**: a key must never be `behind` its own door. A key for door B may be `behind` door A only if door A's key is reachable without door B. No loops.
 - `behind` and `before` must name a `colored_lock` id.
 - Every `near`, `behind`, `before` and `drops` reference must point to an existing id.
-- Mark the story's spine as `required: true` (locks, boss, the goal item). Flavor content (extra monsters, signs) stays optional, so a small map can skip it.
+- Mark the story's spine as `required: true` (boss, the goal item). Flavor content (extra monsters, signs) stays optional, so a small map can skip it.
+- **Locks are optional.** A map does not need any: a `colored_lock` without `required` that finds no place (open caves, forests and swamps have no chokepoint) is skipped with its key and a warning, and the adventure still builds; entries `behind` it are then placed as if it were not there. `required: true` on a lock means "stop the build if this door cannot be placed": use it only when the adventure makes no sense without it, and only on maps with rooms and corridors (see [locks placement](locks.md)).
 
 **Kid-safe (`audience: kids`, the default)**
 
@@ -171,7 +172,6 @@ content:
   - id: yellow_door
     tool: colored_lock
     color: yellow
-    required: true
     key:
       name: Yellow key
       lore: ["Opens the yellow door"]
@@ -191,7 +191,6 @@ content:
     tool: colored_lock
     color: green
     behind: yellow_door
-    required: true
     key:
       name: Green key
       behind: yellow_door
