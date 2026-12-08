@@ -1,0 +1,22 @@
+{
+  "minecraft_dir": "%APPDATA%/.minecraft",
+  "world": "My Adventure World",
+  "port": 25565,
+  "export": {
+    "scale": 2,
+    "placement": "front",
+    "player": "@s",
+    "rules": ["materials", "start_teleport"],
+    "theme": "auto",
+    "anchor": "entrance",
+    "fill_limit": 32768,
+    "max_commands_per_part": 2000,
+    "max_blocks_per_part": 131072
+  },
+  "palette": {
+    "interior_height": 3,
+    "glyphs": {
+      "#": {"kind": "wall", "block": "minecraft:stone_bricks"}
+    }
+  }
+}

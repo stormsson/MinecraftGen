@@ -1,0 +1,64 @@
+"""Rule interface. Rules restyle the voxel model and/or return command lines.
+They never touch files or the map grid."""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+
+@dataclass(frozen=True)
+class RuleContext:
+    ident: str                      # dungeon id: functions are <namespace>:<ident>
+    namespace: str                  # datapack namespace, "mcgen"
+    anchor: tuple[int, int, int]    # entrance '<' (feet level) relative to the origin marker
+    markers: list[dict] = field(default_factory=list)  # sidecar JSON markers, map cell coords
+    ground: list[str] = field(default_factory=lambda: ["minecraft:grass_block"])  # terrain from feet-1 down
+    seed: int = 0                   # map seed (sidecar JSON, else from the file name)
+    generator: str = ""             # generator name, e.g. "basic", "chaotic_city"
+    options: dict = field(default_factory=dict)  # the export section of config.json
+    model: object = None            # the voxel model as built, coords relative to the origin (command hooks)
+
+    @property
+    def fail_holder(self) -> str:
+        """Score holder a check sets to >= 1 to stop the build (objective = namespace)."""
+        return f"#{self.ident}.fail"
+
+    def tag(self, name: str) -> str:
+        """Entity tag owned by this dungeon, e.g. mcgen.dest.<ident>."""
+        return f"{self.namespace}.{name}.{self.ident}"
+
+
+class Rule:
+    name = ""
+
+    def transform(self, model, ctx: RuleContext) -> None:
+        """Change the voxel model in place before commands are made (e.g. restyle blocks).
+        `model.roles` says what each shell voxel is. Coordinates are anchor-relative."""
+
+    def on_start(self, ctx: RuleContext) -> list[str]:
+        """Runs as the player, at the player, when the build starts (before any block)."""
+        return []
+
+    def on_check(self, ctx: RuleContext) -> list[str]:
+        """Runs at the origin marker once the chunks are loaded, before any block. Set
+        ctx.fail_holder to 1 or more (and say why in chat) to stop the build."""
+        return []
+
+    def on_reset(self, ctx: RuleContext) -> list[str]:
+        """Runs with no position when the dungeon is reset. Find your things by entity tag."""
+        return []
+
+    def on_built(self, ctx: RuleContext) -> list[str]:
+        """Runs at the origin marker after the build. Relative coords (~) are dungeon coords."""
+        return []
+
+
+def entrance_size(model, anchor: tuple[int, int, int]) -> int:
+    """Width in blocks of the '<' cell whose min corner is at `anchor` (feet level): the export
+    `scale`. Read from the model, so rules need not know the option."""
+    if model is None:
+        return 1
+    x, y, z = anchor
+    n = 1
+    while model.roles.get((x + n, y - 1, z)) == "mark":
+        n += 1
+    return n
