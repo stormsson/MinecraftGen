@@ -290,6 +290,8 @@ def place_locks(info: MapInfo, desc: dict, markers: list[dict], rng: random.Rand
         if source in KEY_SOURCES:
             marker = KEY_SOURCES[source](KeyRequest(info, e, e["color"], key, [cell] + [c for c in cells if c != cell],
                                                     out, rng))
+            if marker is None:
+                warnings.append(f"{e['id']}: no room fits a {key[source]!r} {source} here: a plain key instead")
         elif source is not None:
             warnings.append(f"{e['id']}: no placer for key source {source!r} yet: a plain key instead")
         if marker is None:
@@ -297,6 +299,7 @@ def place_locks(info: MapInfo, desc: dict, markers: list[dict], rng: random.Rand
                       "color": e["color"]}
         out.append(marker)
         taken.add((marker["x"], marker["y"]))
+        taken |= {tuple(c) for c in marker.get("cells", ())}     # a puzzle's panel, board and chest
         if key.get("spare"):
             spare = sorted((c for c in cells if c not in taken), key=lambda c: (info.dist[c], c))
             if spare:

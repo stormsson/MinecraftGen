@@ -4,7 +4,7 @@
 
 A puzzle is a **key source for a colored lock**. The key of the door is in a **locked chest next to the puzzle**. Solving the puzzle unlocks the chest. The door itself is the normal [locks](locks.md) door. Design and test results: [Redstone puzzles plan](../design/puzzles/redstone-plan.md).
 
-Status: shared parts and all three types done and tested in game: **lights_out**, **simon**, **switchboard**. Post-processing does not place puzzles yet (plan step 6). A marker of an unknown type is skipped with a warning. Test maps: `tests/fixtures/puzzle_lights_out.txt` and `tests/fixtures/puzzle_rooms.txt` (Simon, 3-input AND switchboard, OR switchboard).
+Status: shared parts and all three types done and tested in game: **lights_out**, **simon**, **switchboard**. Post-processing places them from `key: {puzzle, difficulty}` in the adventure description ([Puzzle keys](../post-processing/locks.md#puzzle-keys)). A marker of an unknown type is skipped with a warning. Test maps: `tests/fixtures/puzzle_lights_out.txt` and `tests/fixtures/puzzle_rooms.txt` (Simon, 3-input AND switchboard, OR switchboard).
 
 ## Markers (sidecar JSON, map cell coords)
 

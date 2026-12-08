@@ -112,8 +112,13 @@ class PlaceTest(unittest.TestCase):
 class KeySourceTest(unittest.TestCase):
     """The puzzle extension point: a registered key source replaces the plain key."""
 
+    def setUp(self):
+        self.saved = locks.KEY_SOURCES.pop("puzzle", None)     # postprocess.puzzles registers the real one
+
     def tearDown(self):
         locks.KEY_SOURCES.pop("puzzle", None)
+        if self.saved is not None:
+            locks.KEY_SOURCES["puzzle"] = self.saved
 
     def test_registered_source_gives_a_puzzle_marker(self):
         seen = []
@@ -122,7 +127,8 @@ class KeySourceTest(unittest.TestCase):
             seen.append(req)
             x, y = req.cells[0]
             return {"kind": "puzzle", "type": "lights_out", "color": req.color, "x": x, "y": y, "wall": "n",
-                    "chest": [x + 1, y], "params": {"difficulty": req.source.get("difficulty", 1)}}
+                    "chest": [x + 1, y], "params": {"start": [1, 0, 1, 0, 0, 0, 1, 0, 1]},
+                    "difficulty": req.source.get("difficulty", 1)}
         locks.register_key_source("puzzle", puzzle)
         out, warn = place_locks(analyse(ROWS), desc(lock("red_door", "red", key={"puzzle": "lights_out"})), [],
                                 random.Random(1))

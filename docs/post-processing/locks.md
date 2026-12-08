@@ -49,7 +49,29 @@ def place_puzzle(req: KeyRequest) -> dict | None:
 register_key_source("puzzle", place_puzzle)
 ```
 
-The function is called in place of the plain key with a `KeyRequest` (`info`, `entry`, `color`, `source`, `cells`, `markers`, `rng`: the `colored_lock` stream). It returns the marker to add, `{kind: "puzzle", type, color, x, y, wall, chest: [x, y], params}`, which counts as a key of its color in the walk and in `rules.locks.check_access`; or `None` for a plain key. Without a registered function, a `puzzle` key falls back to a plain key with a warning.
+The function is called in place of the plain key with a `KeyRequest` (`info`, `entry`, `color`, `source`, `cells`, `markers`, `rng`: the `colored_lock` stream). It returns the marker to add, `{kind: "puzzle", type, color, x, y, wall, chest: [x, y], params}`, which counts as a key of its color in the walk and in `rules.locks.check_access`; or `None` for a plain key, with a warning. Without a registered function, a `puzzle` key falls back to a plain key with a warning. A marker's `cells` (its footprint) are taken: no later key goes there.
+
+## Puzzle keys
+
+`postprocess/puzzles.py` is the registered source (imported by `postprocess.registry`). For `key: {puzzle: lights_out | simon | switchboard, difficulty: 1-3}`:
+
+1. **Params** from the `colored_lock` stream and the difficulty (`params_for`):
+
+| Type | Difficulty 1 | 2 | 3 |
+|---|---|---|---|
+| `lights_out` | 2 random presses from solved | 3 | 4 |
+| `simon` | 3 steps, no pad twice in a row, 15 ticks a step | 4 steps | 5 steps, 10 ticks a step |
+| `switchboard` | AND of 2 lanes, 1 inverted | AND of 3 lanes, 1-2 inverted | OR of two 2-lane ANDs, 1 inverted in each |
+
+2. **Room**, from `req.cells` (free room cells on the start side of the lock, best first: the first fitting cell wins). In map cells, for export scale 2 and `interior_height` 3:
+   - lights-out: 2 floor cells along a straight wall (`#` behind each), the chest cell one cell out in front;
+   - Simon: 4 cells along a straight wall, chest in front;
+   - switchboard with n lanes: n cells along a wall and 4 rows out from it (board plus the row in front of the levers), chest beside the lever row; the board must not cut any cell off from `<`.
+   Every cell is in one zone. Kept away from `<` and `>` (their whole zone when it has at most 200 cells, else 6 and 4 cells around them), 3 cells from the entrance staircase, and 8 cells from another puzzle.
+3. The marker gets `id` `<lock id>_puzzle`, `source`, `difficulty`, and `cells`: the panel row, board and chest. Monster placement keeps 5 cells away from those cells, and decoration leaves them free.
+4. No room fits: `None`, so a plain key and the warning `no room fits a '<type>' puzzle here`.
+
+On the example maps (3 puzzle locks each, 2 seeds), 34 of the 44 keys became puzzles, and the rule built every one of them without a warning. Maps with doorless caves and short gates fall back to plain keys more often.
 
 ## Not done
 

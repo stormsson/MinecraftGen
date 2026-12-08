@@ -28,6 +28,7 @@ from .decoration import place_decoration
 from .locks import place_locks
 from .mapinfo import MapInfo
 from .monsters import place_monsters
+from .puzzles import place_puzzle  # noqa: F401  (registers the "puzzle" key source)
 from .rng import tool_rng
 from .special_rooms import exit_marker, place_forge
 from .start_room import place_start_room
@@ -94,7 +95,7 @@ TOOLS: dict[str, Tool] = {t.name: t for t in (
     Tool("boss", {"boss": FLOOR}, None, "todo", description=("boss",)),
     Tool("item", {"item": FLOOR}, None, "todo", description=("item",)),
     Tool("special_item", {"special_item": FLOOR}, None, "todo", description=("special_item",)),
-    Tool("puzzle", {"puzzle": ANY}, None, "todo (design done)"),
+    Tool("puzzle", {"puzzle": FLOOR}, "puzzles", "done: placement and rule"),
 )}
 
 
@@ -134,7 +135,7 @@ def _decoration(ctx: PlaceContext, markers: Markers):
 
 PLACERS: list[Placer] = [
     Placer("start_room", ("book", "chest"), _start_room),
-    Placer("locks", ("colored_lock",), _locks, places=("colored_lock",)),
+    Placer("locks", ("colored_lock", "puzzle"), _locks, places=("colored_lock",)),
     Placer("monsters", ("monster",), _monsters, places=("monster",)),
     Placer("forge", ("furnace", "chest"), _forge),
     Placer("exit", ("exit",), _exit),

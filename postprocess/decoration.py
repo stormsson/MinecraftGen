@@ -171,6 +171,7 @@ class Site:
 
 def _reserved(info: MapInfo, markers: list[dict]) -> set[Cell]:
     out = {(int(m["x"]), int(m["y"])) for m in markers if "x" in m and "y" in m}
+    out |= {(int(c[0]), int(c[1])) for m in markers for c in m.get("cells", ())}   # puzzle footprints
     out |= stair_cells(info) | {info.start}
     if info.exit:
         out.add(info.exit)

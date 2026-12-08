@@ -18,6 +18,7 @@ from .mapinfo import ROOM_OPENNESS, Cell, MapInfo
 GROUPS = {"none": 0, "few": 3, "some": 6, "many": 10}
 SAFE_RADIUS = 10   # walk cells from '<' with no monsters
 SPACING = 6        # min distance (Chebyshev, cells) between two monster spots
+PUZZLE_CLEAR = 5   # no monster spot this close (Chebyshev, cells) to a puzzle's cells
 MAX_COUNT = {"kids": 2, "normal": 3}   # filler mobs per spot
 UNSUPPORTED = ("near", "behind", "before")  # need locks placement: later step
 
@@ -41,9 +42,12 @@ def place_monsters(info: MapInfo, desc: dict, markers: list[dict], rng: random.R
     warnings: list[str] = []
     out = [dict(m) for m in markers]
     taken = {(m["x"], m["y"]) for m in out}
+    quiet = [tuple(c) for m in out if m.get("kind") == "puzzle" for c in m.get("cells") or [(m["x"], m["y"])]]
     spots: list[Cell] = []          # monster spots placed so far
 
     def safe_cell(c: Cell) -> bool:
+        if any(_cheb(c, q) <= PUZZLE_CLEAR for q in quiet):       # no mobs at puzzles
+            return False
         if info.dist.get(c, -1) < safe:
             return False
         if info.exit is not None and _cheb(c, info.exit) <= 1:

@@ -2,7 +2,7 @@
 
 [↑ Puzzles](index.md)
 
-Status: **steps 0-5 and 7 done** (in-game test, `functions()` hook, shared puzzle rule [puzzles](../../rules/puzzles.md)). All three types are built and tested in game. Placement in post-processing is still todo. Target: Java 1.21.11, export scale 2, `interior_height` 3, Adventure mode, kids aged 10-12.
+Status: **steps 0-7 done** (in-game test, `functions()` hook, shared puzzle rule [puzzles](../../rules/puzzles.md)). All three types are built and tested in game, and post-processing places them (step 6). Play test (step 8) skipped for now. Target: Java 1.21.11, export scale 2, `interior_height` 3, Adventure mode, kids aged 10-12.
 
 Three puzzles from the [catalog](catalog.md) and the redstone shortlist: **lights-out**, **Simon** (memory sequence) and **switchboard** (signal routing). Each one is an **alternative key source for a colored door**: the door is built as today by the [locks rule](../../rules/locks.md), but its key is not lying in a chest. It sits in a **locked chest next to the puzzle**, and the chest unlocks when the puzzle is solved.
 
@@ -163,7 +163,7 @@ Max one puzzle per lock, at most 4 (one per lock color).
 | 3 | **Done.** Lights-out build + param check (`rules/puzzle_lights_out.py`), tested in game | tests; test dungeon |
 | 4 | **Done.** Simon build + param check (`rules/puzzle_simon.py`), tested in game | tests; test dungeon |
 | 5 | **Done.** Switchboard templates + truth table check (`rules/puzzle_switchboard.py`), tested in game | tests; test dungeon |
-| 6 | Post-processing: schema field, room finder, params from seed, fallback | tests on example maps |
+| 6 | **Done.** Post-processing: `postprocess/puzzles.py`, a key source on the lock placer hook; room finder, params from the seed and difficulty, plain-key fallback. See [Puzzle keys](../../post-processing/locks.md#puzzle-keys) | tests on example maps |
 | 7 | **Done.** Docs: `docs/rules/puzzles.md`, tool tables, description doc; schema `key.puzzle` / `key.difficulty` with checks (`spare` + `puzzle` rejected) | docs; description tests |
 | 8 | Play test with one test dungeon holding all three, each behind its own colored door | in-game report |
 

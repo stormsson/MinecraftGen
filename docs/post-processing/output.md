@@ -19,7 +19,7 @@ Same list as today ([map format](../dcss-generator/map-format.md#sidecar-json-st
 
 Every marker kind and its fields are listed in `mccommon/schema/sidecar.schema.json` (see [map format: schema and validation](../dcss-generator/map-format.md#schema-and-validation)). Post-processing writes `"sidecar_version": 1` first, and validates the sidecar before writing: a sidecar that does not match is an error and nothing is written. The exporter validates it again when it reads it.
 
-Kinds today: glyph anchors `chest`, `mob`, `boss`, `altar`, `fountain` (mcgen); `chest`, `book`, `furnace`, `crafting_table` (objects rule), `monster`, `decor`, `exit` (post-processing); `lock`, `key`, `trap`, `puzzle` (written by hand or by later tools). The example below is the design sketch: `item`, `sign` and a boss with a mob are not implemented yet, and the schema rejects them until they are.
+Kinds today: glyph anchors `chest`, `mob`, `boss`, `altar`, `fountain` (mcgen); `chest`, `book`, `furnace`, `crafting_table` (objects rule), `monster`, `decor`, `exit`, `lock`, `key`, `puzzle` (post-processing; a `puzzle` also lists its footprint in `cells`); `trap` (written by hand or by later tools). The example below is the design sketch: `item`, `sign` and a boss with a mob are not implemented yet, and the schema rejects them until they are.
 
 ## Example
 

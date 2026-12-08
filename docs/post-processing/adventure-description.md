@@ -90,7 +90,7 @@ A lock's key can come from a puzzle instead of a plain chest. The key then waits
 
 - `spare: true` with `puzzle` is an error: the puzzle is the only source of that key.
 - The placement constraints (`distance`, `near`, `before`, `path`...) say where the puzzle goes.
-- Status: the description is checked, and the puzzle types are built and tested in game. Post-processing does not place puzzles yet ([plan](../design/puzzles/redstone-plan.md), step 6).
+- Post-processing picks the room and the solution from the seed: [Puzzle keys](locks.md#puzzle-keys). When no room fits, the key is a plain key and the build warns.
 
 ## Map block: the one-command build
 
