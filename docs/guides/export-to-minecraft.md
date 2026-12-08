@@ -30,10 +30,25 @@ Writes `<minecraft_dir>/saves/<world>/datapacks/mcgen/`. Several maps at once: `
 | `--config PATH` | other config file |
 | `--dry-run` | print size and command count, write nothing |
 | `--no-check` | skip the [checks](../post-processing/checks.md) (reachability, marker cells) that otherwise stop the export of a broken map |
+| `--list` | list the dungeons in the pack (from the manifest), write nothing; no map files |
+| `--prune ID [ID ...]` | remove these dungeons' functions and manifest entries from the pack; no map files |
 
 `export.scale` (default 2) and `export.origin` (for `fixed`) have no CLI option: set them in `config.json`.
 
 Re-exporting the same map replaces its functions only. Other dungeons in the pack stay.
+
+### Manifest, list and prune
+
+Every export also writes `mcgen_manifest.json` at the pack root, next to `pack.mcmeta` (Minecraft ignores it). One entry per dungeon id: placement, origin, size, world box (`fixed` only), source map path, sha256 of the map and its sidecars, export time (UTC) and scale. Re-exporting an id replaces its entry; the others stay. Format: [Map exporter: manifest](../architecture/exporter.md#manifest).
+
+```
+python -m mcexport --list                 # what the pack holds, and from which map
+python -m mcexport --prune old_map other  # remove stale dungeons from the pack
+```
+
+`--list` also shows ids that have functions but no entry as `unknown (exported before manifests)`; prune or re-export them. `--prune` with an id that is not in the pack fails and removes nothing; it rewrites `mcgen:reset` so it no longer calls the removed dungeons. Then `/reload` in game. Pruning removes functions only: reset a dungeon that is built (`/function mcgen:<id>/reset`) before you prune it, or its blocks stay in the world.
+
+**Overlap warning**: when a `fixed` build's box meets the box of another `fixed` dungeon in the manifest, or of another map in the same export, the export prints a warning with both ids and boxes (it still writes the pack). The check uses x and z only, since the ground level of each spot is found in game; resetting one of the two would clear part of the other. `front` and `feet` builds go where the player stands, so they are not checked.
 
 ## With an adventure
 

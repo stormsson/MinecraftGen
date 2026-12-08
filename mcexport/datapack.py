@@ -19,6 +19,7 @@ from pathlib import Path
 from rules import RuleContext, collect, transform
 
 from . import NAMESPACE
+from .manifest import manifest_path, read_manifest, update_manifest, write_manifest
 from .mesh import boxes
 from .voxels import Model
 
@@ -84,6 +85,11 @@ class Export:
     parts: int
     size: tuple[int, int, int]
     warnings: list[str]
+    source: str = ""
+    placement: str = "front"
+    origin: tuple[int, int] | None = None   # export.origin (x, z) with placement "fixed"
+    # area the build and its reset touch, relative to the origin marker (y 0 = the anchor's feet level)
+    box: tuple[tuple[int, int, int], tuple[int, int, int]] | None = None
 
 
 def block_commands(model: Model, fill_limit: int) -> list[tuple[str, int]]:
@@ -310,8 +316,9 @@ def export_model(model: Model, ident: str, source: str = "", options: dict | Non
     if model.features:  # trees grow past the box: up to ~10 above the feature, leaves 3 out
         top = max(p[1] for p, _ in model.features) + 10
         cx0, cz0, cx1, cz1, cy1 = cx0 - 3, cz0 - 3, cx1 + 3, cz1 + 3, max(cy1, top)
+    cy0, cy1 = min(cy0, -len(ground)), max(cy1, 0)
     clear_vox = {}
-    for y in range(min(cy0, -len(ground)), max(cy1, 0) + 1):
+    for y in range(cy0, cy1 + 1):
         block = "minecraft:air" if y >= 0 else ground[min(-y - 1, len(ground) - 1)]
         for x in range(cx0, cx1 + 1):
             for z in range(cz0, cz1 + 1):
@@ -338,6 +345,7 @@ def export_model(model: Model, ident: str, source: str = "", options: dict | Non
     return Export(
         ident=ident, functions=funcs, commands=len(cmds), blocks=sum(n for _, n in cmds),
         parts=len(parts), size=(x1 - x0 + 1, y1 - y0 + 1, z1 - z0 + 1), warnings=list(model.warnings),
+        source=source, placement=placement, origin=origin, box=((cx0, cy0, cz0), (cx1, cy1, cz1)),
     )
 
 
@@ -349,11 +357,28 @@ def pack_mcmeta(opt: dict | None = None) -> str:
     return json.dumps({"pack": pack}, indent=2) + "\n"
 
 
+def function_dir(out_dir: str | Path) -> Path:
+    return Path(out_dir) / "data" / NAMESPACE / "function"
+
+
+def write_reset(fdir: Path) -> Path:
+    """mcgen:reset: runs <id>/reset for every dungeon folder of the pack whose origin marker exists."""
+    ids = sorted(d.name for d in fdir.iterdir() if d.is_dir() and (d / "reset.mcfunction").exists())
+    reset = fdir / "reset.mcfunction"
+    reset.write_text("\n".join([
+        "# Reset every built dungeon of this pack: player back to the start spot, area cleared.",
+        *(f"execute if entity @e[type=minecraft:marker,tag={NAMESPACE}.{i}] run function {NAMESPACE}:{i}/reset"
+          for i in ids),
+    ]) + "\n", encoding="utf-8", newline="\n")
+    return reset
+
+
 def write_datapack(out_dir: str | Path, exports: list[Export], options: dict | None = None) -> list[Path]:
     """Write pack.mcmeta and the functions. Replaces only the files of the exported dungeons.
-    Rewrites mcgen:reset, which resets every dungeon of the pack that is still built."""
+    Rewrites mcgen:reset, which resets every dungeon of the pack that is still built, and puts
+    the exported dungeons' entries in the manifest (mcexport.manifest), keeping the others."""
     out = Path(out_dir)
-    fdir = out / "data" / NAMESPACE / "function"
+    fdir = function_dir(out)
     fdir.mkdir(parents=True, exist_ok=True)
     (out / "pack.mcmeta").write_text(pack_mcmeta(options), encoding="utf-8", newline="\n")
     written = [out / "pack.mcmeta"]
@@ -366,12 +391,43 @@ def write_datapack(out_dir: str | Path, exports: list[Export], options: dict | N
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(f.text(), encoding="utf-8", newline="\n")
             written.append(p)
-    ids = sorted(d.name for d in fdir.iterdir() if d.is_dir() and (d / "reset.mcfunction").exists())
-    reset = fdir / "reset.mcfunction"
-    reset.write_text("\n".join([
-        "# Reset every built dungeon of this pack: player back to the start spot, area cleared.",
-        *(f"execute if entity @e[type=minecraft:marker,tag={NAMESPACE}.{i}] run function {NAMESPACE}:{i}/reset"
-          for i in ids),
-    ]) + "\n", encoding="utf-8", newline="\n")
-    written.append(reset)
+    written.append(write_reset(fdir))
+    opt = {**DEFAULT_EXPORT, **(options or {})}
+    written.append(update_manifest(out, exports, int(opt["scale"])))
     return written
+
+
+def pack_ids(out_dir: str | Path) -> set[str]:
+    """Dungeon ids that have functions in the pack: <id>.mcfunction or an <id>/ folder."""
+    fdir = function_dir(out_dir)
+    if not fdir.is_dir():
+        return set()
+    ids = {p.stem for p in fdir.glob("*.mcfunction")} | {d.name for d in fdir.iterdir() if d.is_dir()}
+    return ids - {"reset"}
+
+
+def prune_datapack(out_dir: str | Path, ids: list[str]) -> list[Path]:
+    """Remove dungeons from the pack: their functions and manifest entries; rewrites mcgen:reset.
+    Every id must be in the pack (functions or manifest entry), else nothing is removed."""
+    out = Path(out_dir)
+    entries = read_manifest(out)
+    have = pack_ids(out)
+    unknown = [i for i in ids if i not in have and i not in entries]
+    if unknown:
+        raise ValueError(f"not in {out}: {', '.join(unknown)} (see --list)")
+    fdir = function_dir(out)
+    removed: list[Path] = []
+    for i in dict.fromkeys(ids):
+        for p in (fdir / f"{i}.mcfunction", fdir / i):
+            if p.is_dir():
+                shutil.rmtree(p)
+                removed.append(p)
+            elif p.exists():
+                p.unlink()
+                removed.append(p)
+        entries.pop(i, None)
+    if fdir.is_dir():
+        write_reset(fdir)
+    if entries or manifest_path(out).exists():
+        write_manifest(out, entries)
+    return removed

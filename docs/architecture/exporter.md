@@ -17,6 +17,7 @@ map .txt (+ .json, .height.txt) -> mapread -> voxels (palette) -> mesh (boxes) -
 | `voxels.py` | Map → 3D voxels in 7 build phases (see [Build order](#build-order)). Picks the anchor. |
 | `mesh.py` | Greedy merge of equal voxels into boxes, volume ≤ `fill_limit`. |
 | `datapack.py` | Boxes → `fill`/`setblock`, split into parts, function chain, `pack.mcmeta`. |
+| `manifest.py` | `mcgen_manifest.json`: one entry per dungeon of the pack, overlap check, `--list` lines (see [Manifest](#manifest)). |
 | `config.py` | Re-exports `mccommon.config`: `config.json` lookup, world folder → datapack folder. |
 
 ## Geometry
@@ -97,6 +98,29 @@ Why a marker: scheduled functions run at world spawn, so the build position must
 | `forceload` area | 256 chunks | tiles of 240×240 blocks |
 
 An 80×70 map gives ~3.5k to 12k commands (2 to 6 parts) at scale 1, ~11k to 44k (6 to 22 parts) at scale 2.
+
+## Manifest
+
+`mcexport/manifest.py` keeps `mcgen_manifest.json` at the pack root (next to `pack.mcmeta`, outside `data/`, so Minecraft ignores it). `write_datapack` puts the exported dungeons' entries in it and keeps the others, as it does with their functions. `--list` reads it, `--prune` removes entries and functions and rewrites `mcgen:reset`.
+
+```json
+{"format": 1, "dungeons": [
+  {"id": "room", "placement": "fixed", "origin": [100, 200], "size": [7, 9, 4],
+   "box": {"x": [99, 105], "z": [199, 202], "y_rel": [-4, 4]},
+   "source": "E:/maps/room.txt", "source_sha256": "...", "exported_at": "2026-12-08T10:00:00Z", "scale": 1}
+]}
+```
+
+| Field | Meaning |
+|---|---|
+| `placement` | `front`, `feet` or `fixed` |
+| `origin` | `export.origin` `[x, z]` with `fixed`, else `null` |
+| `size` | build size in blocks, x y z |
+| `box` | `fixed` only, else `null`: the area the build and its reset touch (reset clears 3 blocks around trees), world `x` and `z` ranges; `y_rel` is relative to the anchor's feet level, i.e. the ground at the origin, found only in game |
+| `source`, `source_sha256` | absolute map path; sha256 over the `.txt`, then the `.json` and `.height.txt` sidecars when present, each prefixed by `\0<file name>\0` |
+| `exported_at`, `scale` | UTC time of the export, `export.scale` |
+
+The overlap warning compares the `box` of each new `fixed` entry with the other new ones and with the manifest entries of other ids, on x and z only.
 
 ## pack.mcmeta
 
