@@ -2,7 +2,7 @@
 
 [↑ Design](../index.md)
 
-Can a dungeon have doors and chests that only a specific key opens, in **vanilla Java 1.21.x** with our data pack? **Yes.** Chests are native (the `lock` component). Doors need a little logic (a tick check or a click detector), because vanilla has no lockable door. Research only: no code yet.
+Can a dungeon have doors and chests that only a specific key opens, in **vanilla Java 1.21.11** with our data pack? **Yes.** Chests are native (the `lock` component). Doors need a little logic (a tick check or a click detector), because vanilla has no lockable door. Research only: no code yet.
 
 ## Documents
 
@@ -22,7 +22,7 @@ Can a dungeon have doors and chests that only a specific key opens, in **vanilla
 - **Key identity** = `custom_data`, e.g. `{mcgen_key:"<dungeon>:red"}`. Never match on the name: name syntax changed in 1.21.5 and names can be faked with an anvil. The dungeon id in the value stops a key from one dungeon opening another.
 - **Color is the language**: red key, red frame around the red door. A kid reads it at once.
 - **Adventure mode** is required, otherwise the player breaks the chest or digs around the door.
-- **Version split**: the data pack accepts pack format 48 (1.21) and up, but `lock` syntax changed in 1.21.2 and text syntax in 1.21.5. Pin one target version (open point in [target](../../minecraft/target.md)), or emit the version-safe subset only.
+- **Version**: the data pack is pinned to 1.21.11 (pack format 94.1, see [target](../../minecraft/target.md)), so the 1.21.2+ `lock` item predicate and the 1.21.5+ text syntax are safe to use.
 
 ## Status
 

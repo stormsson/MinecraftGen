@@ -2,7 +2,7 @@
 
 [↑ Traps](index.md)
 
-Vanilla Java 1.21.x. "Cells" = map cells used (1 cell = 1 block column). Kid score: 3 = safe and fun, 1 = can kill or wreck the map.
+Vanilla Java 1.21.11. "Cells" = map cells used (1 cell = 1 block column). Kid score: 3 = safe and fun, 1 = can kill or wreck the map.
 
 ## Triggers
 

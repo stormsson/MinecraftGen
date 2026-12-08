@@ -42,8 +42,7 @@ DEFAULT_EXPORT = {
     "fill_limit": 32768,             # gamerule commandModificationBlockLimit (default 32768)
     "max_commands_per_part": 2000,   # one part per tick; must stay far below maxCommandChainLength
     "max_blocks_per_part": 131072,   # spreads big builds over more ticks
-    "pack_min_format": 48,           # 1.21
-    "pack_max_format": 999,
+    "pack_format": [94, 1],          # data pack format of Minecraft Java 1.21.11, the only target
 }
 
 
@@ -298,12 +297,10 @@ def export_model(model: Model, ident: str, source: str = "", options: dict | Non
 
 
 def pack_mcmeta(opt: dict | None = None) -> str:
+    """Pinned to one game version: min_format = max_format = export.pack_format ([major, minor])."""
     o = {**DEFAULT_EXPORT, **(opt or {})}
-    lo, hi = int(o["pack_min_format"]), int(o["pack_max_format"])
-    pack = {"description": "mcgen dungeons", "min_format": lo, "max_format": hi}
-    if lo < 82:  # pre-1.21.9 games read only these two fields
-        pack = {"description": pack["description"], "pack_format": lo, "supported_formats": [lo, hi],
-                "min_format": lo, "max_format": hi}
+    fmt = [int(n) for n in o["pack_format"]]
+    pack = {"description": "mcgen dungeons", "min_format": fmt, "max_format": fmt}
     return json.dumps({"pack": pack}, indent=2) + "\n"
 
 

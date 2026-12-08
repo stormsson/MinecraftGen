@@ -2,7 +2,7 @@
 
 [↑ Puzzles](index.md)
 
-Vanilla Java 1.21.x only. "Logic" = what detects the solution. "Gen" = effort to generate and build automatically. "Kid" = fit for a child (★ hard … ★★★ easy and fun).
+Vanilla Java 1.21.11 only. "Logic" = what detects the solution. "Gen" = effort to generate and build automatically. "Kid" = fit for a child (★ hard … ★★★ easy and fun).
 
 ## Overview
 

@@ -2,7 +2,7 @@
 
 [↑ Puzzles](index.md)
 
-Technical notes for the reader, Java 1.21.x.
+Technical notes for the reader, Java 1.21.11 (see [target](../../minecraft/target.md)).
 
 ## Game mode
 

@@ -1,0 +1,40 @@
+# Output
+
+[↑ Post-processing](index.md)
+
+Post-processing writes **only** the sidecar JSON. The `.txt` grid is copied unchanged. The exporter and the rules read the markers through `ctx.markers`.
+
+## Marker shape
+
+Same list as today ([map format](../dcss-generator/map-format.md#sidecar-json-step-8-implemented)). One entry per tool instance: `kind`, cell `x`, `y`, then tool parameters. New common fields:
+
+| Field | Meaning |
+|---|---|
+| `id` | unique in the dungeon; lets other markers refer to it |
+| `source` | id of the item in the adventure description that asked for it |
+| `glyph` | kept when the marker fills an existing `C M B A F` anchor |
+| `prefab` | kept from the anchor, if any |
+
+## Example
+
+```json
+{
+  "generator": "basic", "seed": 4,
+  "entrance": [47, 59], "exit": [7, 14],
+  "postprocess": {"seed": 11, "description": "adventures/goblin_cave.yaml"},
+  "markers": [
+    {"kind": "lock",  "id": "door1", "x": 40, "y": 12, "color": "red", "source": "red_door"},
+    {"kind": "key",   "id": "key1",  "x": 21, "y": 5,  "color": "red", "source": "red_key"},
+    {"kind": "boss",  "id": "boss1", "x": 9,  "y": 16, "glyph": "B", "prefab": "boss_arena",
+     "mob": "zombie", "name": "Grimtooth", "source": "goblin_king"},
+    {"kind": "monster", "x": 30, "y": 22, "glyph": "M", "mob": "spider", "count": 2},
+    {"kind": "item",  "x": 60, "y": 9,  "glyph": "C", "item": "bread", "count": 3, "in": "chest"},
+    {"kind": "book",  "x": 44, "y": 50, "in": "lectern", "title": "Miner's diary",
+     "pages": ["Day 1. The red door...", "..."], "source": "diary"},
+    {"kind": "sign",  "x": 41, "y": 12, "wall": "n", "lines": ["Find the", "RED key"]}
+  ]
+}
+```
+
+- `postprocess` records the inputs, so the result can be rebuilt.
+- Unfilled anchors keep their current shape (`glyph`, `kind`, `x`, `y`). The rule for that kind uses its defaults.

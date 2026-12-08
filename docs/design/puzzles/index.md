@@ -2,7 +2,7 @@
 
 [↑ Design](../index.md)
 
-Research on dungeon puzzles that can be built in **vanilla Minecraft Java 1.21.x** and generated automatically from our map files. Research only: no generator code yet.
+Research on dungeon puzzles that can be built in **vanilla Minecraft Java 1.21.11** and generated automatically from our map files. Research only: no generator code yet.
 
 ## Documents
 

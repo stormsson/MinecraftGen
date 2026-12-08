@@ -293,10 +293,7 @@ class DatapackTest(unittest.TestCase):
 
     def test_pack_mcmeta(self):
         pack = json.loads(pack_mcmeta())["pack"]
-        self.assertEqual(pack["pack_format"], 48)
-        self.assertEqual(pack["supported_formats"], [48, 999])
-        new_only = json.loads(pack_mcmeta({"pack_min_format": 88}))["pack"]
-        self.assertNotIn("supported_formats", new_only)
+        self.assertEqual(pack, {"description": "mcgen dungeons", "min_format": [94, 1], "max_format": [94, 1]})
 
     def test_write_replaces_stale_parts(self):
         with tempfile.TemporaryDirectory() as d:

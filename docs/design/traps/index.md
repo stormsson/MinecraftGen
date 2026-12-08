@@ -2,7 +2,7 @@
 
 [↑ Design](../index.md)
 
-Can a generated dungeon contain traps in vanilla Minecraft Java 1.21.x? **Yes.** Every classic trap (dart, pit, falling block, flood, ambush) can be built with vanilla blocks or command blocks, and most need only 2-4 blocks. The hard part is not Minecraft, it is **building them through the MCP** (block orientation, container contents, build order). See [Encoding and build](encoding-and-build.md).
+Can a generated dungeon contain traps in vanilla Minecraft Java 1.21.11? **Yes.** Every classic trap (dart, pit, falling block, flood, ambush) can be built with vanilla blocks or command blocks, and most need only 2-4 blocks. The hard part is not Minecraft, it is **building them through the MCP** (block orientation, container contents, build order). See [Encoding and build](encoding-and-build.md).
 
 ## Documents
 
@@ -34,4 +34,4 @@ Pits, falling blocks and crushers are multi-cell: do them later as prefabs ([roa
 
 - Decide how the reader builds blocks with state (chat commands vs datapack); probably a new ADR.
 - Danger budget per level and per difficulty (see [Encoding and build](encoding-and-build.md#placement-rules)).
-- Check the exact gamerule names in the target 1.21.x version (some were renamed in late 1.21 releases).
+- Check the exact gamerule names in 1.21.11 (some were renamed in late 1.21 releases).

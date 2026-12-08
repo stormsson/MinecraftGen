@@ -2,7 +2,7 @@
 
 [↑ Locks and keys](index.md)
 
-Vanilla Java 1.21.x. Commands are examples; **check them in game** on the pinned version before coding the rule.
+Vanilla Java 1.21.11 (the pinned target). Commands are examples; **check them in game** before coding the rule.
 
 ## The key item
 
@@ -57,7 +57,7 @@ execute positioned <door> if entity @a[distance=..2.5] as @a[distance=..2.5] if 
 `red_open` sets both door halves `open=true` (or replaces the door with air), plays `block.iron_door.open` and a particle, then marks the lock as opened (score or kill its marker entity) so the line stops firing.
 
 - `container.*` = anywhere in the inventory: the kid only has to walk up. Use `weapon.mainhand` for the "hold it" variant.
-- Works on every 1.21.x (`execute if items` is 1.20.5+).
+- Works on 1.21.11 (`execute if items` exists since 1.20.5).
 - Cost: one cheap `execute if entity` per lock per tick. Fine for tens of locks.
 - No tick hook in rules yet. A `repeating_command_block` placed by `on_built` would also work without exporter changes, but needs command blocks enabled; a data pack `tick` is cleaner.
 

@@ -97,7 +97,7 @@ An 80×70 map gives ~3.5k to 12k commands (2 to 6 parts) at scale 1, ~11k to 44k
 
 ## pack.mcmeta
 
-`min_format` 48 (1.21) to `max_format` 999. Since the range starts below 82, it also writes `pack_format` and `supported_formats`, which 1.21 to 1.21.8 need.
+Pinned to Minecraft Java 1.21.11: `min_format` and `max_format` are both `[94, 1]` (`export.pack_format`). Other game versions refuse the pack. No `pack_format` or `supported_formats` fields: games from 1.21.9 on read only the range.
 
 ## Not yet
 

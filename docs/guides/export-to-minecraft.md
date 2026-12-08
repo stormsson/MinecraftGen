@@ -2,7 +2,7 @@
 
 [↑ Guides](index.md)
 
-Turn a generated map into a dungeon in a Java 1.21.x world. Design: [Map exporter](../architecture/exporter.md).
+Turn a generated map into a dungeon in a Minecraft Java 1.21.11 world (the data pack accepts no other version). Design: [Map exporter](../architecture/exporter.md).
 
 ## One-time setup
 

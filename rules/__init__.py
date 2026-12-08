@@ -11,6 +11,7 @@ Enable rules by name in config.json: "export": {"rules": ["start_teleport"]}.
 from __future__ import annotations
 
 from .base import Rule, RuleContext
+from .locks import Locks
 from .materials import Materials
 from .start_teleport import StartTeleport
 from .underground import Underground
@@ -19,6 +20,7 @@ RULES: dict[str, type[Rule]] = {
     Underground.name: Underground,
     StartTeleport.name: StartTeleport,
     Materials.name: Materials,
+    Locks.name: Locks,
 }
 
 HOOKS = ("start", "check", "built", "reset")

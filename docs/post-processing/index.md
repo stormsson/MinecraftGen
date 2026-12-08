@@ -1,0 +1,32 @@
+# Post-processing (adventure content)
+
+[↑ Index](../index.md)
+
+The step after map generation and before export. It takes a generated map plus an **adventure description** written elsewhere, and partially configures what is inside the dungeon: locked doors and their keys, monsters, items, special items, books and signs with text.
+
+```
+[Map generator] --> map .txt (+ JSON) --> [Post-processing] --> map .txt + enriched JSON --> [Exporter] --> datapack
+                                               ^
+                              adventure description (written elsewhere)
+```
+
+Docs only. No code yet. Decision: [ADR 0004](../architecture/decisions/0004-content-post-processing.md).
+
+Not to be confused with geometry clean-up (zonify, connectivity, stairs) in [DCSS generator / 07 - Post-processing](../dcss-generator/generators/07-post-processing.md). That runs inside the generator. This step runs on a finished, valid map.
+
+## Principles
+
+- **Tools, not hard-coding.** Each content type is a [tool](../rules/tools.md). Post-processing decides *where* and *with which parameters*; a rule in `rules/` decides *how* it is built. The two sides share one contract: the `markers` list in the sidecar JSON.
+- **The grid is not changed.** Post-processing writes only to the sidecar JSON. The `.txt` stays the generator's output, so the same map can be dressed with different adventures.
+- **The description says what, the map says where.** The adventure description names things (a red key, a goblin boss, a diary page). Post-processing finds cells for them on this map.
+- **Always solvable.** Every result passes the [checks](checks.md). Otherwise the step retries with another seed or fails with a clear message.
+- **Seeded.** Same map + same description + same seed = same result.
+
+## Documents
+
+- [Inputs](inputs.md): map, sidecar JSON, adventure description, seed and options
+- [Tool catalog](tools.md): the tools this step can use, their markers, parameters and status
+- [Placement](placement.md): how the step reads the map and chooses cells
+- [Output](output.md): sidecar JSON markers written by this step
+- [Checks](checks.md): reachability and solvability checks
+- [Adventure description](adventure-description.md): YAML + JSON Schema, what it must contain, example
