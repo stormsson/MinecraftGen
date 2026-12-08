@@ -22,8 +22,12 @@ Initial legend:
 | `<` | entrance / up stairs |
 | `>` | exit / down stairs |
 | ` ` (space) | void / solid rock |
+| `,` | outdoor floor (open sky, no ceiling): streets, courtyards. Added with `chaotic_city` / `stronghold` |
+| `~` | shallow water (1 block deep), walkable |
+| `w` | deep water: swimmable, but never the only path between two areas |
+| `l` | lava: never part of a path |
 
-The legend grows when a generator needs it.
+The legend grows when a generator needs it. Planned additions: [DCSS generator map format](../../dcss-generator/map-format.md).
 
 ## Consequences
 

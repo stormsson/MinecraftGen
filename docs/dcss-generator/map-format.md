@@ -8,10 +8,10 @@ The format is set by [ADR 0002 - Map format: ASCII grid](../architecture/decisio
 
 | Glyph | Meaning | Introduced at step ([roadmap](roadmap.md)) |
 |---|---|---|
-| `,` | outdoor floor (no ceiling) | 5 - cities |
-| `~` | shallow water (1 block) | 6 |
-| `w` | deep water | 6 |
-| `l` | lava | 6 |
+| `,` | outdoor floor (no ceiling) | 5 - cities (**implemented**, in ADR 0002) |
+| `~` | shallow water (1 block) | 6 (**implemented**, in ADR 0002) |
+| `w` | deep water | 6 (**implemented**, in ADR 0002) |
+| `l` | lava | 6 (**implemented**, in ADR 0002) |
 | `t` | tree / blocking vegetation | 7 |
 | `@` | attach point (prefabs only, never in final maps) | 8 |
 | free `A`-`Z` | content markers (NBT prefab, monster, chest), meaning defined in the sidecar JSON | 8 |

@@ -16,6 +16,10 @@ Worley-diff for trees, distorted simplex for streams, optional lakes; floor stay
 
 River: a path across the map with variable width. Lake: a blob with an irregular edge. Used as *extras* on top of other layouts.
 
+## Implemented (step 6)
+
+`mcgen/extras.py`: rivers, lakes, pools, `add_pools`; used by `basic` and `cave_pools`. Heightmaps and forest come with step 7.
+
 ## Proposed simplified version
 
 Heightmap = noise + islands → thresholds to water/land/tree. River = random walk with width. This family is the most "natural" fit for Minecraft.

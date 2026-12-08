@@ -6,6 +6,12 @@ DOOR = "+"
 UP = "<"      # entrance / stairs up
 DOWN = ">"    # exit / stairs down
 VOID = " "    # solid rock or nothing: the reader places no blocks
+OUTDOOR = ","  # floor with open sky (no ceiling): streets, courtyards
+SHALLOW = "~"  # shallow water, 1 block deep: walkable
+DEEP = "w"     # deep water: swimmable, not counted as a path
+LAVA = "l"     # lava: never a path
 
-GLYPHS = {WALL, FLOOR, DOOR, UP, DOWN, VOID}
-PASSABLE = {FLOOR, DOOR, UP, DOWN}
+GLYPHS = {WALL, FLOOR, DOOR, UP, DOWN, VOID, OUTDOOR, SHALLOW, DEEP, LAVA}
+PASSABLE = {FLOOR, DOOR, UP, DOWN, OUTDOOR, SHALLOW}
+LIQUID = {SHALLOW, DEEP, LAVA}
+SOLID = {WALL, VOID}

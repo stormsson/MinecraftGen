@@ -95,3 +95,41 @@ def backtrack_maze(grid: Grid, rng: random.Random, x1: int, y1: int, x2: int, y2
         stack.append((nx, ny))
         visited.append((nx, ny))
     return visited
+
+
+def _wall_is_empty(grid: Grid, x: int, y: int, walls: str, floors: str, horiz: bool, max_check: int) -> bool:
+    """DCSS _wall_is_empty: along this wall stretch (while both sides are floor), every cell is wall."""
+    nx, ny = (0, 1) if horiz else (1, 0)
+    for d in (1, -1):
+        lx, ly = (d, 0) if horiz else (0, d)
+        n = 1
+        while n <= max_check:
+            px, py = x + lx * n, y + ly * n
+            if not grid.in_bounds(px + nx, py + ny) or grid[px + nx, py + ny] not in floors:
+                break
+            if not grid.in_bounds(px - nx, py - ny) or grid[px - nx, py - ny] not in floors:
+                break
+            if grid[px, py] not in walls:
+                return False
+            n += 1
+    return True
+
+
+def connect_adjacent_rooms(grid: Grid, rng: random.Random, min_count: int, max_count: int,
+                           replace: str = DOOR, walls: str = WALL, floors: str = FLOOR,
+                           check_distance: int = 9999) -> None:
+    """DCSS connect_adjacent_rooms: check `count` random cells; a wall between two floor cells
+    becomes `replace` if its wall stretch has no opening yet (within check_distance)."""
+    from .rand import random_range
+    count = random_range(rng, min_count, max_count)
+    cells = [(x, y) for y in range(1, grid.height - 1) for x in range(1, grid.width - 1)]
+    rng.shuffle(cells)
+    for x, y in cells[:count]:
+        if grid[x, y] not in walls:
+            continue
+        if (grid[x, y - 1] in floors and grid[x, y + 1] in floors
+                and _wall_is_empty(grid, x, y, walls, floors, True, check_distance)):
+            grid[x, y] = replace
+        elif (grid[x - 1, y] in floors and grid[x + 1, y] in floors
+                and _wall_is_empty(grid, x, y, walls, floors, False, check_distance)):
+            grid[x, y] = replace

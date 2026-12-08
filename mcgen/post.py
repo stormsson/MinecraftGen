@@ -76,10 +76,11 @@ def place_stairs(grid: Grid, rng: random.Random) -> tuple[tuple[int, int], tuple
 
 
 def trim_walls(grid: Grid) -> int:
-    """Walls not touching (8-dir) any passable cell become VOID. Returns cells changed."""
+    """Walls not touching (8-dir) any open cell (floor, door, liquid...) become VOID. Returns cells changed."""
+    from .legend import SOLID
     changed = []
     for x, y in grid.coords():
-        if grid[x, y] == WALL and not any(grid.passable(*n) for n in grid.neighbors(x, y, N8)):
+        if grid[x, y] == WALL and not any(grid[n] not in SOLID for n in grid.neighbors(x, y, N8)):
             changed.append((x, y))
     for c in changed:
         grid[c] = VOID
@@ -119,3 +120,41 @@ def open_diagonals(grid: Grid) -> int:
                 grid[(x, y) if (x + y) % 2 else (x + 1, y + 1)] = FLOOR
                 opened += 1
     return opened
+
+
+def bridge_zones(grid: Grid, min_size: int = 20, max_bridges: int = 20) -> int:
+    """Join zones that deep water or lava cut off from the largest zone (e.g. by a river):
+    shortest path across liquid; deep water on it becomes shallow, lava becomes floor (a bridge).
+    Zones smaller than min_size are left to fill_small_zones. Returns bridges built."""
+    from .legend import DEEP, FLOOR, LAVA, SHALLOW
+    built = 0
+    for _ in range(max_bridges):
+        zs = zones(grid)
+        if len(zs) < 2 or len(zs[1]) < min_size:
+            return built
+        main = set(zs[0])
+        targets = {c for z in zs[1:] if len(z) >= min_size for c in z}
+        prev = {c: None for c in main}
+        queue = deque(main)
+        hit = None
+        while queue and hit is None:
+            c = queue.popleft()
+            for n in grid.neighbors(*c):
+                if n in prev or not (grid.passable(*n) or grid[n] in (DEEP, LAVA)):
+                    continue
+                prev[n] = c
+                if n in targets:
+                    hit = n
+                    break
+                queue.append(n)
+        if hit is None:
+            return built
+        c = hit
+        while c is not None:
+            if grid[c] == DEEP:
+                grid[c] = SHALLOW
+            elif grid[c] == LAVA:
+                grid[c] = FLOOR
+            c = prev[c]
+        built += 1
+    return built

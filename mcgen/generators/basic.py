@@ -1,7 +1,6 @@
 """Classic corridors + rooms. Port of DCSS dgn_build_basic_level (crawl-ref/source/dgn-layouts.cc). GPL v2+.
 
-Skipped until liquids exist (roadmap step 6): diamond rooms, lava/water big rooms, _builder_extras
-(lakes, rivers, pools). Stair glyphs are placed by our pipeline; trail end points are only used
+Includes diamond rooms, lava/water big rooms and _builder_extras (lakes, rivers, pools). Stair glyphs are placed by our pipeline; trail end points are only used
 for join_the_dots, as in DCSS."""
 from __future__ import annotations
 
@@ -9,7 +8,8 @@ import random
 
 from ..carve import fill_rect, join_the_dots
 from ..grid import N4, Grid
-from ..legend import DOOR, FLOOR, PASSABLE, WALL
+from ..extras import builder_extras, diamond_rooms
+from ..legend import DEEP, DOOR, FLOOR, LAVA, PASSABLE, SHALLOW, WALL
 from ..rand import (choose_weighted, coinflip, one_chance_in, random2, random2avg,
                     x_chance_in_y)
 
@@ -83,12 +83,17 @@ def make_trail(grid: Grid, rng, xs, xr, ys, yr, corrlength, intersect_chance, no
     return begin, (x, y)
 
 
-def octa_room(grid: Grid, x1: int, y1: int, w: int, h: int, oblique_max: int) -> None:
-    """Octagon: rectangle with cut corners (DCSS _octa_room, floor only)."""
+def octa_room(grid: Grid, x1: int, y1: int, w: int, h: int, oblique_max: int, kind: str = FLOOR) -> None:
+    """Octagon: rectangle with cut corners (DCSS _octa_room). Rock becomes `kind`; existing
+    floor stays floor (turns shallow for shallow rooms); doors open up unless kind is wall."""
     oblique = oblique_max
     for x in range(x1, x1 + w):
         for y in range(y1 + oblique, y1 + h - oblique):
-            if grid[x, y] in (WALL, DOOR):
+            if grid[x, y] == WALL:
+                grid[x, y] = kind
+            elif grid[x, y] == FLOOR and kind == SHALLOW:
+                grid[x, y] = SHALLOW
+            elif grid[x, y] == DOOR and kind != WALL:
                 grid[x, y] = FLOOR
         if x > x1 + w - oblique_max:
             oblique += 2
@@ -131,20 +136,31 @@ def box_room(grid: Grid, rng, x1: int, x2: int, y1: int, y2: int) -> None:
         grid[s] = DOOR
 
 
-def big_room(grid: Grid, rng) -> None:
+def big_room(grid: Grid, rng, depth: int = 10) -> None:
     def region():
         return 8 + random2(rng, 30), 8 + random2(rng, 22), 21 + random2(rng, 10), 21 + random2(rng, 8)
 
+    def liquid():
+        return DEEP if x_chance_in_y(rng, 14, depth) else LAVA
+
+    kind = FLOOR
     if one_chance_in(rng, 4):
         x, y, w, h = region()
-        octa_room(grid, x, y, w, h, 5 + random2(rng, 20))
-        return
+        oblique = 5 + random2(rng, 20)
+        if not one_chance_in(rng, 5) or depth < 8 + random2(rng, 8):
+            octa_room(grid, x, y, w, h, oblique)
+            return
+        octa_room(grid, x, y, w, h, oblique, liquid() if depth > 7 else LAVA)
     x, y, w, h = region()
+    if depth > 7 and one_chance_in(rng, 4):
+        kind = liquid()
     x2, y2 = x + w - 1, y + h - 1
     for yy in range(y, y2 + 1):
         for xx in range(x, x2 + 1):
             if grid[xx, yy] in (WALL, DOOR):
-                grid[xx, yy] = FLOOR
+                grid[xx, yy] = kind
+    if kind != FLOOR:
+        return
     if one_chance_in(rng, 4):  # chequerboard of pillars
         for yy in range(y, y2 + 1):
             for xx in range(x, x2 + 1):
@@ -205,7 +221,7 @@ def make_random_rooms(grid: Grid, rng, num, max_doors, doorlevel, max_x, max_y, 
             i += 1
 
 
-def generate(width: int, height: int, rng: random.Random, depth: int = 10) -> Grid:
+def generate(width: int, height: int, rng: random.Random, depth: int = 10, extras: bool = True) -> Grid:
     if width < 72 or height < 64:
         raise ValueError("basic needs at least 72x64")
     grid = Grid(width, height, WALL)
@@ -223,7 +239,9 @@ def generate(width: int, height: int, rng: random.Random, depth: int = 10) -> Gr
             join_the_dots(grid, rng, a, b)
 
     if depth > 1 and one_chance_in(rng, 16):
-        big_room(grid, rng)
+        big_room(grid, rng, depth)
+    if random2(rng, depth) > 6 and one_chance_in(rng, 3):
+        diamond_rooms(grid, rng, depth, octa_room)
 
     doorlevel = random2(rng, 11)
     roomsize = 4 + random2(rng, 5)
@@ -231,4 +249,6 @@ def generate(width: int, height: int, rng: random.Random, depth: int = 10) -> Gr
     no_rooms = choose_weighted(rng, [(636, 5 + random2avg(rng, 29, 2)), (49, 100), (15, 1)])
     make_random_rooms(grid, rng, no_rooms, 2 + random2(rng, 8), doorlevel, 50, 40, roomsize)
     make_random_rooms(grid, rng, 1 + random2(rng, 3), 1, doorlevel, 55, 45, 6)
+    if extras:
+        builder_extras(grid, rng, depth)
     return grid

@@ -38,6 +38,7 @@ def generate(name: str, seed: int, width: int = 80, height: int = 70,
         grid = gen.generate(width, height, rng, **params)
         post.open_diagonals(grid)
         post.fix_doors(grid)
+        post.bridge_zones(grid)
         post.fill_small_zones(grid, keep=1)
         pct = post.floor_pct(grid)
         if pct <= gen.MIN_AREA_PCT or not post.is_connected(grid):
