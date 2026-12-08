@@ -37,6 +37,15 @@ As the ADR allows, `name.json` next to `name.txt`. The CLI writes it when prefab
 
 Coordinates are cells: x = column, y = row, origin top-left (same as the grid). `x`/`y`/`width`/`height` of a prefab are its bounding box after rotation. Everything here can be rebuilt from the `.txt` except prefab names and tags: the reader or the MCP uses them for content ("the boss room is at...").
 
+### Schema and validation
+
+The sidecar shape is fixed by a JSON Schema, `mccommon/schema/sidecar.schema.json` (loader and validator: `mccommon/sidecar.py`). It covers the generator fields above, the `postprocess` block, `height_file`, and every marker `kind` the code writes or reads: one shape per kind, so an unknown kind, a negative `x`/`y`, a lock without `color` or a puzzle without `chest` is an error. The top level stays open (extra keys allowed); markers are strict, except `puzzle` (type-specific extras allowed).
+
+- `sidecar_version`: integer, current `1`. Post-processing writes it; files without it (mcgen output, hand-written fixtures) count as version 1. A newer version than the program knows is an error.
+- `postprocess` validates the sidecar before writing it: on problems it prints them (path and message, e.g. `markers/3 (lock at 6, 2): 'color' is a required property`) and writes nothing.
+- `mcexport` validates every sidecar it reads and stops with an error on problems. jsonschema is optional for the exporter: without it, it prints `warning: jsonschema not installed: sidecar not validated` once and goes on.
+- A new marker kind or field needs a schema change; `tests/test_sidecar_schema.py` checks every example and fixture sidecar and a post-processing run against it.
+
 ## Height file
 
 The exporter reads `name.height.txt` (or the file named by `height_file` in the `.json`): same grid size, one digit 0-9 per cell, the floor height offset (`mccommon/mapread.py`). No generator writes one yet. The DCSS heightmaps (swamp, shoals) are only thresholds to pick water, ground or trees; their values are not terrain elevation, so exporting them would mislead the reader. If we want relief, the reader can derive it (e.g. ground rises with distance from water) or a later generator can produce a real elevation map.
