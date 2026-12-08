@@ -107,17 +107,20 @@ def fix_doors(grid: Grid) -> int:
 def open_diagonals(grid: Grid) -> int:
     """Two floor cells touching only at a corner are not walkable in Minecraft (or 4-connected zones).
     Open one of the two walls of every such 2x2 block. Deterministic (no RNG). Returns cells opened."""
-    from .legend import FLOOR
+    from .legend import FLOOR, OUTDOOR
     opened = 0
+
+    def ground(*cells):
+        return OUTDOOR if any(grid[c] == OUTDOOR for c in cells) else FLOOR
     for y in range(1, grid.height - 2):
         for x in range(1, grid.width - 2):
             a, b = grid.passable(x, y), grid.passable(x + 1, y)
             c, d = grid.passable(x, y + 1), grid.passable(x + 1, y + 1)
             if a and d and not b and not c:
-                grid[(x + 1, y) if (x + y) % 2 else (x, y + 1)] = FLOOR
+                grid[(x + 1, y) if (x + y) % 2 else (x, y + 1)] = ground((x, y), (x + 1, y + 1))
                 opened += 1
             elif b and c and not a and not d:
-                grid[(x, y) if (x + y) % 2 else (x + 1, y + 1)] = FLOOR
+                grid[(x, y) if (x + y) % 2 else (x + 1, y + 1)] = ground((x + 1, y), (x, y + 1))
                 opened += 1
     return opened
 

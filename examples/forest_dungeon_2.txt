@@ -1,0 +1,70 @@
+      ###      ###         ####            ######                     ###       
+  #####t#      #.##        #tt####         #....#       ####        ###t##      
+  #tt####      #.t##       #ttt..###       #....#      ##.<## #######tttt#####  
+###ttttt#     ##.tt##  #######..ttt#       #....##     #...t###ttttt#ttt##ttt###
+#tt#t#tt##### #...tt####ttt#t#...tt###     ##....##  ###.tttt###ttt###ttttttttt#
+#t#tt#t#tt#t###t..ttt##ttt##tttt..ttt##     #...tt####t..tttt###ttttttttttttt###
+#tt##tttttttttttt.tttttttttttttt..tttt##    #....ttttttt.tttttt#ttt#tttttttt##  
+#t#ttttttttttttt...ttttttttttttt.tttttt#    #.......ttt..tttttt##tttttttttt##   
+#tttttttttttttt...ttttttttt.tt...t.ttt##    ##.....tttt..ttttt###tttttttttt#    
+#ttttttttttttttt.....tt..tt..t.###..ttt###   #...........ttttttt#ttttttttt##    
+#....tttttttt.t.....ttt........# ##.ttttt#  ##.......t..tttttt#t#ttttttttt##    
+#t........t.t................###  #..tttt####........t..tttttt####ttttttt#t#    
+#............................##   #.......##............ttttttt###ttttttt###    
+#..........~..................## ##...................#..tttttt##ttttttttt#     
+####...........................###...........t.t.t....##tttttttt#tt#ttt####     
+   #.....~~.....................#...........tttttt....##tttttttt########        
+   #.....~...................................ttttttt..ttttttttttt#              
+   #...~~~...................................tttttt...tttttttttt##              
+   #....~~~.............#.....................ttttttt.tttttt#tttt#              
+####....~~.............##.....................tttttttttt##t#ttttt#              
+#.##....~~.......t......#........t.....#.....tttttt###tt##tttttt##              
+#.......~~~.....tttt..................##.....tttttt# #tt####tttt#               
+##......~~~.....ttt.........................tttt##t###tttttttt#######           
+ #.......~~~....ttttt........................tt##ttt#ttt#ttt#t##tt#t#           
+ #.......~.......ttt..........................tttt##t#t##tt##ttttttt#           
+ #.......~......tttt..........................ttttttt#ttttttttttttt##           
+##........~.....ttttt.........................tttt#########tt#####t#            
+#...............ttttt.........................tttttt#     #t##  #tt#            
+#.................tttt........................ttttt##     ###  ##tt###          
+#.............t....ttt....................t...tttttt###        #tt##t#### ###   
+#...............t...ttttt.............ttt.......tttttt#        #tt####tt###t####
+#...........ttttttt..tttt............ttttttt......tttt#        #tt##tttt#tttttt#
+#.............tttt....ttt.............tttttt....t.tttt###     ##tt#tttttttttttt#
+##............tttt...tt............ttt###ttt......tttttt#     #tt##ttttttttttt##
+ ##............tttt................ttt# ##tt..~.~.tttttt##   ##t##ttttttttttt###
+  #~...........tttt.t.............tt#####tt....~~..tttttt#   #tt##ttttttttttttt#
+####...........tttt#t.t........tt#t## ##ttt...~~~~.ttttt##  ###tttttttttttttt..#
+#.~~~.~........tttttttt.......ttttt# ##tttt..~~~~..ttttt#   #tt..ttttttttttt..##
+#~~~~~........ttttt#ttttt......tt### #t#tt..~~~~~~..tttt#   #tt.ttttttttttt..## 
+##..~~~~........ttttttttt.....ttt#   ##ttt..~~~~~...tttt# ###t..tttttttttttt.#  
+ #..~~~~~~......tttttttttt...tt###   #tt...~~~~~~~.~ttt####tt...ttttttttttt..#  
+ #...~~~~~~....ttttttttttt..ttt#t#  ##ttt..~~~ww~~..ttttttttt.t.......tttttt.#  
+ #..~~~~~~~....tttttttttt....tt###  #tt.t######wwww~..ttt##tt........ttttt...## 
+ ##.~~~~~~~~....tttttttt....ttt#    #tt.t#####www#w~~ttttttt..........t.t.....# 
+ ##...~~~~~~...ttttttttt....tt##    #tt...~~~~wwwww~~~..t..t..#.#.............##
+##t..~~~~~~~...ttttttttt..ttt##     #ttt..~~~~wwwwwww~~...tt..###.#.#....t.....#
+#ttt.~~~~~~~......tttt....ttt#      #ttt...~~~wwwwww~~~~~~~..## ###............#
+#tt...~~~~~....t.tttttt.ttttt###    #ttt...~~wwwwwwwwwwww~..##    ####........##
+##...~~~~~~.......ttt...ttttttt#  ###ttt..~~~~wwwwwwwwwww~~..#       #........# 
+#tt...~.~~~~........t....tttt######ttttt..~~~~wwwwwwwwww~~~.##       #........# 
+#tt...~.~~~.................tt#tt##ttttt...~wwwwwwwwwww.~~~..#       #.#.....## 
+#t..tt..~.......tttt........tt.tt#tttt....~~~wwwwwwwwww~w~~..#      ##...ttt.## 
+##..tt.t...t...ttttt............#ttttt...~~~~wwwwwwww~w~~.####      #.........# 
+ #.ttttt.....ttttttt..........tt..t..t...~~~wwwwwwwww~~~~..#      ####....ttt.##
+ ##ttttt...ttttttttt.......tt..t........~~~~wwwwwwww~.~~..#########....tttttttt#
+  #tttttt......ttttt.....t.ttt.......#..~~~~www~w~w~.~~#.####.#.........tt######
+  ##tttt.......ttttt.....tttttttt.t..##.~...~~w~~~~......#.##....ttt......#     
+   #ttttt.......t.tt.....ttttttttttttt...~..~.~~~......t.#........tt....###     
+   #ttt.........t.........ttttttttttttt.........~..t.ttt.......ttttt....#####   
+   #tttt..................tttttttttt..t.t..........ttttt..##..ttttttt.......### 
+   ##tt....................tttttttttt..........t...ttttt.####.ttttttttt.......##
+  ##tt.....................tttttt.t........ttttt...ttttt##  #tttttttttt........#
+  #..tt.....................ttt..............ttt..tttttt##  ##tttttttt.........#
+###...........................t..............tttt.ttttttt##  ##tttttttt.......##
+#...t.........................t..............ttt...ttttttt#   #tt###ttt......## 
+#>t.tt.......................####.............ttt.tttttttt#   #### ###tt.....#  
+#ttttt####...................#  ####..........ttt..tttttt##          #t......#  
+#ttt###  #...................#    ##.........tttt..tttttt#          ##t.t#...#  
+#ttt#    #..##....#######...##    #...####..##....tt######          #tt####.##  
+#####    ##########     #####     #####  ############               ####  ###   

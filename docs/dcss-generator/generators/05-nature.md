@@ -18,7 +18,7 @@ River: a path across the map with variable width. Lake: a blob with an irregular
 
 ## Implemented (step 6)
 
-`mcgen/extras.py`: rivers, lakes, pools, `add_pools`; used by `basic` and `cave_pools`. Heightmaps and forest come with step 7.
+`mcgen/extras.py`: rivers, lakes, pools, `add_pools`; used by `basic` and `cave_pools`. Step 7: `forest` and `swamp` (`mcgen/generators/natural.py`). Shoals (cliffs, tides) is not ported yet.
 
 ## Proposed simplified version
 

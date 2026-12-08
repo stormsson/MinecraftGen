@@ -15,6 +15,7 @@ Python package `mcgen` (repo root). Standard library only, Python 3.11+. GPL v2+
 | `mcgen/carve.py` | shared primitives: `fill_rect`, `make_box`, `make_box_doors`, `dig_path` / `join_the_dots`, `backtrack_maze` |
 | `mcgen/post.py` | zones (flood fill), `fill_small_zones`, connectivity, floor %, `open_diagonals`, `fix_doors`, `bridge_zones`, stairs (double BFS), `trim_walls` |
 | `mcgen/extras.py` | water/lava ports: `place_pool`, `many_pools`, `build_river`, `build_lake`, `builder_extras`, `diamond_rooms`, `add_pools`, `widen_paths`, `remove_isolated_glyphs` |
+| `mcgen/noise.py` | simplex (port of `perlin.cc`) and Worley (port of `worley.cc`) noise, plus `procedural.lua` combinators: `border`, `distance`, `distort`, `minmax_map` |
 | `mcgen/omnigrid.py` | port of DCSS `omnigrid.lua`: BSP `subdivide` into cells with shared borders, `connect` groups by weighted picks |
 | `mcgen/pipeline.py` | `generate(name, seed, ...)`: generator → open diagonals → fix doors → bridge zones cut by liquid → keep largest zone → validate (retry up to 50) → stairs → trim |
 | `mcgen/preview.py` | PNG preview, no dependencies |
@@ -38,6 +39,9 @@ python -m mcgen --gen chaotic_city --seed 7 --param market=true --out maps/city_
 python -m mcgen --gen stronghold --seed 7 --param walls=true --out maps/fortress_7.txt --png
 python -m mcgen --gen basic --seed 9 --param depth=15 --out maps/basic_lava.txt --png
 python -m mcgen --gen cave_pools --seed 7 --param liquid=water --out maps/pools_7.txt --png
+python -m mcgen --gen noise_cave --seed 7 --param secondary=cavern --out maps/noise_7.txt --png
+python -m mcgen --gen forest --seed 7 --out maps/forest_7.txt --png
+python -m mcgen --gen swamp --seed 7 --out maps/swamp_7.txt --png
 python -m mcgen --gen maze --seed 7 --param rooms=6 --param braid_fraction=0.3 --out maps/maze_7.txt --png
 python -m unittest
 ```
@@ -50,6 +54,7 @@ python -m unittest
 - After generation, walls not touching floor (8 directions) become ` ` (void), so the reader only builds the shell. `--no-trim` keeps solid `#`.
 - Deep water `w` and lava `l` never count as a path. If a river or lake cuts off an area of 20+ cells, the pipeline builds the shortest bridge: deep water on it becomes `~`, lava becomes `.`.
 - Walls next to any liquid are kept, so water and lava are always contained.
+- Cut-off pockets are filled with the map's own fill (rock, or trees in `forest`/`swamp`).
 - `,` is floor under open sky (no ceiling), `.` is indoor floor.
 - Exactly one `<` (entrance) and one `>` (exit), placed far apart.
 - No two floor cells touch only at a corner: one wall of the 2×2 block is opened, because diagonal moves don't work in Minecraft.
@@ -66,4 +71,5 @@ python -m unittest
 | 4 - Advanced caves | done: `delve` (port of `dgn-delve.cc`; presets `twisted` = `layout_twisted_cavern`, `spider` = `layout_spider_delve`; params `ngb_min`, `ngb_max`, `connchance`, `cellnum`, `top`) and `cellular` (classic 4-5 automaton; params `fill`, `iterations`, `open_iterations`) |
 | 5 - Cities and fortresses | done: `chaotic_city` (port of `dgn_build_chaotic_city_level`; params `boxes`, `market`) and `stronghold` (port of `layout_stronghold` on omnigrid; params `min_cell`, `walls`). `walls=true` adds a curtain wall, corner towers and gates (ours, not DCSS). Streets and courtyards are `,` |
 | 6 - Water and lava | done: `basic` now has DCSS diamond rooms, liquid big rooms and `_builder_extras` (rivers, lakes, many pools; more often with higher `depth`, `extras=false` turns them off); new `cave_pools` (port of `layout_cave_pools`; params `depth`, `liquid` = none/water/lava, `pool_size`) |
-| 7+ | todo |
+| 7 - Noise and nature | done: `noise_cave` (port of `layout_layer_cave`; params `primary` = twisty/angular, `secondary` = none/blobs/angular_rooms/cavern), `forest` (port of `layout_twisted_forest`; params `branch` = forest (outdoor, tree fill) / dungeon (underground, rock fill), `depth`, `streams`), `swamp` (port of `dgn_build_swamp_level`; param `depth` 1-4). No height file: see [map format](map-format.md) |
+| 8+ | todo |

@@ -34,7 +34,7 @@ Order: `spotty` → cellular automaton → `delve` → noise. All output only `#
 - `spotty`: `spotty_map` + `layout_caves`.
 - `delve`: full port of `dgn-delve.cc`, presets from `layout_twisted_cavern` and `layout_spider_delve`.
 - `cellular`: classic automaton.
-- Noise caves come with step 7.
+- `noise_cave`: `layout_layer_cave` (step 7).
 
 ## Minecraft notes
 

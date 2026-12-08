@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from . import post
 from .generators import GENERATORS
 from .grid import Grid
+from .legend import WALL
 
 
 @dataclass
@@ -39,7 +40,7 @@ def generate(name: str, seed: int, width: int = 80, height: int = 70,
         post.open_diagonals(grid)
         post.fix_doors(grid)
         post.bridge_zones(grid)
-        post.fill_small_zones(grid, keep=1)
+        post.fill_small_zones(grid, keep=1, fill=getattr(grid, "fill", WALL))
         pct = post.floor_pct(grid)
         if pct <= gen.MIN_AREA_PCT or not post.is_connected(grid):
             continue

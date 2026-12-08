@@ -26,6 +26,7 @@ Initial legend:
 | `~` | shallow water (1 block deep), walkable |
 | `w` | deep water: swimmable, but never the only path between two areas |
 | `l` | lava: never part of a path |
+| `t` | tree (or mangrove): blocks movement. Outdoor maps (`forest`, `swamp`) use a ring of trees as their edge |
 
 The legend grows when a generator needs it. Planned additions: [DCSS generator map format](../../dcss-generator/map-format.md).
 
