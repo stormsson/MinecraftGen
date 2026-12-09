@@ -122,10 +122,9 @@ class PlacementTest(unittest.TestCase):
         self.assertIn("skipped", warn[0])
 
     def test_unsupported_constraint_warns(self):
-        lock = {"id": "red_door", "tool": "colored_lock", "color": "red"}
-        e = {"id": "g", "tool": "monster", "mob": "zombie", "behind": "red_door"}
-        _, warn = place(desc([lock, e]))
-        self.assertTrue(any("'behind' is not supported yet" in w for w in warn))
+        e = {"id": "g", "tool": "monster", "mob": "zombie", "near": "other"}
+        _, warn = place(desc([e, {"id": "other", "tool": "monster", "mob": "zombie"}]))
+        self.assertTrue(any("'near' is not supported yet" in w for w in warn))
 
     def test_input_markers_unchanged(self):
         anchor = dict(M_ANCHOR)

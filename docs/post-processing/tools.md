@@ -4,17 +4,17 @@
 
 The tools post-processing can place. Each one follows the [tool contract](../rules/tools.md): post-processing writes markers, a rule builds them. **Status** says whether the rule side exists.
 
-The code side of this table is the registry, `postprocess/registry.py`: one `Tool` per row (marker kinds and the cell each needs, rule, checker, status) and the ordered list of placement steps (`PLACERS`: start_room, locks, monsters, forge, exit, decoration) that `postprocess.run` calls. `tests/test_registry.py` keeps both in step: every tool has a row here, and its **Status** cell (links aside) is `Tool.status`.
+The code side of this table is the registry, `postprocess/registry.py`: one `Tool` per row (marker kinds and the cell each needs, rule, checker, status) and the ordered list of placement steps (`PLACERS`: start_room, locks, monsters, forge, items, exit, decoration) that `postprocess.run` calls. `tests/test_registry.py` keeps both in step: every tool has a row here, and its **Status** cell (links aside) is `Tool.status`.
 
 | Tool | Places | Markers (`kind`) | Main parameters | Anchors | Rule | Status |
 |---|---|---|---|---|---|---|
 | `colored_lock` | locked door + its key | `lock` (door `+`), `key` (floor) | `color` (red, blue, yellow, green) | cut edge on the critical path; key on the start side | [locks](../rules/locks.md) | done: [placement](locks.md) and rule |
 | `monster` | one or more mobs at a spot | `monster` | `mob`, `count`, `name` | `M` markers, rooms off the critical path | [monsters](../rules/monsters.md) | done: [placement](monsters.md) and rule |
-| `boss` | a named, stronger mob | `boss` | `mob`, `name`, `health`, `drops` | `B` marker, prefab tagged `boss`, far from `<` | to write | todo |
-| `item` | an item in a chest or on the floor | `item` | `item`, `count`, `in` (`chest`, `barrel`, `floor`) | `C` markers, dead ends | to write | todo |
-| `special_item` | a unique named item (artifact, quest item) | `special_item` | `id`, `item`, `name`, `lore`, `glint`, `in` | `A` altar, treasure prefabs, behind a lock | to write | todo |
-| `book` | a written book with text | `book` | `title`, `author`, `pages`, `in` (`lectern`, `chest`), `wall` | `A` altar, room near a lock it explains; start room | [objects](../rules/objects.md) | rule done; placed for the [first room](start-room.md) only |
-| `chest` | a chest with given items | `chest` | `items` (list of `{item, count}`), `wall` | start room, forge room | [objects](../rules/objects.md) | rule done; placed for the [first room](start-room.md) kit and the [forge](special-rooms.md) |
+| `boss` | a named, stronger mob | `monster` (with `boss`, `health`, `drops`) | `mob`, `name`, `health`, `drops` | far from `<` by default; `behind`, `in_room`... ([monster placement](monsters.md#bosses)) | [monsters](../rules/monsters.md) | done: [placement](monsters.md#bosses) and rule (one drop) |
+| `item` | an item in a chest or a barrel | `chest` | `item`, `count`, `in` (`chest`, `barrel`; `floor` is a chest for now) | room wall cells; constraints ([items](items.md)) | [objects](../rules/objects.md) | done: [placement](items.md) and rule (in a chest or barrel) |
+| `special_item` | a unique named item (artifact, quest item) | `chest`, or a boss's `drops` | `id`, `item`, `name`, `lore`, `glint`, `in` | room wall cells, behind a lock ([items](items.md)) | [objects](../rules/objects.md) | done: [placement](items.md) and rule (in a chest, or a boss drop) |
+| `book` | a written book with text | `book` | `title`, `author`, `pages`, `in` (`lectern`, `chest`), `wall` | [first room](start-room.md); room wall cells, e.g. behind a lock to open a phase ([items](items.md)) | [objects](../rules/objects.md) | done: [placement](items.md) and rule |
+| `chest` | a chest with given items | `chest` | `items` (list of `{item, count, components}`), `wall`, `container`, `name` | start room, forge room, `item` / `special_item` entries, [loot](items.md#loot-filler) | [objects](../rules/objects.md) | done: first room kit, forge, items and loot; rule |
 | `furnace` | a furnace with fuel, a crafting table | `furnace`, `crafting_table` | `fuel`, `wall` | forge room | [objects](../rules/objects.md) | done: [forge room](special-rooms.md) and rule |
 | `exit` | the victory at `>`: title, story ending, back to the start | `exit` | `title`, `subtitle`, `lines` | `>` | [start_teleport](../rules/start-teleport.md) | done: [placement](special-rooms.md) and rule |
 | `sign` | a sign with short text | `sign` | `lines` (max 4), `wall` side | floor cell next to a wall; near doors and entrances | to write | todo |
