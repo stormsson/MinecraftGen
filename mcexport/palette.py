@@ -31,8 +31,11 @@ DEFAULT_PALETTE: dict = {
     # ceiling lights, at most `spacing` cells apart. null disables.
     "light": {"block": "minecraft:glowstone", "spacing": 6},
     # invisible light blocks (minecraft:light) at head height under a ceiling, at most `spacing`
-    # blocks apart: rooms bright enough to see in. null disables.
-    "fill_light": {"level": 15, "spacing": 4},
+    # blocks apart: rooms bright enough to see in. Spacing 1 (every floor column) gives light 14 at
+    # the feet; spacing 4 left most floor at 11-13, which Minecraft draws at half the brightness
+    # of 15 or less, so the dungeon looked dark. A full layer is also the fewest fill commands.
+    # null disables.
+    "fill_light": {"level": 15, "spacing": 1},
     # glyph used for glyphs not listed below (content markers A-Z). null = error.
     "unknown": ".",
     "glyphs": {
