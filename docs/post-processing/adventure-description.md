@@ -91,6 +91,7 @@ A lock's key can come from a puzzle instead of a plain chest. The key then waits
 - `spare: true` with `puzzle` is an error: the puzzle is the only source of that key.
 - The placement constraints (`distance`, `near`, `before`, `path`...) say where the puzzle goes.
 - Post-processing picks the room and the solution from the seed: [Puzzle keys](locks.md#puzzle-keys). When no room fits, the key is a plain key and the build warns.
+- Sample with one door per puzzle type: [`examples/adventures/puzzle_test.yaml`](../../examples/adventures/puzzle_test.yaml) (roguey map, build with `--seed 4`; needs the `puzzles` rule in `config.json`).
 
 ## Map block: the one-command build
 
