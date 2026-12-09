@@ -1,0 +1,281 @@
+# Full adventure in Italian, three phases, each harder than the last:
+#   phase 1: start, forge room, lights-out puzzle -> red key (Sigillo Rosso)
+#   phase 2: behind the red door, Simon puzzle -> blue key (Sigillo Blu); archers appear
+#   phase 3: behind the blue door, switchboard puzzle -> yellow key (Sigillo Giallo); the yellow door
+#            closes the crypt of the boss, the Skeleton King, then the exit with the victory.
+# Monsters, books and treasures of each phase use `behind` / `before` the doors.
+# Reference: docs/post-processing/adventure-description.md
+# Needs the "puzzles" rule in config.json. Build (map and seed tested to place all three puzzles):
+#   python -m mcgen.build examples/adventures/la_cripta_dei_tre_sigilli.yaml
+schema_version: 1
+title: La Cripta dei Tre Sigilli
+language: it
+audience: kids
+
+map:
+  gen: roguey
+  seed: 22
+  width: 100
+  height: 90
+
+story:
+  intro:
+    - "Tre sigilli chiudono la cripta del Re Scheletro."
+    - "Spezzali uno a uno e sconfiggi il Re!"
+  ending:
+    - "Hai spezzato i tre sigilli e sconfitto il Re Scheletro."
+    - "La cripta è libera. Sei un vero eroe!"
+
+start:
+  book:
+    title: "Fase 1: il Sigillo Rosso"
+    author: Il Guardiano della Cripta
+    pages:
+      - "Benvenuto, giovane eroe! Questa è la Cripta dei Tre Sigilli. Tre porte colorate ti separano dal Re Scheletro."
+      - "FASE 1: prendi la spada, lo scudo e l'armatura dalla cassa. Ci sono anche pozioni di cura: bevine una quando hai poca vita."
+      - "Cerca la stanza con le nove lampade di rame. Ogni pulsante cambia una lampada e le sue vicine: accendile tutte!"
+      - "Allora la cassa si apre e trovi la Chiave Rossa. Cerca anche la forgia: col ferro grezzo puoi farti armi migliori."
+  kit:
+    - {item: stone_sword}
+    - {item: shield}
+    - {item: leather_helmet}
+    - {item: leather_chestplate}
+    - {item: leather_leggings}
+    - {item: leather_boots}
+    - {item: potion, potion: healing, count: 3}
+    - {item: bread, count: 8}
+    - {item: torch, count: 16}
+  map: true
+
+rooms: [forge]       # furnace with coal, crafting table, materials box
+
+decoration:
+  amount: some
+  rooms: [crypt, abandoned, library, storage]
+
+monsters:
+  amount: few
+  mobs: [zombie, spider]
+
+loot:
+  amount: some
+  items:
+    - {item: bread, count: 4}
+    - {item: arrow, count: 12}
+    - {item: torch, count: 8}
+    - {item: potion, potion: healing, count: 1}
+    - {item: iron_ingot, count: 3}
+    - {item: golden_carrot, count: 2}
+
+content:
+  # ---------------------------------------------------------------- the three seals (doors)
+  - id: porta_rossa
+    tool: colored_lock
+    color: red
+    required: true
+    key:
+      name: Chiave Rossa
+      lore: ["Spezza il Sigillo Rosso"]
+      puzzle: lights_out
+      difficulty: 1
+
+  - id: porta_blu
+    tool: colored_lock
+    color: blue
+    behind: porta_rossa
+    required: true
+    key:
+      name: Chiave Blu
+      lore: ["Spezza il Sigillo Blu"]
+      puzzle: simon
+      difficulty: 2
+      behind: porta_rossa
+
+  - id: porta_gialla
+    tool: colored_lock
+    color: yellow
+    behind: porta_blu
+    required: true
+    key:
+      name: Chiave Gialla
+      lore: ["Spezza il Sigillo Giallo", "Dietro c'è il Re Scheletro"]
+      puzzle: switchboard
+      difficulty: 3
+      behind: porta_blu
+
+  # ---------------------------------------------------------------- phase 1: easy
+  - id: zombie_ingresso
+    tool: monster
+    mob: zombie
+    count: 2
+    name: Zombie della Cripta
+    before: porta_rossa
+
+  - id: ragni_ingresso
+    tool: monster
+    mob: spider
+    count: 1
+    before: porta_rossa
+
+  - id: spada_novizio
+    tool: special_item
+    item: iron_sword
+    name: Spada del Novizio
+    lore: ["Per chi entra nella cripta"]
+    before: porta_rossa
+
+  # ---------------------------------------------------------------- phase 2: archers
+  - id: libro_fase_2
+    tool: book
+    title: "Fase 2: il Sigillo Blu"
+    author: Il Guardiano della Cripta
+    behind: porta_rossa
+    before: porta_blu
+    distance: close
+    pages:
+      - "Bravo! Il Sigillo Rosso è spezzato. Ora attento: qui ci sono gli scheletri con l'arco. Usa lo scudo!"
+      - "Trova i quattro pulsanti colorati. Premi START, guarda la sequenza di luci e ripetila nello stesso ordine."
+      - "Così la cassa si apre e trovi la Chiave Blu."
+
+  - id: arcieri_scheletro
+    tool: monster
+    mob: skeleton
+    count: 2
+    name: Arciere Scheletro
+    behind: porta_rossa
+    before: porta_blu
+
+  - id: zombie_fase_2
+    tool: monster
+    mob: zombie
+    count: 3
+    behind: porta_rossa
+    before: porta_blu
+
+  - id: ragni_fase_2
+    tool: monster
+    mob: cave_spider
+    count: 2
+    behind: porta_rossa
+    before: porta_blu
+
+  - id: arco_esploratore
+    tool: special_item
+    item: bow
+    name: Arco dell'Esploratore
+    lore: ["Tira lontano e preciso"]
+    glint: true
+    behind: porta_rossa
+    before: porta_blu
+
+  - id: frecce_fase_2
+    tool: item
+    item: arrow
+    count: 32
+    behind: porta_rossa
+    before: porta_blu
+
+  - id: corazza_ferro
+    tool: item
+    item: iron_chestplate
+    in: barrel
+    behind: porta_rossa
+    before: porta_blu
+
+  # ---------------------------------------------------------------- phase 3: the hardest
+  - id: libro_fase_3
+    tool: book
+    title: "Fase 3: il Sigillo Giallo"
+    author: Il Guardiano della Cripta
+    behind: porta_blu
+    before: porta_gialla
+    distance: close
+    pages:
+      - "Ultimo sigillo! Le guardie del Re sono forti: scheletri, vindici e predoni con la balestra."
+      - "Trova le leve e i fili di redstone. Prova le leve finché la lampada si accende: allora la cassa si apre."
+      - "Con la Chiave Gialla apri la cripta del Re Scheletro. Mangia, bevi una pozione e preparati!"
+
+  - id: guardie_scheletro
+    tool: monster
+    mob: skeleton
+    count: 3
+    name: Guardia del Re
+    behind: porta_blu
+    before: porta_gialla
+
+  - id: vindici
+    tool: monster
+    mob: vindicator
+    count: 2
+    name: Vindice della Cripta
+    behind: porta_blu
+    before: porta_gialla
+
+  - id: predoni
+    tool: monster
+    mob: pillager
+    count: 2
+    behind: porta_blu
+    before: porta_gialla
+
+  - id: stray_fase_3
+    tool: monster
+    mob: stray
+    count: 2
+    behind: porta_blu
+    before: porta_gialla
+
+  - id: lama_sigilli
+    tool: special_item
+    item: diamond_sword
+    name: Lama dei Tre Sigilli
+    lore: ["Forgiata per sconfiggere il Re"]
+    glint: true
+    behind: porta_blu
+    before: porta_gialla
+
+  - id: mele_oro
+    tool: item
+    item: golden_apple
+    count: 3
+    behind: porta_blu
+    before: porta_gialla
+
+  - id: elmo_diamante
+    tool: item
+    item: diamond_helmet
+    in: barrel
+    behind: porta_blu
+    before: porta_gialla
+
+  # ---------------------------------------------------------------- the crypt of the King
+  - id: re_scheletro
+    tool: boss
+    mob: skeleton
+    name: Il Re Scheletro
+    health: 80
+    behind: porta_gialla
+    drops: [corona_del_re]
+    required: true
+
+  - id: guardie_del_re
+    tool: monster
+    mob: stray
+    count: 2
+    name: Guardia Reale
+    behind: porta_gialla
+
+  - id: corona_del_re
+    tool: special_item
+    item: golden_helmet
+    name: Corona del Re Scheletro
+    lore: ["Il trofeo dell'eroe della cripta"]
+    glint: true
+    in: drop
+    required: true
+
+  - id: tesoro_finale
+    tool: item
+    item: diamond
+    count: 5
+    behind: porta_gialla
