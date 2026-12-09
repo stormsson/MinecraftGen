@@ -246,7 +246,8 @@ def _directions(frame: Frame) -> dict[str, str]:
 
 
 def _block(kind: str, info: dict, names: dict[str, str]) -> str:
-    b = lambda v: "true" if v else "false"
+    def b(v) -> str:
+        return "true" if v else "false"
     if kind == "stone":
         return STONE
     if kind == "lamp":

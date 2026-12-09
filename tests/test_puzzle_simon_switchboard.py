@@ -6,9 +6,9 @@ from mcexport.datapack import export_model
 from mcexport.mapread import read_map
 from mcexport.palette import merge_palette
 from mcexport.voxels import build_model
+from rules import RuleContext
 from rules.puzzle_simon import random_sequence
 from rules.puzzle_switchboard import layout, lit, parse_formula, solutions
-from rules import RuleContext
 from rules.puzzles import TYPES, Puzzles, check_marker
 
 FIXTURE = Path(__file__).parent / "fixtures" / "puzzle_rooms.txt"

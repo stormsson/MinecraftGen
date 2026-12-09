@@ -15,7 +15,8 @@ from __future__ import annotations
 
 import random
 
-from .puzzles import RESET_BUTTON, Built, Frame, Puzzle, PuzzleType, free as _free, register, rel
+from .puzzles import RESET_BUTTON, Built, Frame, Puzzle, PuzzleType, register, rel
+from .puzzles import free as _free
 
 N = 3
 BULB = "minecraft:waxed_copper_bulb"

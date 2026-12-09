@@ -5,7 +5,7 @@ from mcexport.palette import merge_palette
 from mcexport.voxels import build_model
 from rules import RuleContext, collect_functions
 from rules.locks import check_access
-from rules.puzzles import TYPES, Built, Frame, PuzzleType, Puzzles, check_marker, make_frame
+from rules.puzzles import TYPES, Built, Frame, Puzzles, PuzzleType, check_marker, make_frame
 from tests.test_export import mapdata
 
 # room with a north wall; red door to the exit
@@ -148,7 +148,8 @@ class RuleTest(unittest.TestCase):
         """Functions use controller-relative positions: the same after the exporter moves the model."""
         model = self.build([puzzle()])
         moved = model.translated(37, -12, 5)
-        ctx = lambda m: RuleContext("lv", "mcgen", (0, 0, 0), model=m)
+        def ctx(m):
+            return RuleContext("lv", "mcgen", (0, 0, 0), model=m)
         self.assertEqual(collect_functions(["puzzles"], ctx(model)), collect_functions(["puzzles"], ctx(moved)))
         # the chest offset points at the chest
         ctrl = next(p for p, b in model.objects.items() if "repeating_command_block" in b)
