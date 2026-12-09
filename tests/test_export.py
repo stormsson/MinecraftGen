@@ -16,6 +16,7 @@ from mcexport.voxels import build_model
 EXAMPLES = sorted((Path(__file__).parent.parent / "examples").glob("*.txt"))
 PAL = merge_palette(None)
 AIR = "minecraft:air"
+OPEN = (AIR, "minecraft:light[level=15]")    # fill_light: invisible light at head height
 COORD = r"~(-?\d*)"
 CMD = re.compile(rf"^(fill|setblock) {COORD} {COORD} {COORD}(?: {COORD} {COORD} {COORD})? (\S+)$")
 
@@ -86,7 +87,7 @@ class ModelTest(unittest.TestCase):
         self.assertEqual(self.model.anchor, (1, 1))
         self.assertEqual(self.at(0, -1, 0), "minecraft:emerald_block")
         self.assertEqual(self.at(0, 0, 0), AIR)
-        self.assertEqual(self.at(0, 1, 0), AIR)
+        self.assertIn(self.at(0, 1, 0), OPEN)
 
     def test_commands_reproduce_model(self):
         expect = {**self.model.shell, **self.model.liquids, **self.model.objects, **self.model.doors}
@@ -99,6 +100,20 @@ class ModelTest(unittest.TestCase):
         ceil = {self.at(x, h, z) for x in range(0, 5) for z in range(0, 3)}
         self.assertTrue(ceil <= {"minecraft:stone_bricks", "minecraft:glowstone"}, ceil)
         self.assertIn("minecraft:glowstone", ceil)
+
+    def test_fill_light(self):
+        lights = [p for p, b in self.model.shell.items() if b == "minecraft:light[level=15]"]
+        self.assertTrue(lights)
+        s = PAL["fill_light"]["spacing"]
+        for i, (x, y, z) in enumerate(lights):
+            self.assertEqual(y, 1)                                      # head height, floor at -1
+            self.assertEqual(self.model.roles[x, y, z], "air")          # rules may build over it
+            for (x2, _, z2) in lights[i + 1:]:
+                self.assertGreaterEqual(max(abs(x - x2), abs(z - z2)), s)
+        off = build_model(mapdata(ROOM), merge_palette({"fill_light": None}))
+        self.assertFalse([b for b in off.shell.values() if b.startswith("minecraft:light")])
+        with self.assertRaises(ValueError):
+            merge_palette({"fill_light": {"level": 16, "spacing": 4}})
 
     def test_door(self):
         # '+' at map (6, 2) -> rel (5, 1); walls north and south, so crossed east-west
@@ -396,7 +411,7 @@ class ScaleTest(unittest.TestCase):
         # corridor cell (3, 5) -> blocks x 6..7, both air at feet level
         ax, az = self.model.anchor
         for bx in (6, 7):
-            self.assertEqual(self.world[bx - ax, 1, 10 - az], AIR)
+            self.assertIn(self.world[bx - ax, 1, 10 - az], OPEN)
 
     def test_double_doors(self):
         ax, az = self.model.anchor

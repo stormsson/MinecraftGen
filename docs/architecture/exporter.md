@@ -53,6 +53,7 @@ Markers (ADR 0002, step 8 prefabs), defaults:
 - **Liquids** next to void or the map edge get a foundation column on that side, so they cannot flow out.
 - **Ceiling `auto`** (`< > ^`, liquids, trees): copies the nearest cell with a fixed ceiling. A pool in a cave gets a roof, a river in a city gets open sky, `<` in a forest gets no roof.
 - **Lights**: a ceiling block becomes glowstone when no other light is within `spacing - 1` cells (default 6). Outdoor cells get no light.
+- **Fill light** (`palette.fill_light`, default `{level: 15, spacing: 4}`, `null` disables): invisible `minecraft:light` blocks at head height under a ceiling, at most `spacing` blocks apart (same rule as the lights). Ceiling glowstone alone gives 8-11 at the feet; with fill light most floor is 12-13. Its role is `air`, so a rule may build over it.
 - **Doors** face east-west or north-south from the walls around them (in the unscaled map). Lower halves are placed before upper halves.
 - **Heights**: with `name.height.txt`, each cell's floor moves up by its digit, relative to the anchor. Walls and foundations stretch to cover the neighbours. Steps over 1 block need stairs from the generator.
 - Unknown glyphs (free `A`-`Z` markers) are built as `palette.unknown` (default `.`) with a warning. `^` is plain floor; the [traps](../rules/traps.md) rule builds the trap from its marker.

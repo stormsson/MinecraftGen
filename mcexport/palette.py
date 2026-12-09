@@ -30,6 +30,9 @@ DEFAULT_PALETTE: dict = {
     "foundation": "minecraft:stone",
     # ceiling lights, at most `spacing` cells apart. null disables.
     "light": {"block": "minecraft:glowstone", "spacing": 6},
+    # invisible light blocks (minecraft:light) at head height under a ceiling, at most `spacing`
+    # blocks apart: rooms bright enough to see in. null disables.
+    "fill_light": {"level": 15, "spacing": 4},
     # glyph used for glyphs not listed below (content markers A-Z). null = error.
     "unknown": ".",
     "glyphs": {
@@ -89,6 +92,9 @@ def validate(pal: dict) -> None:
     light = pal.get("light")
     if light is not None and (not light.get("block") or int(light.get("spacing", 0)) < 1):
         raise ValueError("palette: light needs block and spacing >= 1, or null")
+    fill = pal.get("fill_light")
+    if fill is not None and (int(fill.get("spacing", 0)) < 1 or not 1 <= int(fill.get("level", 15)) <= 15):
+        raise ValueError("palette: fill_light needs spacing >= 1 and level 1-15, or null")
     for glyph, spec in pal["glyphs"].items():
         if len(glyph) != 1:
             raise ValueError(f"palette: glyph {glyph!r} must be one character")

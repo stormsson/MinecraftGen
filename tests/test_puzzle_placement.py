@@ -12,7 +12,7 @@ from mcexport.voxels import build_model
 from postprocess.locks import KEY_SOURCES, place_locks
 from postprocess.mapinfo import analyse
 from postprocess.monsters import place_monsters
-from postprocess.puzzles import CLEAR_START, footprint, params_for, place_puzzle
+from postprocess.puzzles import CLEAR_START, CLEAR_START_ROOM, footprint, params_for, place_puzzle
 from rules.locks import check_access
 from rules.puzzles import TYPES
 from tests.test_export import mapdata
@@ -38,6 +38,17 @@ TINY = parse_rows("""\
 #.<....+..>..#
 #......#.....#
 ##############
+""")
+
+# a start room big enough for a puzzle, and nothing else before the door
+START_ONLY = parse_rows("""\
+##########################
+#.................#......#
+#.................#......#
+#.<...............+...>..#
+#.................#......#
+#.................#......#
+##########################
 """)
 
 
@@ -123,6 +134,18 @@ class PlacementTest(unittest.TestCase):
         out, warn = self.place(desc(lock("red", "switchboard", 3)), rows=TINY)
         self.assertEqual([m["kind"] for m in out if m["kind"] in ("key", "puzzle")], ["key"])
         self.assertTrue(any("no room fits a 'switchboard' puzzle" in w for w in warn), warn)
+
+    def test_start_room_when_it_is_all_there_is(self):
+        # the door shuts the start room: the puzzle goes there, CLEAR_START_ROOM from '<'
+        for seed in (1, 2, 3):
+            out, warn = self.place(desc(lock("red", "lights_out", 1)), rows=START_ONLY, seed=seed)
+            pz = [m for m in out if m["kind"] == "puzzle"]
+            self.assertEqual(len(pz), 1, warn)
+            info = analyse(START_ONLY)
+            for c in pz[0]["cells"]:
+                self.assertEqual(info.zone.get(tuple(c)), info.zone[info.start])
+                self.assertGreater(max(abs(c[0] - info.start[0]), abs(c[1] - info.start[1])), CLEAR_START_ROOM)
+            self.assertEqual(check_access(doors(START_ONLY, out), out), [])
 
     def test_plain_keys_unchanged(self):
         out, warn = self.place(desc(lock("red")))

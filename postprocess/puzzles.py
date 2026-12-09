@@ -47,6 +47,7 @@ CLEAR_START = 6     # else: Chebyshev distance kept from '<'
 CLEAR_STAIRS = 3    # always: from the entrance staircase cells (it may run through a door)
 CLEAR_EXIT = 4      # ... from '>'
 CLEAR_PUZZLE = 8    # ... from the cells of another puzzle
+CLEAR_START_ROOM = 3  # in the start room, when it is the only area before the door: from '<'
 
 
 def params_for(kind: str, difficulty: int, rng: random.Random) -> dict:
@@ -99,9 +100,10 @@ def _cheb(a: Cell, b: Cell) -> int:
     return max(abs(a[0] - b[0]), abs(a[1] - b[1]))
 
 
-def keep_away(info, markers: list[dict]) -> tuple[set[int], list[tuple[Cell, int]]]:
+def keep_away(info, markers: list[dict], start_room: bool = False) -> tuple[set[int], list[tuple[Cell, int]]]:
     """(zones to avoid whole, (cell, radius) to keep away from): '<' and its staircase, '>', other
-    puzzles."""
+    puzzles. `start_room`: the start room is the only area before the door, so it is allowed, with
+    CLEAR_START_ROOM cells kept from '<'."""
     zones: set[int] = set()
     near: list[tuple[Cell, int]] = []
 
@@ -111,7 +113,10 @@ def keep_away(info, markers: list[dict]) -> tuple[set[int], list[tuple[Cell, int
             if whole_zone and z is not None and len(info.zone_cells.get(z, ())) <= ROOM_ZONE:
                 zones.add(z)
             near.append((c, radius))
-    avoid([info.start], CLEAR_START)
+    if start_room:
+        near.append((info.start, CLEAR_START_ROOM))
+    else:
+        avoid([info.start], CLEAR_START)
     avoid(stair_cells(info), CLEAR_STAIRS, whole_zone=False)
     if info.exit is not None:
         avoid([info.exit], CLEAR_EXIT)
@@ -121,10 +126,16 @@ def keep_away(info, markers: list[dict]) -> tuple[set[int], list[tuple[Cell, int
     return zones, near
 
 
+def only_start_room(req: KeyRequest) -> bool:
+    """Every free cell before the door is in the start zone (the first door shuts the start room)."""
+    z = req.info.zone.get(req.info.start)
+    return z is not None and all(req.info.zone.get(c) == z for c in req.cells)
+
+
 def _candidates(req: KeyRequest, kind: str, params: dict):
     info = req.info
     free = {c: i for i, c in enumerate(req.cells)}
-    banned_zones, near = keep_away(info, req.markers)
+    banned_zones, near = keep_away(info, req.markers, only_start_room(req))
     ok = {c for c in free if info.zone.get(c) not in banned_zones and all(_cheb(c, p) > r for p, r in near)}
     reach = set(bfs(info.rows, info.start, walkable))
     for cell in req.cells:

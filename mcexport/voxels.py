@@ -100,8 +100,8 @@ def _resolve_ceilings(m: MapData, pal: dict) -> dict[tuple[int, int], str | None
     return out
 
 
-def _lights(m: MapData, pal: dict, ceilings: dict, eligible: set) -> set[tuple[int, int]]:
-    light = pal.get("light")
+def _lights(m: MapData, light: dict | None, ceilings: dict, eligible: set) -> set[tuple[int, int]]:
+    """Cells for lights at most light["spacing"] apart, under a ceiling."""
     if not light:
         return set()
     s = int(light["spacing"])
@@ -203,8 +203,12 @@ def build_model(m: MapData, pal: dict, anchor_mode: str = "entrance", scale: int
     base = m.offset(ax, az)
     found = pal["foundation"]
     ceilings = _resolve_ceilings(m, pal)
-    lights = _lights(m, pal, ceilings, {c for c in ceilings if spec_for(pal, m.glyph(*c))["kind"] in ("floor", "liquid", "object")})
+    lights = _lights(m, pal.get("light"), ceilings,
+                     {c for c in ceilings if spec_for(pal, m.glyph(*c))["kind"] in ("floor", "liquid", "object")})
     light_block = pal["light"]["block"] if pal.get("light") else None
+    fill = pal.get("fill_light")
+    fills = _lights(m, fill, ceilings, {c for c in ceilings if spec_for(pal, m.glyph(*c))["kind"] == "floor"})
+    fill_block = f"minecraft:light[level={int(fill.get('level', 15))}]" if fill else None
 
     def fy(x: int, z: int) -> int:  # floor block Y of a cell
         return m.offset(x, z) - base - 1
@@ -245,6 +249,8 @@ def build_model(m: MapData, pal: dict, anchor_mode: str = "entrance", scale: int
             top = y0 + H + 1
             for y in range(y0 + 1, top):
                 put(y, "minecraft:air", role="air")
+            if (x, z) in fills and H >= 2:      # head height; role air: any rule may build over it
+                put(y0 + 2, fill_block, role="air")
             if ceil is None:
                 put(top, "minecraft:air", role="air")
             elif (x, z) in lights:

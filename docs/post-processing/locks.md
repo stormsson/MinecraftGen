@@ -90,7 +90,7 @@ The function is called in place of the plain key with a `KeyRequest` (`info`, `e
    - lights-out: 2 floor cells along a straight wall (`#` behind each), the chest cell one cell out in front;
    - Simon: 4 cells along a straight wall, chest in front;
    - switchboard with n lanes: n cells along a wall and 4 rows out from it (board plus the row in front of the levers), chest beside the lever row; the board must not cut any cell off from `<`.
-   Every cell is in one zone. Kept away from `<` and `>` (their whole zone when it has at most 200 cells, else 6 and 4 cells around them), 3 cells from the entrance staircase, and 8 cells from another puzzle.
+   Every cell is in one zone. Kept away from `<` and `>` (their whole zone when it has at most 200 cells, else 6 and 4 cells around them), 3 cells from the entrance staircase, and 8 cells from another puzzle. When the start room is the only area before the door (the first lock shuts it), the puzzle may go there, 3 cells from `<`: on `roguey_1` with `puzzle_test.yaml` this took the fit rate over seeds 1-20 from 42 to 59 of 60 puzzles.
 3. The marker gets `id` `<lock id>_puzzle`, `source`, `difficulty`, and `cells`: the panel row, board and chest. Monster placement keeps 5 cells away from those cells, and decoration leaves them free.
 4. No room fits: `None`, so a plain key and the warning `no room fits a '<type>' puzzle here`.
 
