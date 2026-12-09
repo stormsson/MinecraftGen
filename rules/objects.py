@@ -67,13 +67,17 @@ def book_item(m: dict, slot: int | None = None) -> str:
             f'components:{{"minecraft:written_book_content":{{{content}}}}}}}')
 
 
-def _snbt(v) -> str:
+def snbt_value(v) -> str:
     if isinstance(v, bool):
         return "true" if v else "false"
     if isinstance(v, int):
         return str(v)
+    if isinstance(v, float):
+        return f"{v}f"
     if isinstance(v, dict):
-        return "{" + ",".join(f'"{k}":{_snbt(x)}' for k, x in v.items()) + "}"
+        return "{" + ",".join(f'"{k}":{snbt_value(x)}' for k, x in v.items()) + "}"
+    if isinstance(v, list):
+        return "[" + ",".join(snbt_value(x) for x in v) + "]"
     return snbt_str(v)
 
 
@@ -82,7 +86,7 @@ def chest_items(items: list[dict]) -> str:
     out = []
     for i, s in enumerate(items[:MAX_SLOTS]):
         item = mc_id(s["item"])
-        comps = f",components:{_snbt(s['components'])}" if s.get("components") else ""
+        comps = f",components:{snbt_value(s['components'])}" if s.get("components") else ""
         out.append(f'{{Slot:{i}b,id:"{item}",count:{max(1, min(int(s.get("count", 1)), 64))}{comps}}}')
     return ",".join(out)
 

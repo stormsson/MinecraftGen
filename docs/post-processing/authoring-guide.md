@@ -69,7 +69,7 @@ Every entry has `id` (snake_case, unique, `^[a-z][a-z0-9_]*$`, max 40), `tool`, 
 |---|---|---|---|
 | `colored_lock` | a locked door **and** its key | `color`: red, blue, yellow, green | `key: {name, lore, spare, <constraints>}` says where the key goes; `door_sign`: sign lines next to the door |
 | `monster` | a named group of mobs | `mob` | `count` 1-5 (default 1), `name` |
-| `boss` | the big enemy | `mob`, `name` | `health` 1-200, `drops`: list of `{item, count}` stacks or ids of `special_item` entries |
+| `boss` | the big enemy | `mob`, `name` | `health` 1-200, `drops`: list of `{item, count}` stacks or ids of `special_item` entries (only the first one is built: give the boss one drop) |
 | `item` | an ordinary item | `item` | `count` 1-64 (default 1), `in`: chest (default), barrel, floor |
 | `special_item` | a unique, named quest item | `item`, `name` | `lore` (lines), `glint` true/false, `in`: chest (default), barrel, floor, `drop` |
 | `book` | longer text: diary, letter, clue | `title` (max 32), `pages` (list of strings) | `author`, `in`: lectern (default), chest |

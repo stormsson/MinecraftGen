@@ -16,6 +16,7 @@ Every `colored_lock` entry of the [description](adventure-description.md) become
    - `near`, `in_room`, `path`, `distance`: wishes; when one leaves no cell it is dropped with a warning (a map without a `treasure` room still gets its key);
    - none: cells off the critical path and far from the door first (more exploring).
 5. **Spare key** (`key.spare: true`): a second key of the color, on the start side, nearest to `<`.
+6. **Texts**: every key and puzzle marker gets `name` and `lore`: the key's own `name` / `lore`, else the default of the description `language` (`key_texts`: "Red key" / "Opens the red door", "Chiave rossa" / "Apre la porta rossa").
 
 **Locks are optional.** A map does not need any, and the sample adventures leave `required` off their locks. An entry that is not required and finds no gate or no key cell is skipped with a warning (lock and key); entries `behind` it are placed as if it were not there. A `required: true` entry in the same case makes the placement retry with a derived seed; after the last attempt `python -m postprocess` fails and names the entry: `required` on a lock means "no adventure without this door".
 
@@ -99,6 +100,6 @@ On the example maps (3 puzzle locks each, 2 seeds), 34 of the 44 keys became puz
 ## Not done
 
 - `in_room` and `path` on the lock entry itself (a gate is on the critical path by definition).
-- `door_sign` (needs the `sign` tool), key `name` and `lore` (the locks rule names keys by color).
+- `door_sign` (needs the `sign` tool).
 - Closing loops by walling a door, for maps with no gate.
 - A second fallback lock on maps with no chokepoint (nested enclosures around `>`): today only one entry per map can use the exit room.

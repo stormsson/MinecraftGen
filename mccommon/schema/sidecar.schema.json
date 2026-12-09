@@ -134,17 +134,22 @@
         "glyph": {"$ref": "#/$defs/common/properties/glyph"}, "prefab": {"$ref": "#/$defs/common/properties/prefab"},
         "mob": {"type": "string", "minLength": 1},
         "count": {"type": "integer", "minimum": 1},
-        "name": {"type": "string"}
+        "name": {"type": "string"},
+        "health": {"type": "integer", "minimum": 1, "maximum": 200, "description": "max health (boss)"},
+        "boss": {"type": "boolean", "description": "placed by a boss tool entry"},
+        "drops": {"type": "array", "items": {"$ref": "#/$defs/stack"}, "description": "stacks it drops when killed (boss; the rule builds the first one, held in its off hand)"}
       }
     },
     "lock_key": {
-      "description": "colored lock on a door cell, or its key on a floor cell (rules/locks.py)",
+      "description": "colored lock on a door cell, or its key on a floor cell (rules/locks.py). A key may carry its shown `name` and `lore` lines",
       "type": "object", "additionalProperties": false, "required": ["color"],
       "properties": {
         "kind": {"$ref": "#/$defs/common/properties/kind"}, "x": {"$ref": "#/$defs/common/properties/x"}, "y": {"$ref": "#/$defs/common/properties/y"},
         "id": {"$ref": "#/$defs/common/properties/id"}, "source": {"$ref": "#/$defs/common/properties/source"},
         "glyph": {"$ref": "#/$defs/common/properties/glyph"}, "prefab": {"$ref": "#/$defs/common/properties/prefab"},
-        "color": {"$ref": "#/$defs/color"}
+        "color": {"$ref": "#/$defs/color"},
+        "name": {"type": "string"},
+        "lore": {"$ref": "#/$defs/text_lines"}
       }
     },
     "trap": {

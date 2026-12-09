@@ -25,6 +25,7 @@ from rules.locks import check_access
 from rules.traps import check_traps
 
 from .decoration import place_decoration
+from .items import place_items
 from .locks import place_locks
 from .mapinfo import MapInfo
 from .monsters import place_monsters
@@ -85,16 +86,18 @@ TOOLS: dict[str, Tool] = {t.name: t for t in (
          description=("colored_lock",)),
     Tool("monster", {"monster": FLOOR, "mob": FLOOR}, "monsters", "done: placement and rule",
          description=("monster",)),
-    Tool("book", {"book": FLOOR}, "objects", "rule done; placed for the first room only", description=("book",)),
-    Tool("chest", {"chest": FLOOR}, "objects", "rule done; placed for the first room kit and the forge"),
+    Tool("book", {"book": FLOOR}, "objects", "done: placement and rule", description=("book",)),
+    Tool("chest", {"chest": FLOOR}, "objects", "done: first room kit, forge, items and loot; rule"),
     Tool("furnace", {"furnace": FLOOR, "crafting_table": FLOOR}, "objects", "done: forge room and rule"),
     Tool("exit", {"exit": EXIT}, "start_teleport", "done: placement and rule"),
     Tool("sign", {"sign": FLOOR}, None, "todo", description=("sign",)),
     Tool("trap", {"trap": TRAP}, "traps", "rule done", check_traps),
     Tool("decor", {"decor": ANY}, "decor", "done", shares_cell=True),
-    Tool("boss", {"boss": FLOOR}, None, "todo", description=("boss",)),
-    Tool("item", {"item": FLOOR}, None, "todo", description=("item",)),
-    Tool("special_item", {"special_item": FLOOR}, None, "todo", description=("special_item",)),
+    # boss, item and special_item write markers of other tools: `monster` and `chest`
+    Tool("boss", {}, "monsters", "done: placement and rule (one drop)", description=("boss",)),
+    Tool("item", {}, "objects", "done: placement and rule (in a chest or barrel)", description=("item",)),
+    Tool("special_item", {}, "objects", "done: placement and rule (in a chest, or a boss drop)",
+         description=("special_item",)),
     Tool("puzzle", {"puzzle": FLOOR}, "puzzles", "done: placement and rule"),
 )}
 
@@ -113,6 +116,10 @@ def _locks(ctx: PlaceContext, markers: Markers):
 
 def _monsters(ctx: PlaceContext, markers: Markers):
     return place_monsters(ctx.info, ctx.desc, markers, ctx.rng("monsters"), ctx.options)
+
+
+def _items(ctx: PlaceContext, markers: Markers):
+    return place_items(ctx.info, ctx.desc, markers, ctx.rng("items"))
 
 
 def _forge(ctx: PlaceContext, markers: Markers):
@@ -136,8 +143,9 @@ def _decoration(ctx: PlaceContext, markers: Markers):
 PLACERS: list[Placer] = [
     Placer("start_room", ("book", "chest"), _start_room),
     Placer("locks", ("colored_lock", "puzzle"), _locks, places=("colored_lock",)),
-    Placer("monsters", ("monster",), _monsters, places=("monster",)),
+    Placer("monsters", ("monster", "boss"), _monsters, places=("monster", "boss")),
     Placer("forge", ("furnace", "chest"), _forge),
+    Placer("items", ("chest", "book", "item", "special_item"), _items, places=("item", "special_item", "book")),
     Placer("exit", ("exit",), _exit),
     Placer("decoration", ("decor",), _decoration),
 ]

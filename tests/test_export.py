@@ -110,6 +110,10 @@ class ModelTest(unittest.TestCase):
             self.assertEqual(self.model.roles[x, y, z], "air")          # rules may build over it
             for (x2, _, z2) in lights[i + 1:]:
                 self.assertGreaterEqual(max(abs(x - x2), abs(z - z2)), s)
+        # default spacing 1: a light over every floor column under a ceiling (light 14 at the feet)
+        doors = {(x, z) for x, _, z in self.model.doors}
+        floors = {(x, z) for (x, y, z), r in self.model.roles.items() if r == "floor" and y == -1} - doors
+        self.assertEqual(floors - {(x, z) for x, _, z in lights}, set())
         off = build_model(mapdata(ROOM), merge_palette({"fill_light": None}))
         self.assertFalse([b for b in off.shell.values() if b.startswith("minecraft:light")])
         with self.assertRaises(ValueError):

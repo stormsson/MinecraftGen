@@ -42,9 +42,11 @@ class CheckError(ValueError):
 
 def required_ids(desc: dict) -> list[str]:
     """Ids of required description entries that a registered placer places: the checks need them
-    reached (written to the sidecar as postprocess.required, so mcexport checks them too)."""
+    reached (written to the sidecar as postprocess.required, so mcexport checks them too). An item
+    a boss drops (`in: drop`) has no marker of its own: its boss is checked."""
     placed = registry.placed_tools()
-    return [e["id"] for e in desc.get("content", []) if e.get("required") and e["tool"] in placed]
+    return [e["id"] for e in desc.get("content", [])
+            if e.get("required") and e["tool"] in placed and e.get("in") != "drop"]
 
 
 def with_doors(rows: list[str], cells) -> list[str]:

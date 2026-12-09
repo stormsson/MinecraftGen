@@ -11,6 +11,7 @@ Mobs at fixed spots, in fixed numbers. Built from `monster` markers that [post-p
 ```
 
 - `mob`: entity id. `count`: 1 to 5. `name`: optional, shown above the mob.
+- Boss (tool `boss`): `"boss": true`, `health` (1 to 200: max and current health), `drops` (stacks with components).
 - A marker without `mob` summons nothing.
 
 ## What it builds
@@ -19,6 +20,7 @@ Mobs at fixed spots, in fixed numbers. Built from `monster` markers that [post-p
 - `count` mobs on the marker's cell, spread over the cell's blocks (scale 2: 4 spots), in the last build phase. Each mob is persistent (no despawn) and tagged `mcgen.mob.<dungeon>`.
 - Kid tweaks: slimes are size 1; zombies, husks and drowned are adults.
 - Weapons: `/summon` with NBT skips the spawn setup that hands out weapons, so a summoned skeleton has no bow and cannot shoot. The rule sets them (`equipment`, 1.21.5+ NBT; never dropped): skeleton, stray, bogged: bow; pillager: crossbow; vindicator: iron axe.
+- Boss: `attributes:[{id:"minecraft:max_health",base:H}],Health:Hf`. The first stack of `drops` is held in the off hand with drop chance 2.0 (always dropped, undamaged); more drops are not built (warning). On a `B` anchor the boss replaces the mob the palette summons there.
 - `on_reset` and `on_start` (rebuild) run `kill @e[tag=mcgen.mob.<dungeon>]`.
 
 ## Notes
