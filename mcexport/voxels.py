@@ -117,8 +117,22 @@ def _lights(m: MapData, pal: dict, ceilings: dict, eligible: set) -> set[tuple[i
 
 
 def _door_facing(m: MapData, pal: dict, x: int, z: int) -> str:
+    def kind(gx: int, gz: int) -> str:
+        return spec_for(pal, m.glyph(gx, gz))["kind"]
+
     def solid(gx: int, gz: int) -> bool:
-        return spec_for(pal, m.glyph(gx, gz))["kind"] in ("wall", "void")
+        return kind(gx, gz) in ("wall", "void")
+
+    def closed(gx: int, gz: int) -> bool:      # wall, or the next leaf of a row of doors
+        return solid(gx, gz) or kind(gx, gz) == "door"
+    # a row of door cells across a passage (postprocess locks close 2-3 wide openings): open on
+    # the two sides the passage runs, wall or door along the row
+    if not solid(x, z - 1) and not solid(x, z + 1) and closed(x - 1, z) and closed(x + 1, z) \
+            and not (kind(x, z - 1) == "door" or kind(x, z + 1) == "door"):
+        return "south"
+    if not solid(x - 1, z) and not solid(x + 1, z) and closed(x, z - 1) and closed(x, z + 1) \
+            and not (kind(x - 1, z) == "door" or kind(x + 1, z) == "door"):
+        return "east"
     # walls east and west: the doorway is crossed north-south
     return "south" if solid(x - 1, z) and solid(x + 1, z) else "east"
 

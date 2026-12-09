@@ -15,6 +15,10 @@ Algorithm (docs/post-processing/locks.md, after docs/design/puzzles/generation.m
    `near` an entry, `in_room` a prefab tag, `path`, `distance`. With none, a dead-end-ish cell
    off the critical path, far from its door, is preferred.
 4. `key.spare: true` adds a second key of the color on the start side, nearest to '<'.
+5. Exit-room fallback: when no chain of gates fits and the deepest entry is required, that one
+   entry may lock the exit room instead (`exit_room`: the fewest door cells, in openings of 1-3 cells
+   between walls, that enclose '>'), with a warning. The other entries still need real gates,
+   shallower than the exit room.
 
 Hand-placed markers win: a color that already has a `lock` marker in the sidecar is left alone
 (its key too), and hand-placed locks stay closed until the walk finds their key.
@@ -31,7 +35,7 @@ import random
 from dataclasses import dataclass
 from typing import Callable
 
-from mccommon.grid import DOOR, bfs, walkable
+from mccommon.grid import BLOCKED, DOOR, bfs, walkable
 
 from .checks import walk
 from .mapinfo import ROOM_OPENNESS, Cell, MapInfo
@@ -252,10 +256,24 @@ def place_locks(info: MapInfo, desc: dict, markers: list[dict], rng: random.Rand
         if chain is not None:
             chosen = {e["id"]: g for e, g in zip(todo, chain)}
             break
+        fb = exit_room_fallback(info, todo, cands, depth, rng, hand_locks, near_start | stair_cells(info) | taken0,
+                                key_cells)
+        if fb is not None:
+            chosen, note = fb
+            warnings.append(note)
+            break
         optional = [e for e in todo if not e.get("required")]
         drop = optional[-1] if optional else todo[-1]
+        if not exit_room(info, hand_locks, near_start | stair_cells(info) | taken0, key_cells):
+            why = (f"; the exit has no closable enclosure either (no cut of up to {EXIT_ROOM_DOORS} door cells "
+                   f"in openings between walls around '>')")
+        elif len(todo) > 1:
+            why = ("; the exit room can be locked for one lock only, and the locks before it have no "
+                   "chokepoint shallower than the exit room")
+        else:
+            why = ""
         fail(drop, f"no set of up to {MAX_GATE_DOORS} doors cuts '<' from '>' for the {drop['color']} lock "
-                   f"(deeper than the locks before it)")
+                   f"(deeper than the locks before it){why}")
         todo.remove(drop)
     for e in entries:
         for k, d in enumerate(chosen.get(e["id"], ())):
@@ -351,3 +369,143 @@ def _key_filter(info: MapInfo, markers: list[dict], cells: list[Cell], key: dict
     elif key.get("path") == "side":
         cells = soft("path", [c for c in cells if c not in info.path])
     return _thirds(cells, lambda c: info.dist[c], key.get("distance"))
+
+
+# ---------------------------------------------------------------- exit-room fallback
+
+EXIT_ROOM_DOORS = 9      # at most this many door cells close the exit room
+
+
+def openings(info: MapInfo, avoid: set[Cell] = frozenset()) -> list[Gate]:
+    """Straight openings of 1-3 floor cells with a wall, tree or lava at both ends, crossed by the passage
+    (walkable on both sides of every cell): where a row of door leaves fits. Wider than a
+    `doorway`, so caves and open layouts have some too."""
+    out = []
+    for c in info.dist:
+        for dx, dy in ((1, 0), (0, 1)):
+            x, y = c
+            if info.glyph((x - dx, y - dy)) not in BLOCKED:
+                continue                                  # the run starts right after a wall
+            run = []
+            while len(run) <= 3 and info.glyph((x, y)) in ".,+" and (x, y) not in avoid:
+                run.append((x, y))
+                x, y = x + dx, y + dy
+            if not 1 <= len(run) <= 3 or info.glyph((x, y)) not in BLOCKED:
+                continue
+            px, py = dy, dx                               # across the run
+            if all(info.walkable((a + px, b + py)) and info.walkable((a - px, b - py)) for a, b in run):
+                out.append(tuple(run))
+    return out
+
+
+
+def exit_room(info: MapInfo, closed: set[Cell], avoid: set[Cell], key_cells: set[Cell]) -> Gate | None:
+    """The door cells that close the smallest enclosure around '>': a minimum cut between '>' and
+    '<' through `openings` cells only (at most EXIT_ROOM_DOORS of them), the one nearest '>'. The
+    start side must keep MIN_SIDE key cells. None when there is no such cut."""
+    cache = info.__dict__.setdefault("_exit_room", {})
+    k = (frozenset(closed), frozenset(avoid))
+    if k not in cache:
+        cache[k] = _exit_cut(info, set(closed), avoid, key_cells)
+    return cache[k]
+
+
+def _exit_cut(info: MapInfo, closed: set[Cell], avoid: set[Cell], key_cells: set[Cell]) -> Gate | None:
+    if info.exit is None or info.exit not in info.dist:
+        return None
+    from_start = bfs(info.rows, info.start, walkable, closed)
+    if info.exit not in from_start:
+        return None
+    dist: dict[Cell, int] = {}
+    for c, p in from_start.items():
+        dist[c] = 0 if p is None else dist[p] + 1
+    cuttable = {c for o in openings(info, avoid) for c in o} - {info.start, info.exit}
+    # cut '>' from a ball around '<' that shrinks: the first small cut found closes the smallest
+    # enclosure around '>' (the min cut nearest '>')
+    radius = 6
+    while radius < dist[info.exit]:
+        near_start = {c for c, d in dist.items() if d <= dist[info.exit] - radius}
+        gate = _min_cut(set(dist), cuttable, info.exit, near_start)
+        if gate:
+            start_side = bfs(info.rows, info.start, walkable, closed | set(gate))
+            if info.exit not in start_side and len(key_cells & set(start_side)) >= MIN_SIDE:
+                return gate
+        radius = radius * 4 // 3 + 1
+    return None
+
+
+def _min_cut(cells: set[Cell], cuttable: set[Cell], src_cell: Cell, sinks: set[Cell]) -> Gate | None:
+    """A minimum vertex cut (unit capacities, only `cuttable` cells) between `src_cell` and every
+    cell of `sinks`, the one nearest the source; None if it needs more than EXIT_ROOM_DOORS cells.
+    Max flow with augmenting paths over cells split in (c, 0) -> (c, 1)."""
+    flow: dict[tuple, int] = {}
+
+    def residual(u, v) -> bool:
+        if u[0] == v[0]:                                   # the inner edge of one cell, or its reverse
+            if u[1] == 0:
+                return u[0] not in cuttable or flow.get((u, v), 0) < 1
+            return flow.get((v, u), 0) > 0
+        if u[1] == 1:                                      # out -> next cell in: unbounded
+            return True
+        return flow.get((v, u), 0) > 0                     # in <- previous cell out, reversed
+
+    def step(u):
+        (x, y), side = u
+        yield ((x, y), 1 - side)
+        for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if n in cells:
+                yield (n, 1 - side)
+
+    src = (src_cell, 1)
+
+    def reach():
+        prev = {src: None}
+        todo = [src]
+        for u in todo:
+            for v in step(u):
+                if v not in prev and residual(u, v):
+                    prev[v] = u
+                    if v[1] == 0 and v[0] in sinks:
+                        return prev, v
+                    todo.append(v)
+        return prev, None
+
+    for _ in range(EXIT_ROOM_DOORS + 1):
+        prev, end = reach()
+        if end is None:
+            break
+        v = end
+        while prev[v] is not None:
+            u = prev[v]
+            if flow.get((v, u), 0) > 0:
+                flow[(v, u)] -= 1
+            else:
+                flow[(u, v)] = flow.get((u, v), 0) + 1
+            v = u
+    else:
+        return None                                        # more than EXIT_ROOM_DOORS cells
+    if end is not None:
+        return None
+    return tuple(sorted(c for c in cuttable if (c, 0) in prev and (c, 1) not in prev))
+
+
+
+def exit_room_fallback(info: MapInfo, todo: list[dict], cands: list[Gate], depth, rng: random.Random,
+                       closed: set[Cell], avoid: set[Cell], key_cells: set[Cell]):
+    """When no chain of gates fits: the last entry in story order, if required, locks the exit
+    room; the entries before it take real gates shallower than that. Returns ({id: gate}, warning)
+    or None. Only one entry ever uses it."""
+    last = todo[-1]
+    if not last.get("required"):
+        return None
+    room = exit_room(info, closed, avoid, key_cells)
+    if room is None:
+        return None
+    sub = [g for g in cands if depth(g) < depth(room) and not set(g) & set(room)]
+    chain = _chain(todo[:-1], sub, depth, rng)
+    if chain is None:
+        return None
+    chosen = {e["id"]: g for e, g in zip(todo[:-1], chain)}
+    chosen[last["id"]] = room
+    return chosen, (f"{last['id']}: no chokepoint between '<' and '>', the {last['color']} lock closes the exit "
+                    f"room instead ({len(room)} door cells)")

@@ -48,11 +48,12 @@ loot:
     - {item: arrow, count: 10}
 
 content:
+  # Locks are optional (no `required: true`): on a map with no place for a door (open caves,
+  # forests) the lock and its key are skipped with a warning and the adventure still builds.
   # Door 1: red. The red key is easy to find, near the start.
   - id: red_door
     tool: colored_lock
     color: red
-    required: true
     key:
       name: Rusty red key
       lore: ["Opens the red door"]
@@ -65,7 +66,6 @@ content:
     tool: colored_lock
     color: blue
     behind: red_door
-    required: true
     key:
       name: Shiny blue key
       behind: red_door

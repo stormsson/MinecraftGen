@@ -148,7 +148,6 @@ content:
   - id: red_door
     tool: colored_lock
     color: red
-    required: true
     key: {name: Rusty red key, spare: true, distance: close}
     door_sign: ["Only the", "RED key", "opens me"]
   - id: grumble

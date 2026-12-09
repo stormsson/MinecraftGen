@@ -9,6 +9,7 @@ from pathlib import Path
 from mccommon.mapread import parse_rows
 from mccommon.sidecar import validate_sidecar
 from postprocess import locks
+from postprocess.__main__ import with_doors
 from postprocess.checks import check_level, walk
 from postprocess.locks import gates, place_locks
 from postprocess.mapinfo import analyse
@@ -18,9 +19,25 @@ from postprocess.monsters import PlacementError
 CAVE = parse_rows("""\
 ############
 #..........#
+#..........#
 #.<......>.#
 #..........#
+#..........#
 ############
+""")
+
+# a cave with no doors, whose exit sits in an alcove behind a 2-wide opening
+ALCOVE = parse_rows("""\
+####################
+#.........#........#
+#.........#........#
+#..<......#........#
+#..................#
+#..................#
+#.........#####..###
+#.........#......>.#
+#.........#........#
+####################
 """)
 
 
@@ -102,11 +119,32 @@ class PlaceTest(unittest.TestCase):
         self.assertIn("kept as placed by hand", warn[0])
 
     def test_required_lock_without_gate_fails(self):
-        with self.assertRaises(PlacementError):
+        with self.assertRaisesRegex(PlacementError, "no closable enclosure"):
             self.place(desc(lock("red_door", "red")), rows=CAVE)
         out, warn = self.place(desc({**lock("red_door", "red"), "required": False}), rows=CAVE)
         self.assertEqual([m for m in out if m["kind"] in ("lock", "key")], [])
         self.assertTrue(warn)
+
+
+    def test_exit_room_fallback(self):
+        self.assertEqual(gates(analyse(ALCOVE)), [])                # no real chokepoint
+        out, warn = self.place(desc(lock("red_door", "red")), rows=ALCOVE)
+        lk = sorted((m["x"], m["y"]) for m in out if m["kind"] == "lock")
+        self.assertEqual(lk, [(15, 6), (16, 6)])                    # the alcove's opening
+        self.assertIn("closes the exit room", warn[0])
+        key = next(m for m in out if m["kind"] == "key")
+        self.assertLess(key["y"], 6)
+        self.assertEqual(check_level(with_doors(ALCOVE, lk), out), [])
+
+    def test_one_exit_room_fallback_per_map(self):
+        with self.assertRaisesRegex(PlacementError, "blue lock"):
+            self.place(desc(lock("red_door", "red"), lock("blue_door", "blue", behind="red_door")), rows=ALCOVE)
+        # the second one optional: warned and skipped, the first takes the exit room
+        out, warn = self.place(desc(lock("red_door", "red"),
+                                    {**lock("blue_door", "blue", behind="red_door"), "required": False}),
+                               rows=ALCOVE)
+        self.assertEqual({m["color"] for m in out if m["kind"] == "lock"}, {"red"})
+        self.assertTrue(any("closes the exit room" in w for w in warn))
 
 
 class KeySourceTest(unittest.TestCase):
@@ -166,6 +204,36 @@ class PostprocessTest(unittest.TestCase):
             self.assertEqual(sorted(lks), sorted(map(tuple, added)))
             self.assertEqual(side["postprocess"]["required"], ["red_door"])
             self.assertEqual(check_level(grid, side["markers"], side["postprocess"]["required"]), [])
+
+    def test_exit_room_fallback_on_generated_caves(self):
+        from postprocess.__main__ import run
+        d = desc(lock("red_door", "red"), {**lock("blue_door", "blue", behind="red_door"), "required": False})
+        with tempfile.TemporaryDirectory() as tmp:
+            adv = Path(tmp) / "adv.yaml"
+            adv.write_text(json.dumps(d), encoding="utf-8")
+            for name in ("forest_1", "basic_river_10"):              # no chokepoint on either
+                with self.subTest(name), contextlib.redirect_stdout(io.StringIO()):
+                    side, warn, _ = run(Path(f"examples/{name}.txt"), adv, 1)
+                    self.assertTrue(any("closes the exit room" in w for w in warn))
+                    lks = {(m["x"], m["y"]) for m in side["markers"] if m["kind"] == "lock"}
+                    self.assertTrue(lks)
+                    self.assertTrue(set(map(tuple, side["postprocess"]["doors_added"])) <= lks)
+
+
+class DoorFacingTest(unittest.TestCase):
+    """A row of door cells (an opening closed by the exit-room fallback) faces along the passage."""
+
+    def test_row_of_doors(self):
+        from mcexport.palette import merge_palette
+        from mcexport.voxels import _door_facing
+        from tests.test_export import mapdata
+        pal = merge_palette(None)
+        across = mapdata("\n".join(["#####", "#...#", "#+++#", "#...#", "#####"]))   # passage runs north-south
+        self.assertEqual({_door_facing(across, pal, x, 2) for x in (1, 2, 3)}, {"south"})
+        along = mapdata("\n".join(["#####", "#.+.#", "#.+.#", "#.+.#", "#####"]))    # passage runs east-west
+        self.assertEqual({_door_facing(along, pal, 2, z) for z in (1, 2, 3)}, {"east"})
+        single = mapdata("\n".join(["#####", "#.#.#", "#.+.#", "#.#.#", "#####"]))
+        self.assertEqual(_door_facing(single, pal, 2, 2), "east")
 
 
 if __name__ == "__main__":
