@@ -22,8 +22,11 @@ the syntax of the key name; "locks_reach": distance in blocks (default 4).
 """
 from __future__ import annotations
 
+import json
+
 from mccommon.grid import DOOR as DOOR_GLYPH
 from mccommon.grid import bfs, can_hold_item, find, glyph, walkable
+from mccommon.text import snbt_cmd, snbt_str
 
 from .base import Rule, RuleContext, cell_blocks, command_block, floor_blocks
 
@@ -105,18 +108,23 @@ def key_id(ctx: RuleContext, color: str) -> str:
 
 
 def _text(ctx: RuleContext, text: str, color: str, italic: bool | None = None) -> str:
-    """A text component in the syntax of the target version."""
-    it = "" if italic is None else f',italic:{"true" if italic else "false"}'
+    """A text component in the syntax of the target version. Quotes, backslashes and non-ASCII
+    letters (accents: "Chiave verde", "Apre la porta più alta") are escaped or kept as UTF-8."""
     if (ctx.options or {}).get("locks_text", "snbt") == "json":
-        jit = "" if italic is None else f',"italic":{"true" if italic else "false"}'
-        return f"'{{\"text\":\"{text}\",\"color\":\"{color}\"{jit}}}'"
-    return f'{{text:"{text}",color:"{color}"{it}}}'
+        comp = {"text": text, "color": color, **({} if italic is None else {"italic": italic})}
+        return snbt_cmd(json.dumps(comp, ensure_ascii=False, separators=(",", ":")))
+    it = "" if italic is None else f',italic:{"true" if italic else "false"}'
+    return f'{{text:{snbt_str(text)},color:"{color}"{it}}}'
 
 
-def key_item(ctx: RuleContext, color: str) -> str:
-    """Components of the key, as used in a container's Items list."""
-    name = _text(ctx, f"{color.capitalize()} key", color)
-    lore = _text(ctx, f"Opens the {color} door", "gray", italic=False)
+def key_item(ctx: RuleContext, color: str, marker: dict | None = None) -> str:
+    """Components of the key, as used in a container's Items list. The marker (key or puzzle)
+    may carry the key's `name` and `lore` lines (post-processing writes them in the adventure's
+    language); without them the English defaults."""
+    m = marker or {}
+    name = _text(ctx, m.get("name") or f"{color.capitalize()} key", color)
+    lore_lines = m.get("lore") or [f"Opens the {color} door"]
+    lore = ",".join(_text(ctx, line, "gray", italic=False) for line in lore_lines)
     return (f'{{Slot:13b,id:"{KEY_ITEM}",count:1,components:{{'
             f'"minecraft:custom_data":{{mcgen_key:"{key_id(ctx, color)}"}},'
             f'"minecraft:item_name":{name},"minecraft:lore":[{lore}],'
@@ -152,7 +160,7 @@ class Locks(Rule):
                 continue
             if color not in colors:
                 model.warnings.append(f"locks: {color} key has no lock")
-            self._key(model, ctx, color, cell_blocks(model, m, s))
+            self._key(model, ctx, color, cell_blocks(model, m, s), m)
 
     def _lock(self, model, ctx: RuleContext, color: str, lowers: list) -> None:
         concrete = f"minecraft:{color}_concrete"
@@ -199,7 +207,7 @@ class Locks(Rule):
             model.roles.pop(p, None)
             model.objects[p] = block
 
-    def _key(self, model, ctx: RuleContext, color: str, cells) -> None:
+    def _key(self, model, ctx: RuleContext, color: str, cells, marker: dict | None = None) -> None:
         floors = floor_blocks(model, cells)
         if not floors:
             model.warnings.append(f"locks: {color} key cell has no floor")
@@ -210,4 +218,4 @@ class Locks(Rule):
             model.warnings.append(f"locks: {color} key replaces the object at {p}")
         model.shell.pop(p, None)
         model.roles.pop(p, None)
-        model.objects[p] = f"minecraft:chest[facing=south]{{Items:[{key_item(ctx, color)}]}}"
+        model.objects[p] = f"minecraft:chest[facing=south]{{Items:[{key_item(ctx, color, marker)}]}}"

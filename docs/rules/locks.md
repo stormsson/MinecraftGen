@@ -21,7 +21,7 @@ A door that opens only for a player who carries the key of its color. Up to 4 co
 All blocks go into the model in `transform`, so the normal build places them and reset clears them. No exporter change.
 
 - The door leaves become **iron doors** (no opening by hand), framed in `<color>_concrete`: floor under, lintel over, side posts.
-- The key is a **chest** with a tripwire hook: `custom_data {mcgen_key:"<dungeon>:<color>"}`, colored name ("Red key"), lore "Opens the red door", glint, stack size 1.
+- The key is a **chest** with a tripwire hook: `custom_data {mcgen_key:"<dungeon>:<color>"}`, colored name and lore from the key (or puzzle) marker's `name` and `lore`, which post-processing writes in the adventure's language ("Chiave rossa", "Apre la porta rossa"; or the description's `key.name` / `key.lore`); without them "Red key", "Opens the red door". Glint, stack size 1. Quotes and accents are escaped for SNBT / JSON.
 - Under the door floor, a column of command blocks (`TrackOutput:0b`, no chat spam):
   1. repeating: `execute as @a[distance=..4] if items entity @s container.* *[minecraft:custom_data~{mcgen_key:"<dungeon>:red"}] run fill <door> minecraft:air replace minecraft:iron_door`
   2. chain, conditional: door sound

@@ -47,6 +47,24 @@ NEAR = 6            # `near`: at most this many cells (Chebyshev) from the targe
 MAX_GATE_DOORS = 3  # doors one lock may close together (all of its color)
 MIN_SIDE = 12       # key cells (room floor) a gate leaves on its start side, at least
 
+# default key texts per language (`key.name`, `key.lore` override them); rules.locks shows them
+KEY_TEXT = {
+    "en": {"name": "{Color} key", "lore": "Opens the {color} door",
+           "colors": {"red": "red", "blue": "blue", "yellow": "yellow", "green": "green"}},
+    "it": {"name": "Chiave {color}", "lore": "Apre la porta {color}",
+           "colors": {"red": "rossa", "blue": "blu", "yellow": "gialla", "green": "verde"}},
+}
+
+
+def key_texts(color: str, key: dict, language: str = "en") -> dict:
+    """{name, lore} of a key: the entry's own `name` and `lore`, else the language default
+    ("Chiave rossa", "Apre la porta rossa")."""
+    t = KEY_TEXT.get(language, KEY_TEXT["en"])
+    word = t["colors"].get(color, color)
+    name = key.get("name") or t["name"].format(color=word, Color=word.capitalize())
+    lore = list(key.get("lore") or [t["lore"].format(color=word)])
+    return {"name": name, "lore": lore}
+
 
 @dataclass
 class KeyRequest:
@@ -315,6 +333,7 @@ def place_locks(info: MapInfo, desc: dict, markers: list[dict], rng: random.Rand
         if marker is None:
             marker = {"kind": "key", "id": f"{e['id']}_key", "source": e["id"], "x": cell[0], "y": cell[1],
                       "color": e["color"]}
+        marker.update(key_texts(e["color"], key, desc.get("language", "en")))
         out.append(marker)
         taken.add((marker["x"], marker["y"]))
         taken |= {tuple(c) for c in marker.get("cells", ())}     # a puzzle's panel, board and chest
@@ -322,7 +341,8 @@ def place_locks(info: MapInfo, desc: dict, markers: list[dict], rng: random.Rand
             spare = sorted((c for c in cells if c not in taken), key=lambda c: (info.dist[c], c))
             if spare:
                 out.append({"kind": "key", "id": f"{e['id']}_spare_key", "source": e["id"],
-                            "x": spare[0][0], "y": spare[0][1], "color": e["color"]})
+                            "x": spare[0][0], "y": spare[0][1], "color": e["color"],
+                            **key_texts(e["color"], key, desc.get("language", "en"))})
                 taken.add(spare[0])
             else:
                 warnings.append(f"{e['id']}: no free cell for the spare key")

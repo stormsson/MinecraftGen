@@ -253,7 +253,7 @@ class Puzzles(Rule):
                 _put(model, p, block, last)
             facing = frame.facing
             _put(model, chest, f"minecraft:chest[facing={facing}]{{{lock_nbt(ctx, i)},"
-                               f"Items:[{key_item(ctx, m['color'])}]}}")
+                               f"Items:[{key_item(ctx, m['color'], m)}]}}")
             tick = function_name(ctx, RULE, f"p{i}/tick")
             _put(model, controller, command_block(
                 "repeating_command_block", "up", f"execute if entity @a[distance=..{REACH}] run function {tick}",
