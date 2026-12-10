@@ -87,10 +87,24 @@ def cell_blocks(model, marker: dict, scale: int) -> list[tuple[int, int]]:
     return [(x0 + dx, z0 + dz) for dz in range(scale) for dx in range(scale)]
 
 
-def floor_blocks(model, cells) -> list[tuple[int, int, int]]:
-    """Floor blocks (roles FLOOR_ROLES) in the block columns `cells`, sorted."""
+def floor_blocks(model, cells, index: dict | None = None) -> list[tuple[int, int, int]]:
+    """Floor blocks (roles FLOOR_ROLES) in the block columns `cells`, sorted.
+    `index`: a floor_index of the model, for a rule that asks many times while its floors stay put
+    (one scan of the model instead of one per call)."""
+    if index is not None:
+        return sorted(p for c in set(cells) for p in index.get(c, ()))
     cells = set(cells)
     return sorted(p for p, r in model.roles.items() if (p[0], p[2]) in cells and r in FLOOR_ROLES)
+
+
+def floor_index(model) -> dict[tuple[int, int], list[tuple[int, int, int]]]:
+    """Floor blocks by block column (x, z), for floor_blocks(..., index=). A snapshot: build it
+    again after changing floor roles."""
+    index: dict[tuple[int, int], list[tuple[int, int, int]]] = {}
+    for p, r in model.roles.items():
+        if r in FLOOR_ROLES:
+            index.setdefault((p[0], p[2]), []).append(p)
+    return index
 
 
 def command_block(kind: str, facing: str, cmd: str, auto: bool = False, conditional: bool = False) -> str:

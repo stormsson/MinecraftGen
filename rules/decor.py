@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import zlib
 
-from .base import Rule, RuleContext, cell_blocks, floor_blocks
+from .base import Rule, RuleContext, cell_blocks, floor_blocks, floor_index
 
 TOOL = {
     "name": "decor",
@@ -49,10 +49,13 @@ class Decor(Rule):
 
     def transform(self, model, ctx: RuleContext) -> None:
         s = int((ctx.options or {}).get("scale", 1))
+        index = None        # decorations only take air voxels: the floors stay put, one index serves all
         for m in ctx.markers or []:
             if m.get("kind") != "decor" or not m.get("block"):
                 continue
-            spots = self._spots(model, m, s)
+            if index is None:
+                index = floor_index(model)
+            spots = self._spots(model, m, s, index)
             if not spots:
                 continue
             x, y, z = spots[_hash(ctx.seed, m) % len(spots)]
@@ -66,7 +69,7 @@ class Decor(Rule):
                 model.objects[p] = m["block"]
 
     @staticmethod
-    def _spots(model, m: dict, s: int) -> list[tuple[int, int, int]]:
+    def _spots(model, m: dict, s: int, index: dict | None = None) -> list[tuple[int, int, int]]:
         """Candidate block positions (sorted) for the marker's slot."""
         cols = cell_blocks(model, m, s)
         slot = m.get("slot", "floor_wall")
@@ -77,7 +80,7 @@ class Decor(Rule):
                 if (x, z) in cols and "water" in model.liquids[x, y, z]:
                     tops[x, z] = max(y, tops.get((x, z), y))
             return sorted((x, y + 1, z) for (x, z), y in tops.items())
-        floors = floor_blocks(model, cols)
+        floors = floor_blocks(model, cols, index)
         if not floors:
             return []
         wall = m.get("wall")
