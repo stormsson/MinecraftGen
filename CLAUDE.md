@@ -10,6 +10,8 @@ Guidance for Claude sessions working in this repository. All docs are written in
 - Post-process: `python -m postprocess MAP.txt ADVENTURE.yaml --seed N [--out maps/NAME.txt]`
 - Export: `python -m mcexport MAP.txt [--out DIR] [--dry-run]`
 - All three from the adventure's `map:` block: `python -m mcgen.build ADVENTURE.yaml [--out DIR] [--dry-run]`
+- Find a map seed that places every entry of an adventure: add `--search 30` to the build (seconds,
+  in memory; prints the seed to put in `map.seed`). Never loop over seeds with one build per seed.
 - Python: 3.11+. The project venv is `.venv`; on the author's PC use `python`, not `python3`.
 
 ## Layout and layering
@@ -39,3 +41,14 @@ Guidance for Claude sessions working in this repository. All docs are written in
 - Keep docs in `docs/` in step with the code (status lines, `docs/tasks.md`).
 - Tests never write to a real Minecraft world: export only with `--out` to a temp folder.
 - Commit in small logical commits.
+
+## Making an adventure
+
+The whole pipeline takes about 2 seconds; budget the time for writing the YAML, not for builds.
+
+1. Copy the closest adventure in `examples/adventures/` (git-ignored, local only) and edit it;
+   `docs/post-processing/adventure-description.md` is the reference.
+2. `python -m mcgen.build ADVENTURE.yaml --search 30`, then put the seed it keeps in `map.seed`.
+   A different export origin goes in `config.json` (back it up first).
+3. An adventure file is not code: when no `.py` changed, do not run the test suite or lint (the
+   build's checks are the test). When code changed, run the suite once, in the background.
