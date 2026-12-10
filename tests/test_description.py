@@ -8,7 +8,7 @@ from postprocess import DescriptionError, load_description, validate_description
 from postprocess.description import schema
 from rules.locks import COLORS, TOOL
 
-SAMPLE = Path(__file__).parent.parent / "examples" / "adventures" / "golden_carrot.yaml"
+SAMPLE = Path(__file__).parent / "fixtures" / "golden_carrot.yaml"
 
 MINIMAL = {"schema_version": 1, "title": "Tiny"}
 

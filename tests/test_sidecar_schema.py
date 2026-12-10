@@ -13,8 +13,7 @@ from mccommon.sidecar import SIDECAR_VERSION, jsonschema_available, load_schema,
 from rules import locks, traps
 
 ROOT = Path(__file__).resolve().parent.parent
-SIDECARS = sorted([*ROOT.glob("examples/*.json"), *ROOT.glob("examples/adventures/*.json"),
-                   *ROOT.glob("tests/fixtures/*.json")])
+SIDECARS = sorted([*ROOT.glob("examples/*.json"), *ROOT.glob("tests/fixtures/*.json")])
 
 # the agreed contract with the puzzle rule (rules/puzzles.py)
 PUZZLE = {"kind": "puzzle", "type": "lights_out", "color": "red", "x": 12, "y": 4, "wall": "n",
@@ -46,12 +45,12 @@ class SchemaTest(unittest.TestCase):
 
     def test_postprocess_output_validates(self):
         from postprocess.__main__ import main
-        for adventure in ("golden_carrot", "prova_del_guerriero"):
+        for adventure in ("golden_carrot",):
             with self.subTest(adventure=adventure), tempfile.TemporaryDirectory() as d:
                 out = Path(d) / "out.txt"
                 with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
                     rc = main([str(ROOT / "examples/basic_prefabs_4.txt"),
-                               str(ROOT / f"examples/adventures/{adventure}.yaml"), "--seed", "3",
+                               str(ROOT / f"tests/fixtures/{adventure}.yaml"), "--seed", "3",
                                "--out", str(out), "--config", str(Path(d) / "none.json")])
                 self.assertEqual(rc, 0)
                 data = json.loads(out.with_suffix(".json").read_text(encoding="utf-8"))

@@ -55,7 +55,7 @@ All markers of an entry carry `source: <entry id>`; `required` entries are found
 
 ## Hand-placed markers win
 
-A color that already has a `lock` marker in the input sidecar is left alone, with a warning: its locks and keys stay as placed. Hand-placed locks also count as walls for the gate search and stay closed in the walk until their key is reached. `examples/adventures/basic_124_guerriero.json` works this way.
+A color that already has a `lock` marker in the input sidecar is left alone, with a warning: its locks and keys stay as placed. Hand-placed locks also count as walls for the gate search and stay closed in the walk until their key is reached. The test fixture `tests/fixtures/basic_124_guerriero.json` works this way.
 
 ## Key sources: the puzzle extension point
 

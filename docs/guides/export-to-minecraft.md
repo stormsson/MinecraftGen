@@ -55,7 +55,7 @@ python -m mcexport --prune old_map other  # remove stale dungeons from the pack
 Post-processing places the story content (first room, monsters, dungeon map) on a copy of the map. Then export that copy:
 
 ```
-python -m postprocess maps/stronghold_42.txt examples/adventures/golden_carrot.yaml
+python -m postprocess maps/stronghold_42.txt tests/fixtures/golden_carrot.yaml
 python -m mcexport maps/stronghold_42_golden_carrot.txt
 ```
 
@@ -66,7 +66,7 @@ The output is `maps/<map>_<adventure>.txt` and its `.json`. See [first room](../
 When the adventure has a [`map:` block](../post-processing/adventure-description.md#map-block-the-one-command-build) (generator, seed, size, prefabs, params), one command does all four steps: generate, post-process, check, export.
 
 ```
-python -m mcgen.build examples/adventures/golden_carrot.yaml
+python -m mcgen.build tests/fixtures/golden_carrot.yaml
 ```
 
 | Stage | Output |

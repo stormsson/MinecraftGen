@@ -231,7 +231,7 @@ content:
 
 ## 8. Validate
 
-Save the YAML (for example as `examples/adventures/lost_lantern.yaml`). Then, from the repo root, with `.venv` active:
+Save the YAML (for example as `examples/adventures/lost_lantern.yaml`; that folder is git-ignored, adventures stay local). Then, from the repo root, with `.venv` active:
 
 ```
 pip install -e .[postprocess]
@@ -242,4 +242,4 @@ python -c "from postprocess import load_description; load_description('examples/
 
 If you are the LLM: when the user pastes errors back, fix only what they list and output the full YAML again.
 
-Full sample in the repo: `examples/adventures/golden_carrot.yaml`.
+Full sample in the repo: `tests/fixtures/golden_carrot.yaml`.

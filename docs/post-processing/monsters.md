@@ -7,7 +7,7 @@ First placement tool. Code: `postprocess/monsters.py`, map analysis in `postproc
 ## Run
 
 ```
-python -m postprocess examples/basic_prefabs_4.txt examples/adventures/golden_carrot.yaml --seed 1
+python -m postprocess examples/basic_prefabs_4.txt tests/fixtures/golden_carrot.yaml --seed 1
 python -m mcexport maps/basic_prefabs_4_golden_carrot.txt
 ```
 

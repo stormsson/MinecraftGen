@@ -195,7 +195,7 @@ class MapBlockSchemaTest(unittest.TestCase):
 
     def test_example_map_block(self):
         from postprocess.description import load_description
-        desc = load_description(ROOT / "examples" / "adventures" / "golden_carrot.yaml")
+        desc = load_description(ROOT / "tests" / "fixtures" / "golden_carrot.yaml")
         self.assertEqual(desc["map"]["gen"], "basic")
         self.assertIn(desc["map"]["gen"], GENERATORS)
 

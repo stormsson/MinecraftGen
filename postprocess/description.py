@@ -2,7 +2,7 @@
 cross-checks a schema cannot express (unique ids, references, lock order, kid-safe mobs).
 
     from postprocess import load_description
-    desc = load_description("examples/adventures/golden_carrot.yaml")
+    desc = load_description("tests/fixtures/golden_carrot.yaml")
 
 Every problem is collected; DescriptionError carries the full list in `.problems`.
 """

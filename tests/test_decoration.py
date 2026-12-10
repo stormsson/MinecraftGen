@@ -16,7 +16,7 @@ from rules import RuleContext
 from rules.decor import Decor
 
 ROOT = Path(__file__).resolve().parent.parent
-GUERRIERO = ROOT / "examples" / "adventures" / "basic_124_guerriero.txt"
+GUERRIERO = ROOT / "tests" / "fixtures" / "basic_124_guerriero.txt"
 CAVE = ROOT / "examples" / "cellular_1.txt"
 DESC = {"schema_version": 1, "title": "T", "audience": "kids", "content": [],
         "monsters": {"amount": "some", "mobs": ["zombie"]}}

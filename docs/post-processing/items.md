@@ -46,7 +46,7 @@ A `required` entry with no cell fails the run (retry with a derived seed); an op
   pages: ["..."]
 ```
 
-Full adventure in three phases: [`examples/adventures/la_cripta_dei_tre_sigilli.yaml`](../../examples/adventures/la_cripta_dei_tre_sigilli.yaml).
+A full adventure in three phases uses this pattern: one `behind` / `before` pair per phase for its monsters, books and treasures.
 
 ## Markers
 

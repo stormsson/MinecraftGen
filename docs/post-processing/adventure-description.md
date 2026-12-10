@@ -7,9 +7,8 @@ What to put in one dungeon: story, locked doors and keys, monsters, a boss, item
 - **Format**: YAML, checked by a JSON Schema (draft 2020-12). Decided 2026-12-08; options considered are at the end.
 - **Schema**: `postprocess/schema/adventure.schema.json`
 - **Loader**: `postprocess.load_description(path)` returns the dict with defaults filled, or raises `DescriptionError` with every problem found.
-- **Sample**: [`examples/adventures/golden_carrot.yaml`](../../examples/adventures/golden_carrot.yaml)
-- **Full adventure** (Italian, three phases, puzzles, bosses, loot): [`examples/adventures/la_cripta_dei_tre_sigilli.yaml`](../../examples/adventures/la_cripta_dei_tre_sigilli.yaml), build with `--seed 1`.
-- **Test fighting adventure** (Italian, three phases): [`examples/adventures/prova_del_guerriero.yaml`](../../examples/adventures/prova_del_guerriero.yaml), on the map `basic_124_guerriero.txt`. Its doors, keys, phase lecterns and treasure chest are hand-placed markers in the map's `.json`, because post-processing does not place them yet.
+- **Sample**: [`tests/fixtures/golden_carrot.yaml`](../../tests/fixtures/golden_carrot.yaml) (a test fixture)
+- **Your adventures**: keep them in `examples/adventures/`. The folder is in `.gitignore`: adventures are not part of the repository.
 - **Needs**: `pip install -e .[postprocess]` (PyYAML, jsonschema). The generator and exporter do not need them.
 
 Rules:
@@ -92,14 +91,14 @@ A lock's key can come from a puzzle instead of a plain chest. The key then waits
 - `spare: true` with `puzzle` is an error: the puzzle is the only source of that key.
 - The placement constraints (`distance`, `near`, `before`, `path`...) say where the puzzle goes.
 - Post-processing picks the room and the solution from the seed: [Puzzle keys](locks.md#puzzle-keys). When no room fits, the key is a plain key and the build warns.
-- Sample with one door per puzzle type: [`examples/adventures/puzzle_test.yaml`](../../examples/adventures/puzzle_test.yaml) (roguey map, build with `--seed 4`; needs the `puzzles` rule in `config.json`).
+- Puzzle keys need the `puzzles` rule in `config.json`. Some seeds leave no room for a puzzle: try another `--seed`.
 
 ## Map block: the one-command build
 
 `map:` names the map the adventure is meant for, so one command generates, post-processes, checks and exports it:
 
 ```
-python -m mcgen.build examples/adventures/golden_carrot.yaml [--out DIR] [--dry-run]
+python -m mcgen.build tests/fixtures/golden_carrot.yaml [--out DIR] [--dry-run]
 ```
 
 Post-processing ignores the block, so the same description still works on any other map with `python -m postprocess`. The fields are the `python -m mcgen` options:
@@ -139,7 +138,7 @@ The schema is hand-written. Tests in `tests/test_description.py` check that its 
 
 ## Example
 
-Short version; the full one is the [sample](../../examples/adventures/golden_carrot.yaml).
+Short version; the full one is the [sample](../../tests/fixtures/golden_carrot.yaml).
 
 ```yaml
 schema_version: 1
