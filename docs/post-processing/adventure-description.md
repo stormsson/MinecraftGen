@@ -98,7 +98,7 @@ A lock's key can come from a puzzle instead of a plain chest. The key then waits
 `map:` names the map the adventure is meant for, so one command generates, post-processes, checks and exports it:
 
 ```
-python -m mcgen.build tests/fixtures/golden_carrot.yaml [--out DIR] [--dry-run]
+python -m mcgen.build tests/fixtures/golden_carrot.yaml [--out DIR] [--dry-run] [--search N]
 ```
 
 Post-processing ignores the block, so the same description still works on any other map with `python -m postprocess`. The fields are the `python -m mcgen` options:

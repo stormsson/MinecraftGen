@@ -16,7 +16,7 @@ that builds the dungeon in game with `/function`.
 | 3. Export to Minecraft | `python -m mcexport maps/basic_124_golden_carrot.txt` | `<world>/datapacks/mcgen/` |
 
 Or all three in one command, from the adventure's `map:` block (generator, seed, prefabs):
-`python -m mcgen.build tests/fixtures/golden_carrot.yaml` (`--out DIR`, `--dry-run`).
+`python -m mcgen.build tests/fixtures/golden_carrot.yaml` (`--out DIR`, `--dry-run`, `--search N` to find a map seed that places every entry).
 
 In game: `/reload`, then `/function mcgen:<map id>`. See the
 [export guide](docs/guides/export-to-minecraft.md).

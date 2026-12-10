@@ -133,6 +133,39 @@ class BuildTest(unittest.TestCase):
         self.assertIn("map.params", err)
         self.assertFalse(self.pack.exists())
 
+    def test_search_keeps_a_clean_first_seed(self):
+        rc, out, err = self.build(self.adventure(), "--search", "5", "--dry-run")
+        self.assertEqual(rc, 0, err)
+        self.assertIn("[0/4] seed 3: 0 warning(s)", out)
+        self.assertNotIn("seed 4", out)                      # stops at the first clean seed
+        self.assertIn("using map seed 3", out)
+        self.assertTrue((self.maps / "cellular_3_tiny.txt").exists())
+        self.assertEqual(sorted(p.name for p in self.maps.iterdir() if p.suffix == ".txt"),
+                         ["cellular_3.txt", "cellular_3_tiny.txt"])     # the tries stay in a temp folder
+
+    def test_search_skips_failures_and_takes_the_fewest_warnings(self):
+        from unittest import mock
+
+        import mcgen.build as build
+        results = {3: (False, ["no valid placement"]), 4: (True, ["a", "b"]), 5: (True, ["a"]), 6: (True, [])}
+        fake = mock.Mock(side_effect=lambda settings, *a: results[settings["seed"]])
+        with mock.patch.object(build, "try_seed", fake):
+            rc, out, err = self.build(self.adventure(), "--search", "3", "--dry-run")
+            self.assertEqual(rc, 0, err)
+            self.assertIn("seed 3: fails", out)
+            self.assertIn("using map seed 5 (1 warning(s))", out)        # 6 is past --search 3
+            self.assertTrue((self.maps / "cellular_5_tiny.txt").exists())
+            rc, out, err = self.build(self.adventure(), "--search", "10", "--dry-run")
+            self.assertIn("using map seed 6 (0 warning(s))", out)
+            self.assertEqual(fake.call_count, 3 + 4)                     # stopped at 6
+
+    def test_search_with_no_placeable_seed_is_an_error(self):
+        rc, out, err = self.build(self.adventure(ADVENTURE.replace("cellular", "roguey")), "--search", "2")
+        self.assertEqual(rc, 1)
+        self.assertIn("seed 3: fails (map generation failed", out)
+        self.assertIn("no map seed in 3..4", err)
+        self.assertFalse(self.pack.exists())
+
     def test_export_errors_stop_the_build(self):
         rc, out, err = run_build(str(self.adventure()), "--maps-dir", str(self.maps),
                                  "--config", str(self.config))     # no --out and no world: nowhere to export

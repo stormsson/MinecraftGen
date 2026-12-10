@@ -84,6 +84,9 @@ python -m mcgen.build tests/fixtures/golden_carrot.yaml
 | `--world NAME`, `--config PATH` | as for `mcexport` (and `postprocess`) |
 | `--dry-run` | maps are written, but no pack and nothing in the world |
 | `--no-check` | skip stage 3 and the export's own checks |
+| `--search N` | before stage 1, try map seeds `map.seed`, `map.seed + 1`, ... (N at most) in memory and build the first that places every entry with no warning, else the placed one with the fewest warnings. Each try is generate + post-process + checks, under a second; it prints one line per seed and the seed it keeps (put it in `map.seed` to keep it) |
+
+A new adventure with many entries (several phases, locks, puzzles) does not fit every map: some entries find no cell and are skipped with a warning. `--search 30` finds a seed that fits in seconds, instead of building seed after seed by hand.
 
 A stage that fails prints its error and stops the build with exit code 1. Without a `map:` block the build stops before writing anything. Installed with `pip install -e ".[postprocess]"`, the same commands are also console scripts: `mcgen`, `mcgen-postprocess`, `mcgen-export`, `mcgen-build`.
 
