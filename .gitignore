@@ -3,4 +3,5 @@ __pycache__/
 *.egg-info/
 maps/
 config.json
+config.json.bak*
 examples/adventures/
